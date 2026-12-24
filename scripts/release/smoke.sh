@@ -11,6 +11,7 @@
 # not prove what Gatekeeper asks a person, nor that every feature works.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 DMG="${1:?usage: smoke.sh path/to/MONO.dmg}"
+[[ -f "$DMG" ]] || die "no such file: $DMG"
 [[ "${CI:-}" == "true" ]] || die "for continuous integration only: it opens MONO under its real identifier"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/mono-smoke.XXXXXX")"; MOUNT="$WORK/image"; mkdir "$MOUNT"
 trap 'pkill -f "^$WORK/MONO.app" || true; hdiutil detach -quiet "$MOUNT" 2>/dev/null || true; rm -rf "$WORK"' EXIT

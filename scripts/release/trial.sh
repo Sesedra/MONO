@@ -51,7 +51,9 @@ make() { # name, version, build
   done
   codesign --verify --deep --strict "$app" || die "the trial is not validly signed"
 }
-make a "$VERSION" 1; make b "${VERSION%.*}.$(( ${VERSION##*.} + 1 ))" 2
+# Always above an earlier trial: minutes since 2026.
+FIRST=$(( ($(date +%s) - 1767225600) / 60 ))
+make a "$VERSION" "$FIRST"; make b "${VERSION%.*}.$(( ${VERSION##*.} + 1 ))" "$((FIRST + 1))"
 mkdir "$WORK/image"; ditto "$WORK/a/$APP_NAME.app" "$WORK/image/$APP_NAME.app"; ln -s /Applications "$WORK/image/Applications"
 hdiutil create -volname "$APP_NAME trial" -srcfolder "$WORK/image" -fs HFS+ -format UDZO -quiet "$OUT/MONO-trial.dmg"
 ditto -c -k --sequesterRsrc --keepParent "$WORK/b/$APP_NAME.app" "$OUT/b.zip"
