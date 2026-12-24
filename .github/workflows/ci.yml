@@ -40,6 +40,8 @@ jobs:
         env:
           # Shared Intel machines are several times slower than a recent Mac.
           MONO_TEST_LIMIT: 420
+          # Skips the one test that waits for that service (it runs on macos-26).
+          MONO_TEST_NO_ICON_SERVICE: ${{ matrix.runner == 'macos-26-intel' && '1' || '0' }}
           MONO_TEST_LOGS: ${{ runner.temp }}/test-logs
         run: scripts/test.sh
       - name: Keep the logs of a failure

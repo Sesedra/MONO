@@ -747,7 +747,12 @@ struct ClipboardPrivacyQATests {
         #expect(harness.handle.recent.isEmpty)
     }
 
-    @Test("the confirmation before erasing does not make 'erase' the answer to the Return key")
+    // An alert asks the system's icon service for its picture and waits for the
+    // answer. GitHub's macOS 26 Intel machines never give one: the main thread
+    // stays there and every other test with it. The workflow says so by name.
+    @Test("the confirmation before erasing does not make 'erase' the answer to the Return key",
+          .disabled(if: ProcessInfo.processInfo.environment["MONO_TEST_NO_ICON_SERVICE"] == "1",
+                    "the icon service of this machine does not answer"))
     func clearConfirmationDefaultsToCancel() throws {
         // `mono://action/clipboard.clear` can be opened by any web page while
         // the user is typing: Return must not confirm the erasure.
