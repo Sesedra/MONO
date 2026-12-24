@@ -1,0 +1,109 @@
+# For the day MONO has an Apple Developer ID. Until then: release.yml.
+# Makes a DRAFT release, notarised. A person publishes it, never this workflow.
+
+# STATUS: never run. By hand only: Actions > Release draft > Run workflow, on a
+# tag v<version>.
+#
+# Needs an environment named "release" (Settings > Environments) with:
+#   - required reviewers, and deployment limited to tags "v*";
+#   - the secrets listed under "env" below (docs/distribution.md).
+# Without the environment's rules this workflow is not protected: set them first.
+#
+# The private key that signs updates is NOT here and must never be. It stays on
+# the owner's Mac: whoever takes over this repository can then neither sign an
+# update nor make an installed MONO accept one (docs/secure-updates.md). The
+# draft is therefore incomplete until the owner signs its .zip and adds the feed.
+
+name: Release draft (notarised)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test the tag
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/test.sh
+
+  draft:
+    name: Sign, notarise, draft
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 120
+    environment: release
+    permissions:
+      contents: write # to create the draft
+    # One job on purpose: handing the files to another job would make them a
+    # workflow artifact, which anyone signed in can download in a public repository.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: The tag names the version
+        run: test "$GITHUB_REF_NAME" = "v$(tr -d '[:space:]' < VERSION)"
+
+      - name: Certificate and notary key, for this job only
+        env:
+          CERTIFICATE_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password="$(openssl rand -hex 24)"
+          printf '%s' "$CERTIFICATE_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary.p8"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          # The fingerprint and not the name: it is what the log will show.
+          identity="$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')"
+          test -n "$identity"
+          echo "MONO_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+
+      - name: Release
+        env:
+          MONO_NOTARY_KEY: ${{ runner.temp }}/notary.p8
+          MONO_NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          MONO_NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: scripts/release/release.sh
+
+      - name: Forget the certificate and the key
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
+          rm -f "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/notary.p8"
+
+      - name: Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          options=(--draft --verify-tag --title "MONO ${GITHUB_REF_NAME#v}")
+          case "$GITHUB_REF_NAME" in *-beta.*) options+=(--prerelease) ;; esac
+          cd dist/release/*/
+          gh release create "$GITHUB_REF_NAME" "${options[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --notes "Draft. Before publishing: sign the .zip for Sparkle on the owner's Mac, install on a second Mac, write the notes." \
+            ./*.dmg ./*.zip SHA256SUMS manifest.json

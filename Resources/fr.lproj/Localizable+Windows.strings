@@ -1,0 +1,159 @@
+/* MONO Windows — French. Keys are the English source strings.
+   Merged with Localizable.strings by scripts/build.sh. */
+
+/* Layouts */
+"Left Half" = "Moitié gauche";
+"Right Half" = "Moitié droite";
+"Top Half" = "Moitié supérieure";
+"Bottom Half" = "Moitié inférieure";
+"Left Third" = "Tiers gauche";
+"Centre Third" = "Tiers central";
+"Right Third" = "Tiers droit";
+"Left Two Thirds" = "Deux tiers à gauche";
+"Right Two Thirds" = "Deux tiers à droite";
+"Top Left Quarter" = "Quart supérieur gauche";
+"Top Right Quarter" = "Quart supérieur droit";
+"Bottom Left Quarter" = "Quart inférieur gauche";
+"Bottom Right Quarter" = "Quart inférieur droit";
+"Maximise" = "Agrandir";
+"Centre" = "Centrer";
+"Next Display" = "Écran suivant";
+"Previous Display" = "Écran précédent";
+"Custom Position" = "Position personnalisée";
+
+/* Actions and shortcuts */
+"Choose a Layout…" = "Choisir une disposition…";
+"Pick where the window in front goes" = "Choisir où va la fenêtre au premier plan";
+"Place the window in front" = "Placer la fenêtre au premier plan";
+"Restore Previous Position" = "Rétablir la position précédente";
+"Put the window in front back where it was" = "Remettre la fenêtre au premier plan où elle était";
+"Undo Last Placement" = "Annuler le dernier placement";
+"Revert the last change Windows made" = "Revenir sur le dernier changement fait par Fenêtres";
+"Allow MONO to Move Windows…" = "Autoriser MONO à déplacer les fenêtres…";
+"Explains the Accessibility permission and where to grant it" = "Explique l’autorisation Accessibilité et où l’accorder";
+"MONO already has the Accessibility permission" = "MONO dispose déjà de l’autorisation Accessibilité";
+"Work profile: preview, then apply" = "Profil de travail : aperçu, puis application";
+"Work Profile" = "Profil de travail";
+"Windows is off" = "Fenêtres est désactivé";
+"Windows is paused" = "Fenêtres est en pause";
+
+/* Why a window was not placed */
+"MONO needs the Accessibility permission to move windows" = "MONO a besoin de l’autorisation Accessibilité pour déplacer les fenêtres";
+"No window to place" = "Aucune fenêtre à placer";
+"MONO does not move its own windows" = "MONO ne déplace pas ses propres fenêtres";
+"The application in front has no window to place" = "L’application au premier plan n’a pas de fenêtre à placer";
+"This is not a window that can be placed" = "Ce n’est pas une fenêtre qui peut être placée";
+"The window was closed before it could be placed" = "La fenêtre a été fermée avant d’être placée";
+"The window changed before it could be placed" = "La fenêtre a changé avant d’être placée";
+"The window is minimised" = "La fenêtre est réduite dans le Dock";
+"The window is in full screen" = "La fenêtre est en plein écran";
+"No window on the current Space" = "Aucune fenêtre sur le Space actuel";
+"The application is hidden" = "L’application est masquée";
+"The application is not running" = "L’application n’est pas ouverte";
+"The application did not answer" = "L’application n’a pas répondu";
+"The application does not let this window be moved" = "L’application ne permet pas de déplacer cette fenêtre";
+"The application left the window where it was" = "L’application a laissé la fenêtre où elle était";
+"No display is available" = "Aucun écran n’est disponible";
+"There is no other display" = "Il n’y a pas d’autre écran";
+"The display of this assignment is not connected" = "L’écran prévu pour cette application n’est pas connecté";
+"MONO has not moved this window" = "MONO n’a pas déplacé cette fenêtre";
+"Nothing to undo" = "Rien à annuler";
+"The system refused the request" = "Le système a refusé la demande";
+
+/* What the application limited */
+"The application keeps this window wider than the layout" = "L’application garde cette fenêtre plus large que la disposition";
+"The application keeps this window taller than the layout" = "L’application garde cette fenêtre plus haute que la disposition";
+"The application keeps this window narrower than the layout" = "L’application garde cette fenêtre plus étroite que la disposition";
+"The application keeps this window shorter than the layout" = "L’application garde cette fenêtre moins haute que la disposition";
+"This window cannot be resized" = "Cette fenêtre ne peut pas être redimensionnée";
+"The application placed this window elsewhere" = "L’application a placé cette fenêtre ailleurs";
+
+/* Picker */
+"Window layouts" = "Dispositions de fenêtre";
+"Choose a Layout" = "Choisir une disposition";
+"Navigate" = "Naviguer";
+"Apply" = "Appliquer";
+"The window was not placed" = "La fenêtre n’a pas été placée";
+
+/* Profiles: preview and report */
+"Work profile" = "Profil de travail";
+"Preview" = "Aperçu";
+"Report" = "Bilan";
+"Done" = "Terminé";
+"Nothing to move right now" = "Rien à déplacer pour l’instant";
+"Review what will move, then apply" = "Vérifiez ce qui va bouger, puis appliquez";
+"Every window was placed" = "Toutes les fenêtres ont été placées";
+"Placed, with limits set by some applications" = "Placées, avec des limites imposées par certaines applications";
+"Already in place" = "Déjà en place";
+"Will move" = "Sera déplacée";
+"Placed with limits" = "Placée avec des limites";
+"Permission withdrawn" = "Autorisation retirée";
+"Not placed" = "Non placée";
+"This profile has no application yet" = "Ce profil ne contient encore aucune application";
+"This profile no longer exists" = "Ce profil n’existe plus";
+"Some windows were limited by their application" = "Certaines fenêtres ont été limitées par leur application";
+"None of this profile's applications is running" = "Aucune des applications de ce profil n’est ouverte";
+"No window could be placed" = "Aucune fenêtre n’a pu être placée";
+"Some windows could not be placed" = "Certaines fenêtres n’ont pas pu être placées";
+"The Accessibility permission was withdrawn before every window was placed" = "L’autorisation Accessibilité a été retirée avant que toutes les fenêtres soient placées";
+
+/* Permission explanation */
+"Moving windows needs your permission" = "Déplacer les fenêtres demande votre autorisation";
+"macOS lets an application move and resize the windows of other applications only with the Accessibility permission. MONO uses it for that and nothing else: it does not read what is in your windows, does not record their titles and does not type or click for you." = "macOS ne laisse une application déplacer et redimensionner les fenêtres des autres qu’avec l’autorisation Accessibilité. MONO s’en sert pour cela et rien d’autre : il ne lit pas le contenu de vos fenêtres, n’enregistre pas leurs titres et ne tape ni ne clique à votre place.";
+"MONO can move windows now" = "MONO peut maintenant déplacer les fenêtres";
+"Use your shortcut again." = "Utilisez de nouveau votre raccourci.";
+"Switch MONO on in the Accessibility list" = "Activez MONO dans la liste Accessibilité";
+"System Settings ▸ Privacy & Security ▸ Accessibility. This panel updates when the permission arrives." = "Réglages Système ▸ Confidentialité et sécurité ▸ Accessibilité. Ce panneau se met à jour quand l’autorisation arrive.";
+"Continue shows the macOS request. You can refuse: everything else in MONO keeps working." = "Continuer affiche la demande de macOS. Vous pouvez refuser : tout le reste de MONO continue de fonctionner.";
+"Not Now" = "Plus tard";
+"Accessibility permission for Windows" = "Autorisation Accessibilité pour Fenêtres";
+
+/* Profile editor */
+"Current display" = "Écran actuel";
+"Main display" = "Écran principal";
+"Built-in display" = "Écran intégré";
+"External display" = "Écran externe";
+"A display that is not connected" = "Un écran qui n’est pas connecté";
+"Stay on the current display" = "Rester sur l’écran actuel";
+"Use the main display" = "Utiliser l’écran principal";
+"Leave the window alone" = "Ne pas toucher à la fenêtre";
+"If that display is not connected" = "Si cet écran n’est pas connecté";
+"Current position recorded" = "Position actuelle enregistrée";
+"This profile is full" = "Ce profil est complet";
+"Add the applications this profile arranges. MONO never opens them for you." = "Ajoutez les applications que ce profil dispose. MONO ne les ouvre jamais à votre place.";
+"Profile name" = "Nom du profil";
+"Rename" = "Renommer";
+"Delete Profile…" = "Supprimer le profil…";
+"Delete this profile?" = "Supprimer ce profil ?";
+"Delete Profile" = "Supprimer le profil";
+"The profile is removed from MONO. No window and no application is affected." = "Le profil est retiré de MONO. Aucune fenêtre ni aucune application n’est touchée.";
+"No other application is running" = "Aucune autre application n’est ouverte";
+"Turn Windows on to list applications" = "Activez Fenêtres pour lister les applications";
+"Capture Front Window" = "Capturer la fenêtre au premier plan";
+"Adds the application behind this window, where its window is now" = "Ajoute l’application située derrière cette fenêtre, là où se trouve sa fenêtre";
+"Preview…" = "Aperçu…";
+"Shows what would move. Nothing moves until you choose Apply." = "Montre ce qui bougerait. Rien ne bouge tant que vous n’avez pas choisi Appliquer.";
+"Use Current Position" = "Utiliser la position actuelle";
+
+/* Settings pane */
+"macOS requires it to move and resize the windows of other applications. MONO uses it for that only: it does not read what is in your windows or their titles, and does not type or click for you." = "macOS l’exige pour déplacer et redimensionner les fenêtres des autres applications. MONO ne s’en sert que pour cela : il ne lit ni le contenu de vos fenêtres ni leurs titres, et ne tape ni ne clique à votre place.";
+"MONO is not in the list?" = "MONO n’est pas dans la liste ?";
+"macOS adds it the first time MONO asks. Nothing is granted until you switch it on there." = "macOS l’ajoute la première fois que MONO le demande. Rien n’est accordé tant que vous ne l’activez pas dans cette liste.";
+"Ask macOS…" = "Demander à macOS…";
+"Layouts and shortcuts" = "Dispositions et raccourcis";
+"Not assigned" = "Non attribué";
+"Gap between windows" = "Espace entre les fenêtres";
+"Space left around each window and between two neighbours." = "Espace laissé autour de chaque fenêtre et entre deux fenêtres voisines.";
+"None" = "Aucun";
+"%lld points" = "%lld points";
+"Show a confirmation on the Island" = "Afficher une confirmation sur l’Island";
+"The layout's name after a placement, and a note when the application limited it. Never the window's title." = "Le nom de la disposition après un placement, et une mention quand l’application l’a limité. Jamais le titre de la fenêtre.";
+"Options" = "Options";
+"No profile yet" = "Aucun profil pour l’instant";
+"A profile remembers where the windows of the applications you choose should go, so that one command arranges them all." = "Un profil retient où doivent aller les fenêtres des applications que vous choisissez, pour les disposer toutes d’une seule commande.";
+"Name of the new profile" = "Nom du nouveau profil";
+"New Profile" = "Nouveau profil";
+"Work profiles" = "Profils de travail";
+"A profile stores the applications you add, by identifier, with a layout and a display. It is previewed first and applied only when you confirm. An application that is not running is reported, never opened." = "Un profil enregistre les applications que vous ajoutez, par identifiant, avec une disposition et un écran. Il est d’abord prévisualisé et n’est appliqué que si vous confirmez. Une application qui n’est pas ouverte est signalée, jamais ouverte.";
+"Profile" = "Profil";
+"Last profile applied" = "Dernier profil appliqué";

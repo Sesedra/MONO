@@ -1,0 +1,83 @@
+/* MONO Monitor — French. Keys are the English source strings.
+   Merged with Localizable.strings by scripts/build.sh. */
+
+/* Metrics and actions */
+"Monitor" = "Monitor";
+"Turn On Monitor" = "Activer Monitor";
+"Turn Off Monitor" = "Désactiver Monitor";
+"Processor" = "Processeur";
+"Network" = "Réseau";
+"MONO Monitor" = "MONO Monitor";
+"Show or Hide Monitor" = "Afficher ou masquer Monitor";
+"Show Processor" = "Afficher le processeur";
+"Show Memory" = "Afficher la mémoire";
+"Show Network" = "Afficher le réseau";
+"Show Storage" = "Afficher le stockage";
+"Open in Monitor" = "Ouvrir dans Monitor";
+"Processor, memory, network, storage and battery" = "Processeur, mémoire, réseau, stockage et batterie";
+"Monitor is off" = "Monitor est désactivé";
+"Monitor could not start" = "Monitor n’a pas pu démarrer";
+
+/* Panel */
+"Keep Monitor open" = "Garder Monitor ouvert";
+"Unpin Monitor" = "Ne plus garder Monitor ouvert";
+"Nothing to show" = "Rien à afficher";
+"Choose the metrics in Monitor Settings." = "Choisissez les mesures dans les réglages de Monitor.";
+"Collecting the first readings" = "Premières mesures en cours";
+"%@ unavailable" = "%@ : indisponible";
+"macOS did not give this figure." = "macOS n’a pas donné cette mesure.";
+"Now" = "Maintenant";
+"%lld min ago" = "Il y a %lld min";
+"Per core" = "Par cœur";
+"%lld cores" = "%lld cœurs";
+"Busiest core %@" = "Cœur max. %@";
+"used of %@" = "utilisés sur %@";
+"free of %@" = "libres sur %@";
+"%@ %@ free" = "%1$@ %2$@ libres";
+"%@ %@ free of %@" = "%1$@ %2$@ libres sur %3$@";
+"Almost full" = "Presque plein";
+"No connection" = "Aucune connexion";
+"Tunnel" = "Tunnel";
+"Charged" = "Chargée";
+"%@ left" = "%@ restantes";
+"%@ to full" = "Chargée dans %@";
+"Share in use" = "Part utilisée";
+
+/* Facts */
+"Pressure" = "Pression";
+"Normal" = "Normale";
+"Elevated" = "Élevée";
+"Critical" = "Critique";
+"No change reported by macOS" = "Aucun changement signalé par macOS";
+"Power source" = "Alimentation";
+"State" = "État";
+"macOS is working it out" = "macOS la calcule";
+"None while plugged in" = "Aucune sur secteur";
+"already counted above" = "déjà compté ci-dessus";
+"Counters of the interfaces. MONO sees no address, no site and no content." = "Compteurs des interfaces. MONO ne voit ni adresse, ni site, ni contenu.";
+"Local volumes the Finder shows. Read at most every 30 seconds." = "Volumes locaux affichés par le Finder. Lus au plus toutes les 30 secondes.";
+"%lld readings at most, one every %lld s. In memory only; gone when nothing shows them." = "%1$lld mesures au plus, une toutes les %2$lld s. En mémoire seulement ; effacées dès que rien ne les affiche.";
+
+/* In words, for VoiceOver */
+"%@ in use, busiest core %@" = "%1$@ utilisé, cœur le plus actif %2$@";
+"%@ used of %@, %@ available" = "%1$@ utilisés sur %2$@, %3$@ disponibles";
+"pressure: %@" = "pression : %@";
+"receiving %@, sending %@" = "réception %1$@, envoi %2$@";
+"%@ per second" = "%@ par seconde";
+"between %@ and %@" = "entre %1$@ et %2$@";
+
+/* Settings */
+"Processor, memory, network, storage and battery. Nothing is read while nothing shows it." = "Processeur, mémoire, réseau, stockage et batterie. Rien n’est lu tant que rien ne l’affiche.";
+"Panel" = "Panneau";
+"Refresh" = "Actualisation";
+"How often the open panel takes a reading." = "Fréquence des mesures quand le panneau est ouvert.";
+"Every second" = "Chaque seconde";
+"Every %lld seconds" = "Toutes les %lld secondes";
+"Only on a Mac that has one." = "Seulement sur un Mac qui en a une.";
+"Show readings in the menu bar" = "Afficher des mesures dans la barre des menus";
+"Beside the MONO icon: hold ⌘ and drag to move them. They are read for as long as they are shown." = "À côté de l’icône de MONO : maintenez ⌘ et glissez pour les déplacer. Elles sont lues tant qu’elles sont affichées.";
+"Readings" = "Mesures";
+"Up to three." = "Trois au plus.";
+"Refresh the menu bar" = "Actualisation de la barre des menus";
+"Slower than the panel, to spare the battery." = "Plus lente que celle du panneau, pour ménager la batterie.";
+"MONO reads the system only while something shows a reading. Histories stay in memory and are never written to disk. Temperature, fans and power are not shown: macOS has no public API for them." = "MONO ne lit le système que lorsqu’une mesure est affichée. Les historiques restent en mémoire et ne sont jamais écrits sur le disque. La température, les ventilateurs et la puissance ne sont pas affichés : macOS n’offre pas d’API publique pour cela.";

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- What the hardened runtime would otherwise refuse, and nothing more.
+	     Controls of Music and Spotify, after the user's consent. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<!-- The next event on the Island, after the user's consent. -->
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+	<!-- Community edition only. The hardened runtime loads a library only from
+	     the same Apple team; without a team it would refuse Sparkle. The rest
+	     of its protections stay: no injected library, no debugger. -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+</dict>
+</plist>

@@ -1,0 +1,109 @@
+# Makes the DRAFT of a community release: universal, not notarised, with a
+# public proof of where and from which commit it was built. A person signs the
+# update and publishes; this workflow cannot.
+#
+# STATUS: never run. By hand only: Actions > Release draft > Run workflow, on a
+# tag v<version>.
+#
+# Needs an environment named "release" (Settings > Environments) with required
+# reviewers and deployment limited to tags "v*", and in it, if MONO has its own
+# certificate (packaging/community-certificate.pem):
+#   COMMUNITY_P12_BASE64, COMMUNITY_P12_PASSWORD
+# With them alone nobody can make an update that an installed MONO accepts: that
+# takes the EdDSA key, which is NOT here and stays on the maintainer's Mac.
+#
+# Free for a public repository. In a private one, macOS minutes are counted.
+
+name: Release draft
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test the tag
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/test.sh
+
+  draft:
+    name: Build, attest, draft
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: release
+    permissions:
+      contents: write # to create the draft
+      id-token: write # to sign the attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: The tag names the version
+        run: test "$GITHUB_REF_NAME" = "v$(tr -d '[:space:]' < VERSION)"
+
+      - name: Our own certificate, for this job only
+        if: hashFiles('packaging/community-certificate.pem') != ''
+        env:
+          P12_BASE64: ${{ secrets.COMMUNITY_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.COMMUNITY_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password="$(openssl rand -hex 24)"
+          printf '%s' "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/c.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/c.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/c.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          sha="$(openssl x509 -in packaging/community-certificate.pem -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')"
+          echo "MONO_COMMUNITY_IDENTITY=$sha" >> "$GITHUB_ENV"
+
+      - name: Release
+        run: scripts/release/release.sh --community
+
+      - name: Forget the certificate
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
+          rm -f "$RUNNER_TEMP/c.p12"
+
+      - name: Attest where these files come from
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/release/*/*.dmg
+            dist/release/*/*.zip
+
+      - name: Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          options=(--draft --verify-tag --title "MONO Suite Community ${GITHUB_REF_NAME#v}")
+          case "$GITHUB_REF_NAME" in *-beta.*) options+=(--prerelease) ;; esac
+          cd dist/release/*/
+          gh release create "$GITHUB_REF_NAME" "${options[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --notes-file "$GITHUB_WORKSPACE/packaging/release-notes.md" \
+            ./*.dmg ./*.zip SHA256SUMS manifest.json

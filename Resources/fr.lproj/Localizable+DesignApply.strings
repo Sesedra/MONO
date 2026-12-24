@@ -1,0 +1,73 @@
+/* MONO — French, design pass of iteration 03 wave 2 (Command, Windows,
+   Clipboard panel, Island accessibility). Keys are the English source
+   strings. Merged with Localizable.strings by scripts/build.sh. */
+
+/* Command palette */
+"Results" = "Résultats";
+"Show Why" = "Voir pourquoi";
+"Press Return to see why" = "Appuyez sur Retour pour voir pourquoi";
+"Press Return to see how to allow it" = "Appuyez sur Retour pour voir comment l’autoriser";
+"Permission needed" = "Autorisation nécessaire";
+"It did not work" = "Cela n’a pas fonctionné";
+"Run “%@”?" = "Exécuter « %@ » ?";
+
+/* Windows: layout picker */
+"Place Window" = "Placer la fenêtre";
+"Place" = "Placer";
+"Nothing moves until you press Return" = "Rien ne bouge tant que vous n’appuyez pas sur Retour";
+"Not available here" = "Indisponible ici";
+
+/* Windows: profile preview and report */
+"Apply Profile" = "Appliquer le profil";
+"Profile Applied" = "Profil appliqué";
+"%lld of %lld windows would move" = "%lld fenêtres sur %lld seraient déplacées";
+"Skipped" = "Ignorée";
+"Cannot be placed" = "Impossible à placer";
+"%lld that cannot be placed" = "%lld impossibles à placer";
+
+/* Windows: the Accessibility explanation */
+"Accessibility Permission" = "Autorisation Accessibilité";
+"macOS lets an application move and resize the windows of other applications only with the Accessibility permission. MONO asks for it for that, and only when you place a window." = "macOS ne laisse une application déplacer et redimensionner les fenêtres des autres qu’avec l’autorisation Accessibilité. MONO la demande pour cela, et seulement quand vous placez une fenêtre.";
+"MONO uses it to" = "MONO s’en sert pour";
+"Move and resize the window in front" = "Déplacer et redimensionner la fenêtre au premier plan";
+"Read where a window is, to place it and to put it back" = "Lire la position d’une fenêtre, pour la placer et la remettre en place";
+"MONO never" = "MONO ne fait jamais ceci";
+"Reads what is in your windows, or their titles" = "Lire le contenu de vos fenêtres, ou leur titre";
+"Types, clicks or pastes for you" = "Saisir, cliquer ou coller à votre place";
+"Watches the other applications" = "Surveiller les autres applications";
+"Open System Settings, Accessibility" = "Ouvrir Réglages Système, Accessibilité";
+
+/* Windows: profile editor */
+"Delete the profile %@" = "Supprimer le profil %@";
+"Remove %@ from this profile" = "Retirer %@ de ce profil";
+"Layout of %@" = "Disposition de %@";
+"Display of %@" = "Écran de %@";
+"Dismiss" = "Fermer";
+
+/* Clipboard history panel */
+"Deleted" = "Supprimé";
+"< 1 min" = "< 1 min";
+"%lld h" = "%lld h";
+"Disappears in less than a minute" = "Disparaît dans moins d’une minute";
+"Disappears in %lld min" = "Disparaît dans %lld min";
+"Disappears in %lld h" = "Disparaît dans %lld h";
+"Image" = "Image";
+"Images" = "Images";
+"Capture" = "Capture";
+
+/* Island */
+"Opens the Island" = "Ouvre l’Island";
+"Low, on battery" = "Faible, sur batterie";
+"Low, not charging" = "Faible, pas en charge";
+"Critical, on battery" = "Critique, sur batterie";
+"Critical, not charging" = "Critique, pas en charge";
+
+/* A module that could not start: the store's own sentences (QA3-09) */
+"The image is larger than the limit." = "L’image dépasse la taille maximale.";
+"The image could not be decoded." = "L’image n’a pas pu être décodée.";
+"There is nothing to store." = "Il n’y a rien à enregistrer.";
+"The item could not be written to the history." = "L’élément n’a pas pu être écrit dans l’historique.";
+"The clipboard history is read-only: nothing new can be recorded. Check the permissions of MONO's data folder." = "L’historique du presse-papiers est en lecture seule : rien de nouveau ne peut être enregistré. Vérifiez les autorisations du dossier de données de MONO.";
+"The disk is full: nothing new can be recorded in the clipboard history." = "Le disque est plein : rien de nouveau ne peut être enregistré dans l’historique du presse-papiers.";
+"The clipboard history file is damaged. Clear the history to start again." = "Le fichier de l’historique du presse-papiers est endommagé. Effacez l’historique pour repartir de zéro.";
+"The clipboard history could not be opened." = "L’historique du presse-papiers n’a pas pu être ouvert.";

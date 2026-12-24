@@ -1,0 +1,64 @@
+/* Island 2.0 — strings added in iteration 02 by the Island engine.
+   Merged into Localizable.strings by scripts/build.sh. */
+
+/* Island: header and widget area */
+"Keep the Island open" = "Garder l’Island ouverte";
+"Unpin the Island" = "Ne plus garder l’Island ouverte";
+"No widget is enabled. Choose them in MONO Control." = "Aucun widget n’est activé. Choisissez-les dans MONO Control.";
+"Show details" = "Afficher les détails";
+"Back to all widgets" = "Revenir à tous les widgets";
+"Loading…" = "Chargement…";
+
+/* Island: battery widget */
+"Battery" = "Batterie";
+"This Mac has no battery" = "Ce Mac n’a pas de batterie";
+"Status" = "État";
+"Time estimate" = "Estimation";
+"Calculating…" = "Calcul en cours…";
+"Connected" = "Branché";
+"Not connected" = "Non branché";
+"Low Power Mode" = "Mode économie d’énergie";
+"On" = "Activé";
+
+/* Island: system widget */
+"CPU" = "Processeur";
+"Storage available" = "Stockage disponible";
+"Storage used" = "Stockage utilisé";
+"%@ of %@" = "%1$@ sur %2$@";
+
+/* MONO Control ▸ Island: display */
+"Mode" = "Mode";
+"Automatic" = "Automatique";
+"Notch only" = "Encoche uniquement";
+"Floating tab" = "Onglet flottant";
+"On demand" = "À la demande";
+"Menu bar only" = "Barre des menus uniquement";
+"Around the notch when a display has one, a tab at the top of the main display otherwise." = "Autour de l’encoche lorsqu’un écran en possède une, sinon un onglet en haut de l’écran principal.";
+"Only on a display with a notch. Hidden everywhere else." = "Uniquement sur un écran avec encoche. Masquée partout ailleurs.";
+"A tab at the top centre of the main display. It steps aside when the menu bar is hidden." = "Un onglet en haut au centre de l’écran principal. Il s’efface lorsque la barre des menus est masquée.";
+"Nothing at rest. The Island appears for activities and when you call it." = "Rien au repos. L’Island apparaît pour les activités et lorsque vous l’appelez.";
+"No Island on screen. Its widgets are in MONO's menu bar panel." = "Aucune Island à l’écran. Ses widgets se trouvent dans le panneau de MONO, dans la barre des menus.";
+"Screen" = "Écran utilisé";
+"Automatic prefers the display with a notch, then the main display." = "« Automatique » privilégie l’écran avec encoche, puis l’écran principal.";
+"Saved display (not connected)" = "Écran enregistré (non connecté)";
+
+/* MONO Control ▸ Island: behaviour */
+"Hover delay" = "Délai de survol";
+"How long the pointer must rest on the Island before it opens." = "Durée pendant laquelle le pointeur doit rester sur l’Island avant qu’elle ne s’ouvre.";
+"Widgets" = "Widgets";
+"Density" = "Densité";
+"How much room the widgets take when the Island is open." = "Place occupée par les widgets lorsque l’Island est ouverte.";
+"Compact" = "Compacte";
+"Regular" = "Normale";
+"Comfortable" = "Aérée";
+
+/* MONO Control ▸ Island: widgets */
+"Move up" = "Monter";
+"Move down" = "Descendre";
+"The order here is the order in the open Island. At rest, the Island shows the two widgets that have the most to say." = "L’ordre défini ici est celui de l’Island ouverte. Au repos, l’Island affiche les deux widgets qui ont le plus à dire.";
+
+/* MONO Control ▸ Island: activities */
+"Duration" = "Durée";
+"How long an activity stays on the Island." = "Durée d’affichage d’une activité sur l’Island.";
+"Silent mode" = "Mode silencieux";
+"Show only critical activities, such as a very low battery." = "N’afficher que les activités critiques, comme une batterie très faible.";

@@ -1,0 +1,11 @@
+/* MONO — French. App shell strings added in iteration 02. */
+
+"Paused" = "En pause";
+"Clipboard is off" = "Clipboard est désactivé";
+"Show History" = "Afficher l’historique";
+"Resume Capture" = "Reprendre la capture";
+"Pause Capture" = "Suspendre la capture";
+"Copies this item" = "Copie cet élément";
+"Keeps what you copy in a history on this Mac. Off until you turn it on." = "Conserve ce que vous copiez dans un historique sur ce Mac. Désactivé tant que vous ne l’activez pas.";
+"Clipboard could not start" = "Clipboard n’a pas pu démarrer";
+"Battery low" = "Batterie faible";

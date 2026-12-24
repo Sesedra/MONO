@@ -1,0 +1,3 @@
+/* Affiché par macOS dans ses demandes d’autorisation. */
+"NSAppleEventsUsageDescription" = "MONO s’en sert pour lancer, mettre en pause et changer de piste dans votre app de musique, et pour afficher la progression et la pochette sur l’Island.";
+"NSCalendarsFullAccessUsageDescription" = "MONO affiche votre prochain événement sur l’Island. Votre calendrier est lu uniquement sur ce Mac et ne le quitte jamais.";

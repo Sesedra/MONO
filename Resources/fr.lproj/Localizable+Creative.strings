@@ -1,0 +1,180 @@
+/* MONO Creative — French. Keys are the English source strings.
+   Merged with Localizable.strings by scripts/build.sh. */
+
+/* Actions, shortcuts, launcher */
+"Creative" = "Creative";
+"MONO Creative" = "MONO Creative";
+"Open Creative" = "Ouvrir Creative";
+"Colours, captures and text in images" = "Couleurs, captures et texte dans les images";
+"Pick a Colour" = "Prélever une couleur";
+"Click anywhere on screen to read its colour" = "Cliquer n’importe où à l’écran pour en lire la couleur";
+"Colours and Palettes" = "Couleurs et palettes";
+"Colours picked before, and your palettes" = "Les couleurs déjà prélevées et vos palettes";
+"Capture an Area" = "Capturer une zone";
+"Choose a rectangle, then decide what to do with it" = "Choisir un rectangle, puis décider quoi en faire";
+"Capture a Window" = "Capturer une fenêtre";
+"Choose a window, then decide what to do with it" = "Choisir une fenêtre, puis décider quoi en faire";
+"Capture a Display" = "Capturer un écran";
+"A whole display, MONO's own windows left out" = "Un écran entier, sans les fenêtres de MONO";
+"Recognise Text" = "Reconnaître le texte";
+"Read the text of an image, on this Mac" = "Lire le texte d’une image, sur ce Mac";
+"Creative is off" = "Creative est désactivé";
+"Creative is paused" = "Creative est en pause";
+"Creative is already busy on screen" = "Creative est déjà en action à l’écran";
+"Creative settings" = "Réglages de Creative";
+"Area, window or display" = "Zone, fenêtre ou écran";
+"From an area or an image" = "Depuis une zone ou une image";
+"Last picked" = "Dernière prélevée";
+"Pick one anywhere on screen" = "Prélevez-en une n’importe où à l’écran";
+"Recent colours" = "Couleurs récentes";
+"Show all" = "Tout voir";
+"Key P" = "Touche P";
+"Last colour you copied" = "Dernière couleur copiée";
+"From the clipboard history, when you press Import" = "Dans l’historique du presse-papiers, quand vous cliquez sur Importer";
+"Import" = "Importer";
+"No colour in the clipboard history" = "Aucune couleur dans l’historique du presse-papiers";
+
+/* Colour studio */
+"Colour studio" = "Studio de couleur";
+"Edit Colour" = "Modifier la couleur";
+"Save" = "Enregistrer";
+"Saved" = "Enregistré";
+"Colour copied" = "Couleur copiée";
+"%@:1 on black" = "%@:1 sur noir";
+"%@:1 on white" = "%@:1 sur blanc";
+"Outside sRGB: this is the nearest colour" = "Hors sRGB : voici la couleur la plus proche";
+"%@. The colour has not changed." = "%@. La couleur n’a pas changé.";
+"Type a value" = "Saisissez une valeur";
+"Only 0–9 and A–F" = "Seulement 0–9 et A–F";
+"3, 4, 6 or 8 digits" = "3, 4, 6 ou 8 chiffres";
+"Three values, and an optional opacity" = "Trois valeurs, et une opacité facultative";
+"One of the values is not a number" = "L’une des valeurs n’est pas un nombre";
+"Each value goes from 0 to 255" = "Chaque valeur va de 0 à 255";
+"Hue 0 to 360, the others 0 to 100" = "Teinte de 0 à 360, les autres de 0 à 100";
+"Opacity goes from 0 to 1" = "L’opacité va de 0 à 1";
+"Hue" = "Teinte";
+"Saturation" = "Saturation";
+"Lightness" = "Luminosité";
+"History" = "Historique";
+"%lld of %lld" = "%lld sur %lld";
+"%lld colours" = "%lld couleurs";
+"Palette" = "Palette";
+"Palettes" = "Palettes";
+"New Palette" = "Nouvelle palette";
+"Name of the palette" = "Nom de la palette";
+"A palette keeps colours together, under a name." = "Une palette garde des couleurs ensemble, sous un nom.";
+"Empty. Add the colour above with +" = "Vide. Ajoutez la couleur ci-dessus avec +";
+"Add this colour" = "Ajouter cette couleur";
+"Copy the palette" = "Copier la palette";
+"Delete the palette" = "Supprimer la palette";
+"This colour is already in the palette" = "Cette couleur est déjà dans la palette";
+"This palette is full" = "Cette palette est pleine";
+"No room for another palette" = "Plus de place pour une autre palette";
+"Edit…" = "Modifier…";
+"Move Up" = "Monter";
+"Move Down" = "Descendre";
+"Move Left" = "Vers la gauche";
+"Move Right" = "Vers la droite";
+"“%@” deleted" = "« %@ » supprimée";
+"%@ removed" = "%@ retirée";
+"History cleared" = "Historique effacé";
+"Command Z" = "Commande Z";
+
+/* Capture */
+"Choose what to capture" = "Choisissez quoi capturer";
+"Area" = "Zone";
+"Window" = "Fenêtre";
+"Move" = "Déplacer";
+"Drag over what you want to capture" = "Faites glisser sur ce que vous voulez capturer";
+"Point at what you want to capture" = "Pointez ce que vous voulez capturer";
+"Looking for windows…" = "Recherche des fenêtres…";
+"No window to capture here" = "Aucune fenêtre à capturer ici";
+"Capture cancelled" = "Capture annulée";
+"Capture copied" = "Capture copiée";
+"The capture" = "La capture";
+"Preview of the capture" = "Aperçu de la capture";
+"Discard the capture" = "Jeter la capture";
+"In memory only until you choose" = "En mémoire seulement, jusqu’à votre choix";
+"Released when you close" = "Libérée à la fermeture";
+"Save…" = "Enregistrer…";
+"Add to Shelf" = "Ajouter au Shelf";
+"The Shelf did not take it" = "Shelf ne l’a pas acceptée";
+"The file could not be written" = "Le fichier n’a pas pu être écrit";
+"The image could not be prepared" = "L’image n’a pas pu être préparée";
+"This could not be captured" = "La capture n’a pas pu se faire";
+"The screen could not be captured" = "L’écran n’a pas pu être capturé";
+"What you chose is no longer on screen. Nothing was kept." = "Ce que vous avez choisi n’est plus à l’écran. Rien n’a été gardé.";
+"Nothing was kept. The display may have changed while you were choosing." = "Rien n’a été gardé. L’écran a peut-être changé pendant votre choix.";
+
+/* Screen Recording */
+"Screen Recording permission for Creative" = "Autorisation d’enregistrement de l’écran pour Creative";
+"Capture needs Screen Recording" = "La capture demande l’enregistrement de l’écran";
+"macOS uses this name for any reading of the screen, even one still image." = "macOS donne ce nom à toute lecture de l’écran, même une seule image fixe.";
+"MONO reads the screen only when you capture." = "MONO ne lit l’écran que lorsque vous capturez.";
+"The image stays in memory until you copy, save or keep it." = "L’image reste en mémoire jusqu’à ce que vous la copiiez, l’enregistriez ou la gardiez.";
+"Nothing leaves this Mac." = "Rien ne quitte ce Mac.";
+"Continue…" = "Continuer…";
+"Capture is allowed" = "La capture est autorisée";
+"Ask for your capture again. If macOS still refuses, reopen MONO: it applies the change at the next launch." = "Relancez votre capture. Si macOS refuse encore, rouvrez MONO : il applique le changement au prochain lancement.";
+"Capture is not allowed" = "La capture n’est pas autorisée";
+"Allow MONO under Privacy & Security, Screen Recording. Colours, and text from an image file, still work." = "Autorisez MONO dans Confidentialité et sécurité, Enregistrement de l’écran. Les couleurs et le texte d’un fichier image fonctionnent toujours.";
+"Choose an Image…" = "Choisir une image…";
+"The permission was withdrawn" = "L’autorisation a été retirée";
+"Allow MONO again in System Settings, then reopen MONO: macOS applies the change at the next launch." = "Autorisez de nouveau MONO dans Réglages Système, puis rouvrez MONO : macOS applique le changement au prochain lancement.";
+
+/* Text */
+"Drop an image here" = "Déposez une image ici";
+"Or choose where the text is." = "Ou choisissez où se trouve le texte.";
+"Open an Image…" = "Ouvrir une image…";
+"Opening the image…" = "Ouverture de l’image…";
+"Another image may work." = "Une autre image peut convenir.";
+"This file cannot be read" = "Ce fichier ne peut pas être lu";
+"This is not an image MONO can open" = "Ce n’est pas une image que MONO peut ouvrir";
+"Reading the text…" = "Lecture du texte…";
+"The image stays on this Mac" = "L’image reste sur ce Mac";
+"Reading cancelled" = "Lecture annulée";
+"No text found" = "Aucun texte trouvé";
+"Try a larger area, or another language." = "Essayez une zone plus grande, ou une autre langue.";
+"The text could not be read" = "Le texte n’a pas pu être lu";
+"Text recognised" = "Texte reconnu";
+"Recognised text" = "Texte reconnu";
+"The image" = "L’image";
+"%lld lines" = "%lld lignes";
+"%lld lines, read on this Mac" = "%lld lignes, lues sur ce Mac";
+"Large image, reduced to be read" = "Grande image, réduite pour être lue";
+"Export…" = "Exporter…";
+"Copy Text" = "Copier le texte";
+"Text copied" = "Texte copié";
+"Command S" = "Commande S";
+
+/* Settings */
+"They are held while Creative is on." = "Ils sont réservés tant que Creative est activé.";
+"Copy colours as" = "Copier les couleurs en";
+"Write HEX with #" = "Écrire le HEX avec #";
+"Copy a colour as soon as it is picked" = "Copier une couleur dès qu’elle est prélevée";
+"Otherwise it is only kept in the history." = "Sinon, elle est seulement gardée dans l’historique.";
+"Colours picked before, on this Mac only." = "Couleurs déjà prélevées, sur ce Mac seulement.";
+"Offer a colour found in the clipboard" = "Proposer une couleur trouvée dans le presse-papiers";
+"Needs Clipboard. MONO looks only when you press Import." = "Demande Presse-papiers. MONO ne regarde que lorsque vous cliquez sur Importer.";
+"Colours are written in sRGB. One picked outside sRGB, on a wide-gamut display, is brought to the nearest sRGB colour and the studio says so." = "Les couleurs sont écrites en sRGB. Une couleur prélevée hors sRGB, sur un écran à gamut étendu, est ramenée à la couleur sRGB la plus proche, et le studio le signale.";
+"Include the pointer" = "Inclure le pointeur";
+"Confirm on the Island" = "Confirmer sur l’Island";
+"A line after a colour, a capture or a text is copied. It shows the colour's value, never an image or a text." = "Une ligne après la copie d’une couleur, d’une capture ou d’un texte. Elle montre la valeur de la couleur, jamais une image ni un texte.";
+"A capture stays in memory until you copy it, save it as PNG or add it to the Shelf, and is released when its preview closes. Copied captures and texts are marked so that clipboard histories, MONO's included, leave them out." = "Une capture reste en mémoire jusqu’à ce que vous la copiiez, l’enregistriez en PNG ou l’ajoutiez à Shelf, et elle est libérée quand son aperçu se ferme. Les captures et les textes copiés sont marqués pour que les historiques de presse-papiers, celui de MONO compris, les ignorent.";
+"Recognition runs on this Mac." = "La reconnaissance se fait sur ce Mac.";
+"Correct with a dictionary" = "Corriger avec un dictionnaire";
+"Better for sentences. Turn it off for codes and names." = "Mieux pour les phrases. À désactiver pour les codes et les noms.";
+"macOS uses this name for any reading of the screen, even one still image. Creative asks when you capture, not before." = "macOS donne ce nom à toute lecture de l’écran, même une seule image fixe. Creative demande au moment de capturer, pas avant.";
+"macOS adds it the first time MONO asks." = "macOS l’ajoute la première fois que MONO demande.";
+"Without it, picking a colour and reading the text of an image file still work." = "Sans elle, prélever une couleur et lire le texte d’un fichier image fonctionnent toujours.";
+
+/* Island */
+"Pick, capture, read" = "Prélever, capturer, lire";
+"Pick a colour, capture an area or read a text with the buttons above." = "Prélevez une couleur, capturez une zone ou lisez un texte avec les boutons ci-dessus.";
+"Copies this colour" = "Copie cette couleur";
+
+/* App shell: used once Creative is wired in */
+"Turn On Creative" = "Activer Creative";
+"Turn Off Creative" = "Désactiver Creative";
+"Creative could not start" = "Creative n’a pas pu démarrer";
+"Lets MONO take a still image of what you choose on screen. Used by Creative only, and asked for when you capture, not before." = "Permet à MONO de prendre une image fixe de ce que vous choisissez à l’écran. Utilisée par Creative seulement, et demandée au moment de capturer, pas avant.";

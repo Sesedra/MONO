@@ -1,0 +1,91 @@
+# Builds and tests MONO. Signs nothing, publishes nothing, holds no secret.
+#
+# Free for a public repository. In a private one, macOS minutes are counted.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # The second one is the only place where MONO's Intel code runs so far.
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+          scripts/bootstrap.sh
+      - name: Test
+        run: scripts/test.sh
+
+  rehearsal:
+    name: Release rehearsal (unsigned)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the build number is compared with every release tag
+      - name: Rehearse
+        run: scripts/release/release.sh --rehearsal
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rehearsal-report
+          path: |
+            dist/rehearsal/*/manifest.json
+            dist/rehearsal/*/checks.txt
+            dist/rehearsal/*/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+      # Named UNSIGNED-not-for-distribution, kept one day for the next job, and
+      # never made from a pull request: a stranger's code is not offered as ours.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: rehearsal-image
+          path: dist/rehearsal/*/*.dmg
+          if-no-files-found: error
+          retention-days: 1
+
+  starts:
+    name: Starts on ${{ matrix.runner }}
+    needs: rehearsal
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same universal file everywhere. macOS 14 has no free machine left.
+        runner: [macos-15, macos-15-intel, macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rehearsal-image
+          path: image
+      - run: scripts/release/smoke.sh image/*.dmg

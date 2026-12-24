@@ -1,0 +1,126 @@
+/* Design pass B, iteration 03: MONO Control, the welcome tour, the quick panel,
+   the keys of the history panel. Each key was checked against the other
+   fragments (the build refuses duplicates). */
+
+/* Windows and panels, as VoiceOver and Mission Control name them */
+"MONO Control" = "MONO Control";
+"MONO Clipboard" = "MONO Clipboard";
+"MONO Command" = "MONO Command";
+"MONO Windows" = "MONO Windows";
+
+/* MONO Control ▸ General, Appearance */
+"When hidden, MONO Control stays within reach: its shortcut, the Command palette, or opening MONO again from Finder." = "Quand elle est masquée, MONO Control reste à portée : son raccourci, la palette Command, ou ouvrir MONO à nouveau depuis le Finder.";
+"Reduced makes MONO's panels, the menu bar panel and this window's sidebar solid. Title bars and menus stay the system's." = "Réduits rend opaques les panneaux de MONO, le panneau de la barre des menus et la barre latérale de cette fenêtre. Les barres de titre et les menus restent ceux du système.";
+
+/* MONO Control ▸ Island */
+"Move %@ up" = "Monter %@";
+"Move %@ down" = "Descendre %@";
+
+/* MONO Control ▸ Shortcuts */
+"Other" = "Autres";
+"Shortcut for %@" = "Raccourci pour %@";
+"Records a new shortcut" = "Enregistre un nouveau raccourci";
+"Reset %@ to default" = "Rétablir le raccourci par défaut de %@";
+"Recording stopped when you left this window. The shortcut was not changed." = "L’enregistrement s’est arrêté quand vous avez quitté cette fenêtre. Le raccourci n’a pas été modifié.";
+"Global shortcuts work in every app and need no permission; while MONO holds a combination, the application in front does not receive it. A module's shortcuts are held only while the module is on. Click a shortcut, then type the new one. Press ⎋ to cancel or ⌫ to remove it." = "Les raccourcis globaux fonctionnent dans toutes les apps et ne demandent aucune autorisation ; tant que MONO retient une combinaison, l’application au premier plan ne la reçoit pas. Les raccourcis d’un module ne sont retenus que lorsque le module est activé. Cliquez sur un raccourci, puis tapez le nouveau. Appuyez sur ⎋ pour annuler ou sur ⌫ pour le supprimer.";
+
+/* MONO Control ▸ Privacy */
+"MONO stores what it keeps in your account on this Mac. Nothing leaves it but what you turn on in Connections. Your own backups and snapshots may copy those files." = "MONO conserve ce qu’il garde dans votre compte sur ce Mac. Rien n’en sort, sauf ce que vous activez dans Connexions. Vos propres sauvegardes et instantanés peuvent copier ces fichiers.";
+"It is off until you turn it on. MONO sends its history nowhere, does not encrypt it, and removes it from its own files when you clear it." = "Il est désactivé tant que vous ne l’activez pas. MONO n’envoie son historique nulle part, ne le chiffre pas, et le retire de ses propres fichiers quand vous l’effacez.";
+"Show %@ in Finder" = "Afficher %@ dans le Finder";
+"Removes MONO's preferences, shortcuts and stored files, then relaunches MONO as new. Copies in backups or snapshots are not MONO's to remove." = "Supprime les préférences, les raccourcis et les fichiers de MONO, puis relance MONO comme neuf. Les copies présentes dans des sauvegardes ou des instantanés ne sont pas à la portée de MONO.";
+"Your settings and shortcuts return to their defaults, and MONO removes its clipboard history, Command's favourites and recents, and Windows' work profiles. This cannot be undone." = "Vos réglages et vos raccourcis reviennent à leurs valeurs par défaut, et MONO supprime son historique du presse-papiers, les favoris et récents de Command et les profils de travail de Windows. Cette action est irréversible.";
+
+/* MONO Control ▸ Clipboard */
+"Every item, favourites included, is removed from MONO's history and from its files. This cannot be undone. Backups and snapshots made earlier are not MONO's to change." = "Tous les éléments, favoris compris, sont retirés de l’historique de MONO et de ses fichiers. Cette action est irréversible. Les sauvegardes et instantanés faits auparavant ne sont pas à la portée de MONO.";
+"Removes every item and image from MONO's history, favourites included." = "Retire tous les éléments et images de l’historique de MONO, favoris compris.";
+"The history is kept in the folder above, readable by your account only. MONO marks it as excluded from Time Machine backups; local snapshots still include it. MONO does not encrypt it: FileVault, if it is on, is the only protection at rest." = "L’historique est conservé dans le dossier ci-dessus, lisible par votre compte uniquement. MONO le marque comme exclu des sauvegardes Time Machine ; les instantanés locaux l’incluent quand même. MONO ne le chiffre pas : FileVault, s’il est activé, est la seule protection au repos.";
+"Remove %@ from the excluded applications" = "Retirer %@ des applications exclues";
+"One-time codes" = "Codes à usage unique";
+"A verification code copied on its own, or the short message that carries one." = "Un code de vérification copié seul, ou le court message qui en contient un.";
+"Keep" = "Conserver";
+"Forget after a delay" = "Oublier après un délai";
+"Never record" = "Ne jamais enregistrer";
+"Forget a code after" = "Oublier un code après";
+"It is recorded, usable at once, then removed from the history by itself. A favourite is kept." = "Il est enregistré, utilisable aussitôt, puis retiré de l’historique de lui-même. Un favori est conservé.";
+"1 minute" = "1 minute";
+"2 minutes" = "2 minutes";
+"5 minutes" = "5 minutes";
+"10 minutes" = "10 minutes";
+"30 minutes" = "30 minutes";
+"1 hour" = "1 heure";
+"Copies that an application marks as concealed, transient or generated are always skipped. A filter cannot recognise every secret: pause capture or exclude the application when in doubt. One-time codes are recorded like any text." = "Les copies qu’une application marque comme masquées, transitoires ou générées sont toujours ignorées. Un filtre ne peut pas reconnaître tous les secrets : dans le doute, mettez la capture en pause ou excluez l’application. Les codes à usage unique sont enregistrés comme n’importe quel texte.";
+"Copies that an application marks as concealed, transient or generated are always skipped. A filter cannot recognise every secret: pause capture or exclude the application when in doubt. A code is recognised by its shape, a guess: six digits copied alone, or a short message that names a verification code. Codes of four or five digits, or with letters, are recorded as ordinary text; and an ordinary six-digit number is taken for a code and removed after the delay." = "Les copies qu’une application marque comme masquées, transitoires ou générées sont toujours ignorées. Un filtre ne peut pas reconnaître tous les secrets : dans le doute, mettez la capture en pause ou excluez l’application. Un code est reconnu à sa forme, une supposition : six chiffres copiés seuls, ou un court message qui nomme un code de vérification. Les codes de quatre ou cinq chiffres, ou avec des lettres, sont enregistrés comme du texte ordinaire ; et un nombre ordinaire de six chiffres est pris pour un code et retiré après le délai.";
+"Copies that an application marks as concealed, transient or generated are always skipped. A filter cannot recognise every secret: pause capture or exclude the application when in doubt. A code is recognised by its shape, a guess: six digits copied alone, or a short message that names a verification code. Codes of four or five digits, or with letters, are recorded as ordinary text; and an ordinary six-digit number is taken for a code and never recorded, with nothing to say so." = "Les copies qu’une application marque comme masquées, transitoires ou générées sont toujours ignorées. Un filtre ne peut pas reconnaître tous les secrets : dans le doute, mettez la capture en pause ou excluez l’application. Un code est reconnu à sa forme, une supposition : six chiffres copiés seuls, ou un court message qui nomme un code de vérification. Les codes de quatre ou cinq chiffres, ou avec des lettres, sont enregistrés comme du texte ordinaire ; et un nombre ordinaire de six chiffres est pris pour un code et n’est jamais enregistré, sans que rien ne le signale.";
+
+/* MONO Control ▸ Windows */
+"Windows can place windows" = "Windows peut placer les fenêtres";
+"If you withdraw the permission, Windows stops moving windows and explains before it asks again." = "Si vous retirez l’autorisation, Windows cesse de déplacer les fenêtres et explique avant de redemander.";
+"macOS reports the permission as refused" = "macOS indique que l’autorisation est refusée";
+"Windows stays on and moves nothing. To change that, switch MONO on in System Settings ▸ Privacy & Security ▸ Accessibility." = "Windows reste activé et ne déplace rien. Pour changer cela, activez MONO dans Réglages Système ▸ Confidentialité et sécurité ▸ Accessibilité.";
+"Windows will ask when you place a window" = "Windows demandera quand vous placerez une fenêtre";
+"MONO explains first, then macOS asks. Until you allow it, no window is moved." = "MONO explique d’abord, puis macOS demande. Tant que vous n’avez pas autorisé, aucune fenêtre n’est déplacée.";
+"Nothing in MONO uses this permission at the moment. Turning Windows on asks for nothing: the request comes when you place a window." = "Rien dans MONO n’utilise cette autorisation pour le moment. Activer Windows ne demande rien : la demande vient quand vous placez une fenêtre.";
+"If you refuse, Windows moves nothing and the Island, Clipboard and Command work as before. The permission is used by Windows alone: Clipboard gains nothing from it and never pastes into other applications. You can withdraw it at any time in System Settings." = "Si vous refusez, Windows ne déplace rien et l’Island, Clipboard et Command fonctionnent comme avant. L’autorisation n’est utilisée que par Windows : Clipboard n’y gagne rien et ne colle jamais dans d’autres applications. Vous pouvez la retirer à tout moment dans Réglages Système.";
+"Picker" = "Sélecteur";
+"Halves" = "Moitiés";
+"Thirds" = "Tiers";
+"Quarters" = "Quarts";
+"Whole window" = "Fenêtre entière";
+"Displays" = "Écrans";
+"Going back" = "Revenir en arrière";
+"Change a shortcut" = "Modifier un raccourci";
+"Every layout can have one. They are held while Windows is on." = "Chaque disposition peut en avoir un. Ils sont retenus tant que Windows est activé.";
+"Every layout can have one. While Windows is off, MONO holds none of them." = "Chaque disposition peut en avoir un. Tant que Windows est désactivé, MONO n’en retient aucun.";
+"Maximise fills the space between the menu bar and the Dock; it does not enter full screen. Centre keeps the window's size. A shortcut places the window in front at once; the picker shows where it would go first." = "Agrandir remplit l’espace entre la barre des menus et le Dock, sans passer en plein écran. Centrer conserve la taille de la fenêtre. Un raccourci place aussitôt la fenêtre au premier plan ; le sélecteur montre d’abord où elle irait.";
+
+/* Layout picker */
+"Window of %@" = "Fenêtre de %@";
+
+/* Welcome tour */
+"Back (⌘[)" = "Retour (⌘[)";
+"Go to the last step" = "Aller à la dernière étape";
+
+/* Quick panel */
+"Version %@" = "Version %@";
+"Records nothing" = "N’enregistre rien";
+"Holds no shortcut" = "Ne retient aucun raccourci";
+"Will ask for Accessibility" = "Demandera l’accès Accessibilité";
+"See Why…" = "Voir pourquoi…";
+"See why %@ could not start" = "Voir pourquoi %@ n’a pas pu démarrer";
+
+/* Clipboard history panel */
+"Capture resumed" = "Capture reprise";
+"Clear search (esc)" = "Effacer la recherche (esc)";
+"Pause capture (⌘P)" = "Mettre la capture en pause (⌘P)";
+"Resume capture (⌘P)" = "Reprendre la capture (⌘P)";
+
+/* Windows: the explanation of the permission (QA3-64) */
+"You can refuse. The Island, Clipboard and Command keep working; only placing windows stays off. Continue shows the macOS request; Return alone only closes this panel." = "Vous pouvez refuser. L’Island, Clipboard et Command continuent de fonctionner ; seul le placement des fenêtres reste inactif. Continuer affiche la demande de macOS ; Retour seul ne fait que fermer ce panneau.";
+"Return or Escape" = "Retour ou Échap";
+"Command O" = "Commande O";
+"Shows the macOS request. Command Return" = "Affiche la demande de macOS. Commande Retour";
+
+/* Command palette */
+"Running the command" = "Commande en cours";
+
+/* Key caps, as VoiceOver reads them */
+"Control" = "Contrôle";
+"Option" = "Option";
+"Shift" = "Majuscule";
+"Command key" = "Commande";
+"Return" = "Retour";
+"Enter" = "Entrée";
+"Escape" = "Échap";
+"Tab" = "Tabulation";
+"Delete key" = "Suppr";
+"Forward Delete" = "Suppr avant";
+"Left Arrow" = "Flèche gauche";
+"Right Arrow" = "Flèche droite";
+"Up Arrow" = "Flèche haut";
+"Down Arrow" = "Flèche bas";
+"Page Up" = "Page précédente";
+"Page Down" = "Page suivante";
+"Home" = "Début";
+"End" = "Fin";
+"Space" = "Espace";

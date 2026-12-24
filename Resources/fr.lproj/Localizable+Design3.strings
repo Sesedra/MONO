@@ -1,0 +1,36 @@
+/* Design & Motion, iteration 03: strings of the design system's palette,
+   layout and panel components. Keys that already exist elsewhere ("Clear
+   search", "Favourite", "No results", "Try Again", "Cancel", "Display",
+   "Copied") are not repeated here. Counts are worded so that the phrase
+   holds for one and for several. */
+
+/* Palette */
+"Searching" = "Recherche en cours";
+"1 result" = "1 résultat";
+"%lld results" = "%lld résultats";
+"Blocked" = "Bloqué";
+"Locked" = "Verrouillé";
+"Failed" = "Échec";
+"Copy result" = "Copier le résultat";
+"Nothing matches “%@”." = "Rien ne correspond à « %@ ».";
+"The search could not run" = "La recherche n’a pas pu s’exécuter";
+
+/* Layouts and profiles */
+"Layouts" = "Dispositions";
+"Layout" = "Disposition";
+"Remove from profile" = "Retirer du profil";
+"No application yet" = "Aucune application pour l’instant";
+"Add the applications this profile places, each with a layout and a display." = "Ajoutez les applications que ce profil place, chacune avec une disposition et un écran.";
+"Add Application" = "Ajouter une application";
+
+/* Placement report */
+"Placed" = "Placée";
+"Limited by the app" = "Limitée par l’app";
+"No window" = "Aucune fenêtre";
+"Not running" = "À l’arrêt";
+"%lld of %lld windows placed" = "Fenêtres placées : %1$lld sur %2$lld";
+"%lld limited by the app" = "%lld sous limite de l’app";
+"%lld without a window" = "%lld sans fenêtre";
+"%lld not running" = "%lld à l’arrêt";
+"%lld failed" = "%lld en échec";
+"Profile applied: %lld of %lld" = "Profil appliqué : %1$lld sur %2$lld";

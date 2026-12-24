@@ -1,0 +1,117 @@
+/* Shelf: panel, settings, Island, actions. */
+
+/* Panel */
+"MONO Shelf" = "MONO Shelf";
+"Add Files to the Shelf…" = "Ajouter des fichiers au Shelf…";
+"Clear the Shelf" = "Vider le Shelf";
+"Choose Files…" = "Choisir des fichiers…";
+"Drop files here" = "Déposez des fichiers ici";
+"Drop more" = "Déposez-en d’autres";
+"Originals stay where they are" = "Les originaux restent à leur place";
+"Release to add 1 file" = "Relâchez pour ajouter 1 fichier";
+"Release to add %lld files" = "Relâchez pour ajouter %lld fichiers";
+"This cannot be kept" = "Impossible à garder ici";
+"Files, folders and images only" = "Fichiers, dossiers et images seulement";
+"No room for 1 more file" = "Plus de place pour 1 fichier";
+"No room for %lld more files" = "Plus de place pour %lld fichiers";
+"The Shelf holds %lld items at most" = "Le Shelf contient %lld éléments au maximum";
+"Item on the Shelf" = "Élément sur le Shelf";
+"Items on the Shelf" = "Éléments sur le Shelf";
+"Shelf full" = "Shelf plein";
+"Drag it out" = "Faites-le glisser ailleurs";
+"Drag the pile to take them all" = "Faites glisser la pile pour tout prendre";
+"Remove an item to add another" = "Retirez un élément pour en ajouter un autre";
+"Receiving files…" = "Réception de fichiers…";
+"Read Text" = "Lire le texte";
+"Remove from Shelf" = "Retirer du Shelf";
+"Quick Look" = "Coup d’œil";
+"Move Earlier" = "Avancer";
+"Move Later" = "Reculer";
+"Position %lld of %lld" = "Position %lld sur %lld";
+
+/* Kinds and details */
+"Folder" = "Dossier";
+"Video" = "Vidéo";
+"Audio" = "Audio";
+"Document" = "Document";
+"Archive" = "Archive";
+"1 item" = "1 élément";
+"1 item selected" = "1 élément sélectionné";
+"%lld items selected" = "%lld éléments sélectionnés";
+
+/* What became of a file */
+"Original missing" = "Original introuvable";
+"In the Trash" = "Dans la corbeille";
+"Reference lost" = "Référence perdue";
+"Disk not connected" = "Disque non connecté";
+"%@ was moved or deleted" = "%@ a été déplacé ou supprimé";
+"%@ is in the Trash" = "%@ est dans la corbeille";
+"The reference to %@ cannot be read" = "La référence à %@ est illisible";
+"The disk of %@ is not connected" = "Le disque de %@ n’est pas connecté";
+"The Shelf keeps a reference, not a copy. Locate the file, or remove it from the Shelf." = "Le Shelf garde une référence, pas une copie. Localisez le fichier ou retirez-le du Shelf.";
+"Put it back from the Trash, or remove it from the Shelf." = "Sortez-le de la corbeille ou retirez-le du Shelf.";
+"Connect the disk or the server: the item works again by itself." = "Connectez le disque ou le serveur : l’élément fonctionnera de nouveau tout seul.";
+"Locate…" = "Localiser…";
+
+/* Removing and undoing */
+"Remove the only item?" = "Retirer le seul élément ?";
+"Remove all %lld items?" = "Retirer les %lld éléments ?";
+"They leave the Shelf. The files stay where they are, untouched." = "Ils quittent le Shelf. Les fichiers restent à leur place, intacts.";
+"Remove All" = "Tout retirer";
+"1 item removed" = "1 élément retiré";
+"%lld items removed" = "%lld éléments retirés";
+"Items are back on the Shelf" = "Les éléments sont revenus sur le Shelf";
+
+/* Adding and refusing */
+"Added to Shelf" = "Ajouté au Shelf";
+"1 item added to the Shelf" = "1 élément ajouté au Shelf";
+"%lld items added to the Shelf" = "%lld éléments ajoutés au Shelf";
+"%lld not added. %@" = "%lld non ajoutés. %@";
+"Already on the Shelf" = "Déjà sur le Shelf";
+"MONO cannot read this file" = "MONO ne peut pas lire ce fichier";
+"Larger than %@, the most MONO copies" = "Plus de %@, le maximum que MONO copie";
+"MONO’s own folder reached %@" = "Le dossier de MONO a atteint %@";
+"MONO could not write the file" = "MONO n’a pas pu écrire le fichier";
+"The other application did not deliver the file" = "L’autre application n’a pas fourni le fichier";
+"Shelf is off" = "Shelf est désactivé";
+
+/* Actions */
+"Show or Hide the Shelf" = "Afficher ou masquer le Shelf";
+"Files set down between two windows" = "Des fichiers posés entre deux fenêtres";
+"Choose files. They stay where they are" = "Choisissez des fichiers. Ils restent à leur place";
+"Nothing could be added to the Shelf" = "Rien n’a pu être ajouté au Shelf";
+"The files themselves are not touched" = "Les fichiers eux-mêmes ne sont pas touchés";
+"The Shelf is empty" = "Le Shelf est vide";
+"Shelf cleared" = "Shelf vidé";
+"Open the Shelf" = "Ouvrir le Shelf";
+
+/* Settings */
+"Keep items" = "Garder les éléments";
+"Until you remove them, or only until MONO quits or Shelf is turned off." = "Jusqu’à ce que vous les retiriez, ou seulement tant que MONO est ouvert et Shelf activé.";
+"Until I remove them" = "Jusqu’à ce que je les retire";
+"Until MONO quits" = "Jusqu’à la fermeture de MONO";
+"After dragging an item out" = "Après avoir fait glisser un élément ailleurs";
+"What the Shelf does once the drop is accepted." = "Ce que fait le Shelf une fois le dépôt accepté.";
+"Keep the item" = "Garder l’élément";
+"Remove the item" = "Retirer l’élément";
+"Maximum number of items" = "Nombre maximal d’éléments";
+"Accept files dropped on the Island" = "Accepter les fichiers déposés sur l’Island";
+"MONO sees a drag only once it is over the Island itself." = "MONO ne voit un glissement que lorsqu’il est au-dessus de l’Island.";
+"Say when files are added" = "Signaler les ajouts";
+"A short activity on the Island, with a count." = "Une brève activité sur l’Island, avec un nombre.";
+"Show file names on the Island" = "Afficher les noms de fichiers sur l’Island";
+"The Shelf’s list could not be saved" = "La liste du Shelf n’a pas pu être enregistrée";
+"The items are here now, and may not be the next time MONO opens. Check the free space on the disk." = "Les éléments sont là, mais ne le seront peut-être plus à la prochaine ouverture de MONO. Vérifiez l’espace libre sur le disque.";
+"Largest file MONO writes" = "Plus grand fichier écrit par MONO";
+"For content without a file: an image from a web page, a capture." = "Pour un contenu sans fichier : une image d’une page web, une capture.";
+"Total size of these files" = "Taille totale de ces fichiers";
+"Files written by MONO" = "Fichiers écrits par MONO";
+"%lld in MONO’s own folder, %@" = "%lld dans le dossier de MONO, %@";
+"Delete…" = "Supprimer…";
+"Delete the files MONO wrote?" = "Supprimer les fichiers écrits par MONO ?";
+"They have no other copy that MONO knows of. This cannot be undone." = "MONO n’en connaît aucune autre copie. Cette action est irréversible.";
+"Clear the Shelf?" = "Vider le Shelf ?";
+"The files themselves are not touched." = "Les fichiers eux-mêmes ne sont pas touchés.";
+"The Shelf keeps references: the files you place stay where they are. MONO can delete only the files it wrote itself, in the folder above. Removing any other item only forgets the reference." = "Le Shelf garde des références : les fichiers que vous posez restent à leur place. MONO ne peut supprimer que les fichiers qu’il a écrits lui-même, dans le dossier ci-dessus. Retirer un autre élément oublie seulement la référence.";
+"Set files down between two windows, pick them up elsewhere." = "Posez des fichiers entre deux fenêtres, reprenez-les ailleurs.";
+"Shelf could not start" = "Shelf n’a pas pu démarrer";

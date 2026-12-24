@@ -1,0 +1,77 @@
+/* MONO — French, Integration (iteration 03). Keys are the English source strings.
+   Action subtitles, the reasons a command cannot run, and what an action
+   answers when it has run. Merged with Localizable.strings by scripts/build.sh. */
+
+
+/* Island actions: subtitles, reasons a command is blocked, confirmations */
+"Open the Island, or close it if it is open" = "Ouvrir l’Island, ou la fermer si elle est ouverte";
+"Open the Island and keep it open" = "Ouvrir l’Island et la garder ouverte";
+"Close the Island if it is open" = "Fermer l’Island si elle est ouverte";
+"Take the Island off the screen until you show it again" = "Retirer l’Island de l’écran jusqu’à ce que vous la réaffichiez";
+"Bring back an Island you have hidden" = "Réafficher une Island que vous avez masquée";
+"The Island has no display to appear on in this mode" = "Dans ce mode, l’Island n’a aucun écran où apparaître";
+"The Island is not running" = "L’Island n’est pas en cours d’exécution";
+"The Island is already open" = "L’Island est déjà ouverte";
+"The Island is not open" = "L’Island n’est pas ouverte";
+"The Island is already hidden" = "L’Island est déjà masquée";
+"The Island is not hidden" = "L’Island n’est pas masquée";
+"Island opened" = "Island ouverte";
+"Island closed" = "Island fermée";
+"Island hidden" = "Island masquée";
+"Island shown" = "Island affichée";
+
+/* Clipboard actions */
+"Search what you copied and copy it again" = "Rechercher ce que vous avez copié et le copier à nouveau";
+"Stop recording what you copy, or start again" = "Arrêter d’enregistrer ce que vous copiez, ou recommencer";
+"Pause Clipboard Capture" = "Suspendre la capture du presse-papiers";
+"What you copy while paused is never recorded" = "Ce que vous copiez pendant la pause n’est jamais enregistré";
+"Resume Clipboard Capture" = "Reprendre la capture du presse-papiers";
+"Start recording what you copy again" = "Recommencer à enregistrer ce que vous copiez";
+"Delete every item, favourites included" = "Supprimer tous les éléments, favoris compris";
+"Clipboard is not running" = "Clipboard n’est pas en cours d’exécution";
+"Clipboard capture paused" = "Capture du presse-papiers suspendue";
+"Clipboard capture resumed" = "Capture du presse-papiers reprise";
+"Clipboard capture is already paused" = "La capture du presse-papiers est déjà suspendue";
+"Clipboard capture is not paused" = "La capture du presse-papiers n’est pas suspendue";
+"The clipboard history is empty" = "L’historique du presse-papiers est vide";
+"Clipboard history cleared" = "Historique du presse-papiers effacé";
+"The clipboard history could not be cleared" = "L’historique du presse-papiers n’a pas pu être effacé";
+"The clipboard history could not be shown" = "L’historique du presse-papiers n’a pas pu être affiché";
+
+/* Actions of the application itself */
+"Settings for MONO and every module" = "Les réglages de MONO et de chaque module";
+"Open in MONO Control" = "Ouvrir dans MONO Control";
+"General Settings" = "Réglages généraux";
+"Appearance Settings" = "Réglages d’apparence";
+"Island Settings" = "Réglages de l’Island";
+"Clipboard Settings" = "Réglages de Clipboard";
+"Command Settings" = "Réglages de Command";
+"Windows Settings" = "Réglages de Windows";
+"Monitor Settings" = "Réglages de Monitor";
+"Shelf Settings" = "Réglages de Shelf";
+"Creative Settings" = "Réglages de Creative";
+"Shortcuts Settings" = "Réglages des raccourcis";
+"Permissions Settings" = "Réglages des autorisations";
+"Privacy Settings" = "Réglages de confidentialité";
+"Updates Settings" = "Réglages des mises à jour";
+"Show Welcome Tour" = "Afficher la présentation de MONO";
+"A short tour of MONO, in five steps" = "Un tour rapide de MONO, en cinq étapes";
+"Turn On Island" = "Activer l’Island";
+"Turn Off Island" = "Désactiver l’Island";
+"Turn On Clipboard" = "Activer Clipboard";
+"Turn Off Clipboard" = "Désactiver Clipboard";
+"Turn On Command" = "Activer Command";
+"Turn Off Command" = "Désactiver Command";
+"Turn On Windows" = "Activer Windows";
+"Turn Off Windows" = "Désactiver Windows";
+"Start this module" = "Démarrer ce module";
+"Stop this module. Its settings and data are kept" = "Arrêter ce module. Ses réglages et ses données sont conservés";
+"This module is already on" = "Ce module est déjà activé";
+"This module is already off" = "Ce module est déjà désactivé";
+"Module turned on" = "Module activé";
+"Module turned off" = "Module désactivé";
+"The module could not start" = "Le module n’a pas pu démarrer";
+"The module could not be turned off" = "Le module n’a pas pu être désactivé";
+"A module this one depends on is not running" = "Un module dont celui-ci dépend n’est pas en cours d’exécution";
+"This module is not available yet" = "Ce module n’est pas encore disponible";
+"This action is not available" = "Cette action n’est pas disponible";

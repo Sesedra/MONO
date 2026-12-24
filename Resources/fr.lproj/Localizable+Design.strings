@@ -1,0 +1,47 @@
+/* Design & Motion, iteration 02: strings of the design system's components
+   and of the restyled surfaces (Island, Clipboard panel, MONO Control,
+   quick panel, welcome tour). */
+
+/* Design system */
+"Previous" = "Précédent";
+"Next" = "Suivant";
+
+/* Island */
+"No widget is enabled" = "Aucun widget n’est activé";
+"Choose them in MONO Control." = "Choisissez-les dans MONO Control.";
+"GB" = "Go";
+"GB free" = "Go libres";
+"%@ free of %@" = "%1$@ libres sur %2$@";
+
+/* Clipboard panel */
+"What you copy now is not recorded, and is never added later." = "Ce que vous copiez maintenant n’est pas enregistré, et ne sera jamais ajouté plus tard.";
+
+/* MONO Control ▸ Island */
+"Around the notch when there is one, a tab at the top otherwise." = "Autour de l’encoche s’il y en a une, sinon un onglet en haut de l’écran.";
+"A tab at the top centre of the main display." = "Un onglet en haut, au centre de l’écran principal.";
+"Nothing at rest. It appears for activities and when you call it." = "Rien au repos. Elle apparaît pour les activités et à votre demande.";
+"No Island on screen. Its widgets are in the menu bar panel." = "Pas d’Island à l’écran. Ses widgets sont dans la barre des menus.";
+"A display with a notch is connected: the Island wraps around its camera housing." = "Un écran à encoche est connecté : l’Island entoure le logement de sa caméra.";
+"No connected display has a notch: the Island is a tab on the top edge of the screen." = "Aucun écran connecté n’a d’encoche : l’Island est un onglet sur le bord supérieur de l’écran.";
+"Drag a widget, or use its arrows, to change the order in the open Island. At rest, the Island shows the two widgets that have the most to say." = "Faites glisser un widget, ou utilisez ses flèches, pour changer l’ordre dans l’Island ouverte. Au repos, l’Island montre les deux widgets qui ont le plus à dire.";
+"Level, charging and time estimate" = "Niveau, charge et autonomie estimée";
+"Music or Spotify, with controls once allowed" = "Musique ou Spotify, avec les commandes une fois autorisées";
+"Your next event, once Calendar access is allowed" = "Votre prochain événement, une fois l’accès au calendrier autorisé";
+"Processor, memory and storage" = "Processeur, mémoire et stockage";
+"The latest item of the history" = "Le dernier élément de l’historique";
+
+/* MONO Control ▸ Permissions, Privacy */
+"Nothing is asked until you need it" = "Rien n’est demandé avant que vous en ayez besoin";
+"Clipboard is your decision" = "Clipboard, c’est vous qui décidez";
+
+/* Quick panel */
+"In this panel" = "Dans ce panneau";
+"Hidden" = "Masquée";
+"Opened" = "Ouverte";
+"macOS is refusing access" = "macOS refuse l’accès";
+"%lld items" = "%lld éléments";
+"In development" = "En développement";
+"Island settings" = "Réglages de l’Island";
+"Clipboard settings" = "Réglages de Clipboard";
+
+/* Welcome tour */

@@ -1,0 +1,34 @@
+/* MONO — French, integrations: Now Playing and Calendar widgets.
+   Merged into Localizable.strings by scripts/build.sh. */
+
+/* Now Playing */
+"Now Playing" = "À l’écoute";
+"Nothing playing" = "Aucune lecture en cours";
+"Enable Controls" = "Activer les commandes";
+"macOS asks once before MONO can control this app." = "macOS vous demande une fois votre accord avant que MONO puisse contrôler cette app.";
+"Previous track" = "Piste précédente";
+"Next track" = "Piste suivante";
+"Play" = "Lecture";
+"Pause" = "Pause";
+"Playback position" = "Position de lecture";
+"Now playing: %@" = "À l’écoute : %@";
+"Paused: %@" = "En pause : %@";
+
+/* Calendar */
+"Calendar access needed" = "Accès au calendrier requis";
+"Calendar access is off" = "Accès au calendrier désactivé";
+"Allow Calendar Access" = "Autoriser l’accès au calendrier";
+"No upcoming events" = "Aucun événement à venir";
+"Open Calendar" = "Ouvrir Calendrier";
+"Next event" = "Prochain événement";
+"Untitled event" = "Événement sans titre";
+
+/* Countdown. Lower case: these follow a time or a title. */
+"now" = "maintenant";
+"in %lld min" = "dans %lld min";
+"in %lld h" = "dans %lld h";
+"in %lld h %lld min" = "dans %lld h %lld min";
+"tomorrow %@" = "demain %@";
+"all day" = "toute la journée";
+"tomorrow, all day" = "demain, toute la journée";
+"%lld min" = "%lld min";

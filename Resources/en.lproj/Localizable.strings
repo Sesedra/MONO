@@ -1,0 +1,3 @@
+/* English is the development language: keys are the English text itself,
+   so this table is intentionally empty. It exists so the bundle declares
+   an English localisation. */

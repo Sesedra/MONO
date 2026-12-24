@@ -1,0 +1,97 @@
+/* MONO Command — French. Keys are the English source strings.
+   Merged with Localizable.strings by scripts/build.sh. */
+
+/* Module, shortcut and actions */
+"Show Command Palette" = "Afficher la palette de commandes";
+"Show or Hide Command Palette" = "Afficher ou masquer la palette de commandes";
+"launcher" = "lanceur";
+"search" = "recherche";
+
+/* Palette */
+"Command palette" = "Palette de commandes";
+"Search applications, commands and files" = "Rechercher des applications, des commandes et des fichiers";
+"Search or calculate" = "Rechercher ou calculer";
+"Applications, MONO commands and files by name. Type 12 * 4 for a result." = "Applications, commandes de MONO et fichiers par leur nom. Saisissez 12 * 4 pour obtenir un résultat.";
+"Searching files…" = "Recherche de fichiers…";
+"Nothing matches what you typed." = "Rien ne correspond à votre saisie.";
+"Files cannot be searched" = "Recherche de fichiers impossible";
+"No application or command matches, and the Spotlight index of this Mac is not available." = "Aucune application ni commande ne correspond, et l’index Spotlight de ce Mac n’est pas disponible.";
+"Files cannot be searched: the Spotlight index is not available." = "Recherche de fichiers impossible : l’index Spotlight n’est pas disponible.";
+
+/* Sections */
+"Calculator" = "Calculatrice";
+"Recently Used" = "Utilisés récemment";
+"Commands" = "Commandes";
+
+/* Rows */
+"Application" = "Application";
+"Permission" = "Autorisation";
+"Unavailable" = "Indisponible";
+"Not available now" = "Indisponible pour le moment";
+"Needs the %@ permission" = "Nécessite l’autorisation %@";
+"Calendars" = "Calendriers";
+
+/* Secondary actions */
+"Actions" = "Actions";
+"Open Application" = "Ouvrir l’application";
+"Open File" = "Ouvrir le fichier";
+"Run" = "Exécuter";
+"Copy Result" = "Copier le résultat";
+"Copy as Plain Number" = "Copier comme nombre brut";
+"Copy Path" = "Copier le chemin";
+
+/* Confirmation and notices */
+"Run this command?" = "Exécuter cette commande ?";
+"It deletes or discards something and cannot be undone from here." = "Elle supprime ou abandonne quelque chose, et ne peut pas être annulée d’ici.";
+"Confirmation" = "Confirmation";
+"Confirm" = "Confirmer";
+"This command needs the %@ permission. Allow MONO in System Settings ▸ Privacy & Security, then run it again." = "Cette commande nécessite l’autorisation %@. Autorisez MONO dans Réglages Système ▸ Confidentialité et sécurité, puis relancez-la.";
+"The application could not be opened" = "L’application n’a pas pu être ouverte";
+"The file could not be opened" = "Le fichier n’a pas pu être ouvert";
+"The list of favourites is full. Remove one to add another." = "La liste des favoris est pleine. Retirez-en un pour en ajouter un autre.";
+
+/* Key hints */
+"Unfavourite" = "Retirer";
+"Choose" = "Choisir";
+
+/* Calculator */
+"The expression is not finished" = "L’expression n’est pas terminée";
+"This is not an expression MONO can calculate" = "MONO ne sait pas calculer cette expression";
+"A number is written in a way MONO cannot read" = "Un nombre est écrit d’une façon que MONO ne sait pas lire";
+"Cannot divide by zero" = "Division par zéro impossible";
+"The result is too large" = "Le résultat est trop grand";
+"This has no real result" = "Ce calcul n’a pas de résultat réel";
+"The expression is too long" = "L’expression est trop longue";
+"The expression is nested too deeply" = "L’expression comporte trop de niveaux de parenthèses";
+
+/* Settings pane */
+"Search in" = "Rechercher dans";
+"Applications" = "Applications";
+"Installed applications, by name." = "Les applications installées, par leur nom.";
+"MONO commands" = "Commandes de MONO";
+"What MONO and its modules can do." = "Ce que MONO et ses modules savent faire.";
+"File names, through the Spotlight index of this Mac." = "Les noms de fichiers, grâce à l’index Spotlight de ce Mac.";
+"Type 12 * 4 or 200 + 10%. Return copies the result." = "Saisissez 12 * 4 ou 200 + 10%. Retour copie le résultat.";
+"Typing only searches. Nothing is opened, copied or run until you press Return or click a result." = "La saisie ne fait que rechercher. Rien n’est ouvert, copié ni exécuté tant que vous n’appuyez pas sur Retour ou ne cliquez pas sur un résultat.";
+"File search" = "Recherche de fichiers";
+"Look in" = "Rechercher dans le dossier";
+"Where file names are searched." = "Où les noms de fichiers sont recherchés.";
+"Home folder" = "Dossier de départ";
+"Desktop, Documents and Downloads" = "Bureau, Documents et Téléchargements";
+"Files listed" = "Fichiers affichés";
+"The most files shown for one search." = "Le nombre maximal de fichiers affichés pour une recherche.";
+"5 files" = "5 fichiers";
+"8 files" = "8 fichiers";
+"15 files" = "15 fichiers";
+"25 files" = "25 fichiers";
+"MONO keeps no index and remembers no file. What Spotlight does not index (excluded volumes and folders, most of the Library, hidden files) is not found. No permission is needed." = "MONO ne tient aucun index et ne retient aucun fichier. Ce que Spotlight n’indexe pas (volumes et dossiers exclus, l’essentiel de la Bibliothèque, fichiers masqués) n’est pas trouvé. Aucune autorisation n’est nécessaire.";
+"Favourites and recents" = "Favoris et éléments récents";
+"Remember recently used" = "Retenir les éléments récents";
+"Lists them when the palette opens and ranks them higher. Switching this off forgets them." = "Ils sont proposés à l’ouverture de la palette et mieux classés. Désactiver ce réglage les oublie.";
+"Clear favourites and recents" = "Effacer les favoris et les éléments récents";
+"Works while Command is off too." = "Fonctionne aussi lorsque Command est désactivé.";
+"Clear…" = "Effacer…";
+"Clear favourites and recents?" = "Effacer les favoris et les éléments récents ?";
+"Clear" = "Effacer";
+"Command forgets which applications and commands you pinned and used. Nothing else is deleted." = "Command oublie les applications et les commandes que vous avez épinglées et utilisées. Rien d’autre n’est supprimé.";
+"Only identifiers of applications and commands are kept, in MONO's preferences on this Mac. Files, searches and results are never remembered." = "Seuls les identifiants des applications et des commandes sont conservés, dans les préférences de MONO sur ce Mac. Les fichiers, les recherches et les résultats ne sont jamais retenus.";

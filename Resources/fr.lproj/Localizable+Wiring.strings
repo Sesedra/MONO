@@ -1,0 +1,51 @@
+/* MONO — French, wiring of Command and Windows (iteration 03, wave 2).
+   Keys are the English source strings. What the app shell says about the two
+   modules: their headers in MONO Control, the quick panel, permissions,
+   privacy, the welcome tour, and a Clipboard storage that stopped working.
+   Merged with Localizable.strings by scripts/build.sh. */
+
+/* MONO Control: headers of the Command and Windows panes */
+"One field for applications, MONO's commands, file names and calculations. On from the first launch." = "Un seul champ pour les applications, les commandes de MONO, les noms de fichiers et les calculs. Activé dès le premier lancement.";
+"Command could not start" = "Command n’a pas pu démarrer";
+"Places the window in front from the keyboard. Off until you turn it on." = "Place la fenêtre au premier plan depuis le clavier. Désactivé tant que vous ne l’activez pas.";
+"Windows could not start" = "Windows n’a pas pu démarrer";
+"Another shortcut uses this combination, so this one is inactive. Change it in Shortcuts." = "Un autre raccourci utilise cette combinaison : celui-ci est inactif. Modifiez-le dans Raccourcis.";
+"macOS refused this combination, so the shortcut is inactive. Change it in Shortcuts." = "macOS a refusé cette combinaison : le raccourci est inactif. Modifiez-le dans Raccourcis.";
+"No combination is assigned. Choose one in Shortcuts." = "Aucune combinaison n’est attribuée. Choisissez-en une dans Raccourcis.";
+
+/* Clipboard: the history cannot be written to while the module runs */
+"Copies are not being saved" = "Les copies ne sont pas enregistrées";
+"Check Again" = "Vérifier à nouveau";
+"The history's folder or its volume is read-only. What you copy is not kept until that is repaired." = "Le dossier de l’historique ou son volume est en lecture seule. Ce que vous copiez n’est pas conservé tant que ce n’est pas réparé.";
+"The disk is full. What you copy is not kept until space is freed." = "Le disque est plein. Ce que vous copiez n’est pas conservé tant que de l’espace n’est pas libéré.";
+"The history could not be written to. What you copy is not kept. Turning Clipboard off and on again reopens it." = "L’historique n’a pas pu être écrit. Ce que vous copiez n’est pas conservé. Désactiver puis réactiver Clipboard le rouvre.";
+
+/* Quick panel */
+"Open Palette" = "Ouvrir la palette";
+"Command settings" = "Réglages de Command";
+"Windows settings" = "Réglages de Windows";
+"No active shortcut" = "Aucun raccourci actif";
+"Ready" = "Prêt";
+
+/* Palette: a command blocked by a permission its module explains itself */
+"Allow Access…" = "Autoriser l’accès…";
+
+/* Island: confirmation of a placement */
+"Limited" = "Limité";
+
+/* MONO Control ▸ Permissions */
+"Lets MONO move and resize the windows of other applications. Used by Windows only, and asked for when you place a window, not before. Nothing else in MONO uses it, and MONO does not read what is in your windows." = "Permet à MONO de déplacer et de redimensionner les fenêtres des autres applications. Utilisée uniquement par Windows, et demandée lorsque vous placez une fenêtre, pas avant. Rien d’autre dans MONO ne l’utilise, et MONO ne lit pas le contenu de vos fenêtres.";
+"Would let MONO read what is on screen. No feature of this version uses it, and MONO does not ask for it." = "Permettrait à MONO de lire ce qui est affiché à l’écran. Aucune fonctionnalité de cette version ne l’utilise, et MONO ne la demande pas.";
+"Would let MONO see keys that ordinary global shortcuts cannot capture. No feature of this version uses it, and MONO does not ask for it." = "Permettrait à MONO de voir des touches que les raccourcis globaux ordinaires ne peuvent pas capter. Aucune fonctionnalité de cette version ne l’utilise, et MONO ne la demande pas.";
+"Windows is off: nothing in MONO uses this permission at the moment." = "Windows est désactivé : rien dans MONO n’utilise cette autorisation pour le moment.";
+"Windows is on and can place windows." = "Windows est activé et peut placer des fenêtres.";
+"Windows is on. It will ask the first time you place a window, and works without it for everything else." = "Windows est activé. Il la demandera la première fois que vous placerez une fenêtre, et fonctionne sans elle pour tout le reste.";
+
+/* MONO Control ▸ Privacy */
+"Command remembers identifiers only" = "Command ne retient que des identifiants";
+"Which applications and commands you pinned or used recently, by identifier, so they come first. What you type, file names and results are never stored or logged." = "Les applications et les commandes que vous avez épinglées ou utilisées récemment, par leur identifiant, pour les proposer en premier. Ce que vous tapez, les noms de fichiers et les résultats ne sont jamais enregistrés ni journalisés.";
+"Windows reads positions only" = "Windows ne lit que des positions";
+"The position and size of the windows it places. Never a window's title or content. A work profile stores the applications you chose, by identifier, with a layout." = "La position et la taille des fenêtres qu’il place. Jamais le titre ni le contenu d’une fenêtre. Un profil de travail enregistre les applications que vous avez choisies, par leur identifiant, avec une disposition.";
+"Preferences hold your settings, your shortcuts, Command's favourites and recents, and Windows' work profiles. Clipboard history is stored in the Application data folder shown here, with its images. Nothing is recorded while Clipboard is off; what was recorded before stays there until you clear it." = "Les préférences contiennent vos réglages, vos raccourcis, les favoris et les éléments récents de Command, et les profils de travail de Windows. L’historique du presse-papiers est stocké dans le dossier de données de l’application indiqué ici, avec ses images. Rien n’est enregistré tant que Clipboard est désactivé ; ce qui a été enregistré auparavant y reste jusqu’à ce que vous l’effaciez.";
+
+/* Welcome tour */

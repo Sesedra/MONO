@@ -1,0 +1,8 @@
+/* Updates: the activity of the Island, and what is said of the feature. */
+"New version of MONO" = "Nouvelle version de MONO";
+"Says when a new version of MONO exists, once a day at most, and installs it when you ask." = "Signale l’existence d’une nouvelle version de MONO, une fois par jour au plus, et l’installe quand vous le demandez.";
+"The request itself, with the version of MONO. If you press Download, also which version you want." = "La demande elle-même, avec la version de MONO. Si vous pressez Télécharger, aussi la version voulue.";
+"MONO's site for the list of versions, then GitHub and its file servers for the file" = "Le site de MONO pour la liste des versions, puis GitHub et ses serveurs de fichiers pour le fichier";
+"This copy of MONO cannot update itself" = "Cette copie de MONO ne peut pas se mettre à jour";
+"It was built without the key that recognises MONO's updates. Nothing is asked and nothing is sent." = "Elle a été construite sans la clé qui reconnaît les mises à jour de MONO. Rien n’est demandé et rien n’est envoyé.";
+"MONO %@ exists and needs macOS %@ or later." = "MONO %@ existe et demande macOS %@ ou une version ultérieure.";

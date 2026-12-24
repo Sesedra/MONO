@@ -1,0 +1,82 @@
+# Changelog
+
+Notable changes to MONO. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+Versions 0.1.0 to 0.4.0 were never published: they are listed so that the history of the software is known. Their detailed history is in a private archive.
+
+## [0.5.0-beta.1] - Unreleased
+
+The first version meant for the public.
+
+### Added
+
+- Weather of a town you choose, on the Island, from Open-Meteo. Off until you turn it on. MONO does not ask for your location.
+- Updates from inside the application: a check once a day at most, then download and installation when you decide. Every update must carry MONO's signature. Off until you turn it on.
+- MONO Control ▸ Connections: for each connected feature, what is sent, to whom, and a switch; "Turn Everything Off"; the last exchanges.
+
+### Changed
+
+- MONO can now use the network, only for the features you turn on. Earlier versions made no connection.
+- [Sparkle](https://sparkle-project.org) 2.11.1 is the first third-party component.
+
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- Monitor: processor, memory, network, storage and battery, in a panel and in the menu bar.
+- Shelf: a temporary place for files, by reference. Removing an item never deletes the original.
+- Creative: colour picker and palettes, screen captures, text read in images.
+- Island: a behaviour for each kind of display; the lyrics Music holds; a focus timer, a companion and five small widgets, off at first.
+- A universal build for Apple Silicon and Intel.
+
+### Changed
+
+- The Island and its widgets have a more colourful design.
+- The Island opens faster (median 30 ms against 39 ms for 0.3.0, on the same Mac).
+
+### Fixed
+
+- The Island did not notice full-screen applications on macOS 26.
+- The layout picker of Windows could open one point wide.
+- A music player that did not answer blocked every later command.
+
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Command: a keyboard palette for applications, files, MONO's commands and calculations.
+- Windows: halves, thirds, quarters, centre, maximise, other display, restore and undo; a layout picker; work profiles.
+- One-time codes copied to the clipboard are removed after five minutes.
+
+### Changed
+
+- The open Island uses much less processor time.
+
+### Fixed
+
+- Escape reaches the application in front while the Island is merely open.
+- The welcome tour resumes where it stopped.
+- A copied file whose name holds a line break is no longer split in two.
+
+### Security
+
+- More kinds of secrets are kept out of the clipboard history.
+- A `mono://` address can no longer raise a panel that takes the keyboard.
+
+## [0.2.0] - 2026-12-23
+
+### Added
+
+- Clipboard: local history with search, favourites, previews, privacy rules and limits. Off at first.
+- Island: pinned state, five display modes, choice of the screen, calendar, music (Music and Spotify) and clipboard widgets.
+
+### Changed
+
+- New design system for every surface.
+
+## [0.1.0] - 2026-12-22
+
+### Added
+
+- The application: menu bar icon, quick panel, MONO Control, welcome tour, global shortcuts, English and French.
+- The Island, with battery, time and system figures.

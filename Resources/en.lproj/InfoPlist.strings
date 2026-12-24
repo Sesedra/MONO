@@ -1,0 +1,3 @@
+/* Shown by macOS in its consent prompts. */
+"NSAppleEventsUsageDescription" = "MONO uses this to play, pause and skip tracks in your music app, and to show playback progress and artwork on the Island.";
+"NSCalendarsFullAccessUsageDescription" = "MONO shows your next event on the Island. Your calendar is read on this Mac only and never leaves it.";

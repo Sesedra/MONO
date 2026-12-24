@@ -1,0 +1,76 @@
+/* Connected features: Connections, weather, online lyrics, update check (iteration 05). */
+"Connections" = "Connexions";
+"Connections Settings" = "Réglages des connexions";
+"Connections…" = "Connexions…";
+"Internet only where you say so" = "Internet seulement là où vous l’acceptez";
+"Some features are on. Connections says what each one sends, and to whom." = "Certaines fonctionnalités sont activées. Connexions indique ce que chacune envoie, et à qui.";
+"Every connected feature is off: MONO makes no connection of any kind." = "Toutes les fonctionnalités connectées sont désactivées : MONO n’établit aucune connexion.";
+"Answers from the network" = "Réponses reçues d’Internet";
+
+"MONO works without the Internet" = "MONO fonctionne sans Internet";
+"Each feature below is off until you turn it on. It then asks one service, and only for what is written here." = "Chaque fonctionnalité ci-dessous est désactivée tant que vous ne l’activez pas. Elle interroge alors un seul service, et uniquement pour ce qui est écrit ici.";
+"Turn Everything Off" = "Tout désactiver";
+"Any service you reach sees the Internet address of your connection, as every website does. MONO adds its name and version, and nothing about you: no account, no identifier, no cookie." = "Tout service contacté voit l’adresse Internet de votre connexion, comme n’importe quel site. MONO ajoute son nom et sa version, et rien sur vous : ni compte, ni identifiant, ni cookie.";
+"Sends" = "Envoie";
+"To" = "À";
+"Its Terms…" = "Ses conditions…";
+"Terms of %@" = "Conditions de %@";
+
+"Weather" = "Météo";
+"The weather of a town you choose, on the Island." = "La météo d’une ville que vous choisissez, sur l’Island.";
+"The town you type and MONO's language, then the position of the town to about one kilometre." = "La ville que vous saisissez et la langue de MONO, puis la position de cette ville à un kilomètre près environ.";
+"Open-Meteo" = "Open-Meteo";
+
+"Town" = "Ville";
+"Lisbon" = "Lisbonne";
+"None yet. MONO does not ask macOS where you are." = "Aucune pour l’instant. MONO ne demande pas à macOS où vous êtes.";
+"Choose %@, %@" = "Choisir %@, %@";
+"No town of that name." = "Aucune ville de ce nom.";
+"No connection. Try again later." = "Pas de connexion. Réessayez plus tard.";
+"Asked enough for now. Try again in an hour." = "Assez de demandes pour l’instant. Réessayez dans une heure.";
+"The search did not work. Try again later." = "La recherche n’a pas abouti. Réessayez plus tard.";
+"Temperature" = "Température";
+"As on this Mac" = "Comme sur ce Mac";
+
+"Kept in memory only, and forgotten when MONO quits. It says that something was asked, never what." = "Gardé en mémoire uniquement, et oublié quand MONO quitte. Indique qu’une demande a eu lieu, jamais son contenu.";
+"Received" = "Reçu";
+"Nothing new" = "Rien de nouveau";
+"Not found" = "Introuvable";
+"Low Data Mode" = "Mode Données réduites";
+"Low Data Mode is on: MONO sends nothing on this connection." = "Le mode Données réduites est activé : MONO n’envoie rien sur cette connexion.";
+"Asked to wait" = "Mis en attente";
+
+/* Weather on the Island */
+"The sky of a town you choose. Uses the Internet once you allow it" = "Le ciel d’une ville que vous choisissez. Utilise Internet une fois autorisé";
+"Off until you allow it" = "Désactivée sans votre accord";
+"Which town?" = "Quelle ville ?";
+"Set Up…" = "Configurer…";
+"Choose a Town…" = "Choisir une ville…";
+"Asked enough for now" = "Assez de demandes pour l’instant";
+"The weather could not be read" = "La météo n’a pas pu être lue";
+"Clear sky" = "Ciel dégagé";
+"Clear night" = "Nuit claire";
+"A few clouds" = "Quelques nuages";
+"Overcast" = "Couvert";
+"Fog" = "Brouillard";
+"Rain" = "Pluie";
+"Snow" = "Neige";
+"Thunderstorm" = "Orage";
+"Rain at %@" = "Pluie à %@";
+"Snow at %@" = "Neige à %@";
+"Storm at %@" = "Orage à %@";
+"Rain until %@" = "Pluie jusqu’à %@";
+"Snow until %@" = "Neige jusqu’à %@";
+"Storm until %@" = "Orage jusqu’à %@";
+"Between %@ and %@ today" = "Entre %@ et %@ aujourd’hui";
+"Open-Meteo, at %@" = "Open-Meteo, à %@";
+"Weather data by Open-Meteo" = "Données météo par Open-Meteo";
+
+/* Lyrics */
+
+/* Updates */
+"MONO %@ is available" = "MONO %@ est disponible";
+"Last checked %@" = "Dernière vérification : %@";
+"Check Now" = "Vérifier";
+"Checking…" = "Vérification…";
+"MONO is up to date" = "MONO est à jour";

@@ -1,0 +1,204 @@
+/* MONO — French. Keys are the English source strings.
+   Module names (Island, Clipboard, Command…) are product names and stay in English. */
+
+/* Sidebar and section titles */
+"General" = "Général";
+"Appearance" = "Apparence";
+"Shortcuts" = "Raccourcis";
+"Permissions" = "Autorisations";
+"Privacy" = "Confidentialité";
+"Updates" = "Mises à jour";
+"About" = "À propos";
+"Modules" = "Modules";
+"System" = "Système";
+"Search" = "Rechercher";
+"Clear search" = "Effacer la recherche";
+
+/* Menus and quick panel */
+"About MONO" = "À propos de MONO";
+"Settings…" = "Réglages…";
+"Quit MONO" = "Quitter MONO";
+"Undo" = "Annuler";
+"Redo" = "Rétablir";
+"Cut" = "Couper";
+"Copy" = "Copier";
+"Paste" = "Coller";
+"Select All" = "Tout sélectionner";
+"Close" = "Fermer";
+"Minimize" = "Réduire";
+"Show Island" = "Afficher l’Island";
+"Close Island" = "Fermer l’Island";
+"Open Island" = "Ouvrir l’Island";
+"Hide Island" = "Masquer l’Island";
+"MONO Control…" = "MONO Control…";
+"Quit" = "Quitter";
+
+/* Module states */
+"In development · iteration %lld" = "En développement · itération %lld";
+"Off" = "Désactivé";
+"Starting…" = "Démarrage…";
+"Running" = "Actif";
+"Stopping…" = "Arrêt…";
+"Waiting for permission" = "En attente d’une autorisation";
+"Waiting for another module" = "En attente d’un autre module";
+"Could not start" = "Démarrage impossible";
+
+/* Module summaries */
+"Glanceable status and live activities at the notch." = "État en un coup d’œil et activités en direct autour de l’encoche.";
+"Searchable clipboard history that stays on this Mac." = "Un historique du presse-papiers consultable, qui reste sur ce Mac.";
+"A keyboard launcher for apps, actions and MONO itself." = "Un lanceur au clavier pour les apps, les actions et MONO lui-même.";
+"Snap, tile and preview windows from the keyboard." = "Ancrez, juxtaposez et prévisualisez les fenêtres au clavier.";
+"CPU, memory, network and sensors at a glance." = "Processeur, mémoire, réseau et capteurs en un coup d’œil.";
+"A temporary place to park files while you drag." = "Un endroit temporaire où déposer des fichiers pendant un glisser-déposer.";
+"Colour picking, measuring and annotated screenshots." = "Pipette, mesure et captures d’écran annotées.";
+
+/* General */
+"Startup" = "Démarrage";
+"Launch at login" = "Ouvrir à la connexion";
+"Start MONO when you log in to this Mac." = "Lancer MONO à l’ouverture de votre session sur ce Mac.";
+"Approval needed" = "Approbation requise";
+"Allow MONO in System Settings ▸ General ▸ Login Items." = "Autorisez MONO dans Réglages Système ▸ Général ▸ Ouverture.";
+"Open Login Items" = "Ouvrir les éléments d’ouverture";
+"Unavailable in this build" = "Indisponible dans ce build";
+"Launch at login works when MONO runs from MONO.app." = "L’ouverture à la connexion fonctionne lorsque MONO est lancé depuis MONO.app.";
+"Launch at login needs MONO to run from MONO.app." = "L’ouverture à la connexion nécessite de lancer MONO depuis MONO.app.";
+"Launch at login could not be changed" = "Impossible de modifier l’ouverture à la connexion";
+"Menu bar" = "Barre des menus";
+"Show menu bar icon" = "Afficher l’icône dans la barre des menus";
+"Language" = "Langue";
+"MONO is available in English and French." = "MONO est disponible en anglais et en français.";
+"Relaunch to apply" = "Relancer pour appliquer";
+"The new language is used the next time MONO starts." = "La nouvelle langue sera utilisée au prochain lancement de MONO.";
+"Relaunch MONO" = "Relancer MONO";
+"Welcome" = "Bienvenue";
+"Welcome tour" = "Présentation";
+"See the introduction again." = "Revoir l’introduction.";
+"Show Welcome" = "Afficher la présentation";
+
+/* Appearance */
+"Theme" = "Thème";
+"Applies to MONO's windows. The Island is always black, like the notch." = "S’applique aux fenêtres de MONO. L’Island reste toujours noire, comme l’encoche.";
+"Light" = "Clair";
+"Dark" = "Sombre";
+"Motion" = "Mouvement";
+"Animations" = "Animations";
+"Reduce Motion is on in macOS Accessibility. MONO follows it." = "« Réduire les animations » est activé dans Accessibilité. MONO s’y conforme.";
+"Reduced replaces movement and scaling with short fades." = "« Réduites » remplace les déplacements et les zooms par de courts fondus.";
+"Reduced" = "Réduites";
+"Transparency" = "Transparence";
+"Materials" = "Matériaux";
+"Reduce Transparency is on in macOS Accessibility. MONO follows it." = "« Réduire la transparence » est activé dans Accessibilité. MONO s’y conforme.";
+
+/* Island settings */
+"The Island could not start" = "L’Island n’a pas pu démarrer";
+"Try Again" = "Réessayer";
+"Display" = "Écran";
+"Floating Island" = "Island flottante";
+"Behaviour" = "Comportement";
+"Open" = "Ouverture";
+"A click always opens the Island." = "Un clic ouvre toujours l’Island.";
+"On hover" = "Au survol";
+"On click" = "Au clic";
+"At rest" = "Au repos";
+"What the Island shows when you are not using it." = "Ce que l’Island affiche lorsque vous ne l’utilisez pas.";
+"Nothing" = "Rien";
+"Charger activity" = "Activité du chargeur";
+"Animate briefly when the charger is connected or disconnected." = "Brève animation lorsque le chargeur est branché ou débranché.";
+"Shortcut" = "Raccourci";
+"Toggle Island" = "Ouvrir ou fermer l’Island";
+"Change it in Shortcuts." = "Modifiable dans Raccourcis.";
+"Shortcuts…" = "Raccourcis…";
+"Iteration %lld" = "Itération %lld";
+"Music" = "Musique";
+"Calendar" = "Calendrier";
+"Timer" = "Minuteur";
+"Activities" = "Activités";
+
+/* Planned modules */
+"%@ is in development" = "%@ est en développement";
+"%@ Planned for iteration %lld. Nothing of it runs in this version." = "%1$@ Prévu pour l’itération %2$lld. Rien de ce module ne s’exécute dans cette version.";
+"Will ask for:" = "Demandera :";
+"Permissions…" = "Autorisations…";
+
+/* Permissions */
+"Current state on this Mac" = "État actuel sur ce Mac";
+"These are read from macOS. MONO never changes a permission itself: you grant or revoke each one in System Settings." = "Ces états sont lus depuis macOS. MONO ne modifie jamais une autorisation : vous les accordez ou les retirez dans Réglages Système.";
+"Open System Settings" = "Ouvrir Réglages Système";
+"Granted" = "Accordée";
+"Denied" = "Refusée";
+"Not granted" = "Non accordée";
+"Not requested" = "Non demandée";
+"Accessibility" = "Accessibilité";
+"Lets MONO move and resize windows of other apps. Needed only by Windows." = "Permet à MONO de déplacer et redimensionner les fenêtres des autres apps. Nécessaire uniquement pour Windows.";
+"Screen Recording" = "Enregistrement de l’écran";
+"Lets MONO read pixels on screen for window previews, colour picking and screenshots." = "Permet à MONO de lire les pixels à l’écran pour les aperçus de fenêtres, la pipette et les captures.";
+"Input Monitoring" = "Surveillance de la saisie";
+"Lets MONO react to keys that ordinary global shortcuts cannot capture. Not used by any current feature." = "Permet à MONO de réagir à des touches que les raccourcis globaux ordinaires ne peuvent pas capter. Aucune fonctionnalité actuelle ne l’utilise.";
+"Lets the Island show your next event. Events never leave this Mac." = "Permet à l’Island d’afficher votre prochain événement. Les événements ne quittent jamais ce Mac.";
+
+/* Privacy */
+"How MONO treats your data" = "Comment MONO traite vos données";
+"Local first" = "Local d’abord";
+"No telemetry" = "Aucune télémétrie";
+"MONO collects no analytics, no usage data and no crash reports." = "MONO ne collecte ni statistiques, ni données d’utilisation, ni rapports de plantage.";
+"Show in Finder" = "Afficher dans le Finder";
+"Stored on this Mac" = "Stocké sur ce Mac";
+"Preferences" = "Préférences";
+"Application data" = "Données de l’application";
+"Erase all local data" = "Effacer toutes les données locales";
+"Erase…" = "Effacer…";
+"Local data could not be erased" = "Impossible d’effacer les données locales";
+"Erase all of MONO's local data?" = "Effacer toutes les données locales de MONO ?";
+"Erase and Relaunch" = "Effacer et relancer";
+"Cancel" = "Annuler";
+
+/* Updates */
+"Installed version" = "Version installée";
+
+/* About */
+"Version" = "Version";
+"Build" = "Build";
+"Identifier" = "Identifiant";
+"Licence" = "Licence";
+"Built with Swift, SwiftUI and AppKit" = "Conçu avec Swift, SwiftUI et AppKit";
+"Open source projects studied" = "Projets open source étudiés";
+"Credits" = "Crédits";
+"MONO is an independent implementation. The projects above were studied for their ideas; none of their code is included." = "MONO est une implémentation indépendante. Les projets ci-dessus ont été étudiés pour leurs idées ; aucun de leur code n’est inclus.";
+
+/* Shortcuts */
+"Include ⌃, ⌥ or ⌘ in the shortcut." = "Incluez ⌃, ⌥ ou ⌘ dans le raccourci.";
+"No shortcut is available" = "Aucun raccourci disponible";
+"Shortcuts appear here when their module is on." = "Les raccourcis apparaissent ici lorsque leur module est activé.";
+"Global shortcuts" = "Raccourcis globaux";
+"Type shortcut…" = "Saisissez le raccourci…";
+"Record" = "Enregistrer";
+"Change shortcut for %@" = "Modifier le raccourci de %@";
+"Already used by “%@”. This shortcut is inactive." = "Déjà utilisé par « %@ ». Ce raccourci est inactif.";
+"macOS refused this shortcut, probably because another app uses it. Choose another." = "macOS a refusé ce raccourci, probablement parce qu’une autre app l’utilise. Choisissez-en un autre.";
+"Open MONO Control" = "Ouvrir MONO Control";
+"Not set" = "Non défini";
+
+/* Onboarding */
+"Welcome to MONO" = "Bienvenue dans MONO";
+"Back" = "Retour";
+"Step %lld of %lld" = "Étape %1$lld sur %2$lld";
+"Skip" = "Passer";
+"Start Using MONO" = "Commencer à utiliser MONO";
+"Continue" = "Continuer";
+"Available" = "Disponible";
+"Optional. You can change it later in General." = "Facultatif. Vous pourrez le modifier plus tard dans Général.";
+
+/* Island */
+"MONO Island" = "Island MONO";
+"Power adapter" = "Adaptateur secteur";
+"Fully charged" = "Chargée";
+"Charging" = "En charge";
+"Plugged in, not charging" = "Branchée, pas en charge";
+"On battery" = "Sur batterie";
+"%@ until full" = "%@ avant charge complète";
+"%@ remaining" = "%@ restantes";
+"Battery %@" = "Batterie %@";
+"Low Power" = "Mode économie";
+"Memory" = "Mémoire";
+"Storage" = "Stockage";
+"%@ free" = "%@ libres";

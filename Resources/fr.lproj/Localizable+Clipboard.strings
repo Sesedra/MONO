@@ -1,0 +1,123 @@
+/* MONO Clipboard — French. Keys are the English source strings.
+   Merged with Localizable.strings by scripts/build.sh. */
+
+/* Module, shortcut and actions */
+"Show Clipboard History" = "Afficher l’historique du presse-papiers";
+"Pause or Resume Clipboard Capture" = "Suspendre ou reprendre la capture du presse-papiers";
+"Clear Clipboard History…" = "Effacer l’historique du presse-papiers…";
+"Copied" = "Copié";
+
+/* History panel */
+"Clipboard history" = "Historique du presse-papiers";
+"Search history" = "Rechercher dans l’historique";
+"Pause capture" = "Suspendre la capture";
+"Resume capture" = "Reprendre la capture";
+"Capture is paused" = "La capture est suspendue";
+"Resume" = "Reprendre";
+"macOS is not letting MONO read the clipboard" = "macOS ne laisse pas MONO lire le presse-papiers";
+"Choose Allow for MONO in System Settings ▸ Privacy & Security ▸ Paste from Other Apps." = "Choisissez Autoriser pour MONO dans Réglages Système ▸ Confidentialité et sécurité ▸ Coller depuis d’autres apps.";
+"All" = "Tout";
+"Favourites" = "Favoris";
+"Text" = "Texte";
+"Links" = "Liens";
+"Files" = "Fichiers";
+"Colours" = "Couleurs";
+"Link" = "Lien";
+"File" = "Fichier";
+"Colour" = "Couleur";
+"Favourite" = "Favori";
+"Delete" = "Supprimer";
+"Filter" = "Filtrer";
+"Add to Favourites" = "Ajouter aux favoris";
+"Remove from Favourites" = "Retirer des favoris";
+"No results" = "Aucun résultat";
+"Nothing in the history matches your search." = "Rien dans l’historique ne correspond à votre recherche.";
+"No favourites yet" = "Aucun favori pour l’instant";
+"Press ⌘D on an item to keep it. Favourites are never removed automatically." = "Appuyez sur ⌘D sur un élément pour le conserver. Les favoris ne sont jamais supprimés automatiquement.";
+"Nothing of this kind" = "Rien de ce type";
+"No item of this kind is in the history." = "L’historique ne contient aucun élément de ce type.";
+"Nothing copied yet" = "Rien n’a encore été copié";
+"What you copy appears here, in a history kept on this Mac." = "Ce que vous copiez apparaît ici, dans un historique conservé sur ce Mac.";
+"Just now" = "À l’instant";
+"%lld files" = "%lld fichiers";
+
+/* Clear confirmation */
+"Clear clipboard history?" = "Effacer l’historique du presse-papiers ?";
+"Clear History" = "Effacer l’historique";
+
+/* Settings pane: capture */
+"While paused, MONO does not look at the clipboard. What you copy meanwhile is never added later." = "Pendant la suspension, MONO ne consulte pas le presse-papiers. Ce que vous copiez entre-temps n’est jamais ajouté après coup.";
+"Capture resumes at %@" = "La capture reprend à %@";
+"Resume automatically" = "Reprendre automatiquement";
+"How long a pause lasts when you switch it on." = "Durée d’une suspension lorsque vous l’activez.";
+"Never" = "Jamais";
+"After 5 minutes" = "Après 5 minutes";
+"After 15 minutes" = "Après 15 minutes";
+"After 1 hour" = "Après 1 heure";
+
+/* Settings pane: what is recorded */
+"What is recorded" = "Ce qui est enregistré";
+"Stored as files, with a small thumbnail." = "Stockées sous forme de fichiers, avec une petite vignette.";
+"Only the path is kept. The file is never copied or opened." = "Seul le chemin est conservé. Le fichier n’est jamais copié ni ouvert.";
+"Detect colours" = "Détecter les couleurs";
+"Show a swatch for hex, rgb() and hsl() values." = "Affiche un échantillon pour les valeurs hexadécimales, rgb() et hsl().";
+"Keep formatting" = "Conserver la mise en forme";
+"Store the rich version of a copied text when it is small." = "Conserve la version enrichie d’un texte copié lorsqu’elle est petite.";
+
+/* Settings pane: privacy */
+"Sensitive content" = "Contenu sensible";
+"Skip likely secrets" = "Ignorer les secrets probables";
+"Private keys, card numbers, access tokens and long random strings are not stored." = "Les clés privées, numéros de carte, jetons d’accès et longues chaînes aléatoires ne sont pas stockés.";
+"Copies that an application marks as concealed, transient or generated are always skipped. A filter cannot recognise every secret: pause capture or exclude the application when in doubt." = "Les copies qu’une application marque comme masquées, temporaires ou générées sont toujours ignorées. Un filtre ne reconnaît pas tous les secrets : en cas de doute, suspendez la capture ou excluez l’application.";
+"Excluded applications" = "Applications exclues";
+"No application is excluded" = "Aucune application n’est exclue";
+"Remove" = "Retirer";
+"Add an application" = "Ajouter une application";
+"Copies made while it is in front are never recorded." = "Les copies faites lorsqu’elle est au premier plan ne sont jamais enregistrées.";
+"Restore Defaults" = "Rétablir les réglages par défaut";
+"Add…" = "Ajouter…";
+"Choose an Application…" = "Choisir une application…";
+"Exclude" = "Exclure";
+"MONO attributes a copy to the application in front at that moment. This is a good guess, not a certainty." = "MONO attribue une copie à l’application au premier plan à cet instant. C’est une bonne estimation, pas une certitude.";
+
+/* Settings pane: retention */
+"Retention" = "Conservation";
+"Keep at most" = "Conserver au maximum";
+"100 items" = "100 éléments";
+"250 items" = "250 éléments";
+"500 items" = "500 éléments";
+"1,000 items" = "1 000 éléments";
+"2,500 items" = "2 500 éléments";
+"5,000 items" = "5 000 éléments";
+"Remove items after" = "Supprimer les éléments après";
+"1 day" = "1 jour";
+"7 days" = "7 jours";
+"30 days" = "30 jours";
+"90 days" = "90 jours";
+"1 year" = "1 an";
+"Largest image" = "Taille maximale d’une image";
+"Largest text" = "Taille maximale d’un texte";
+"Total size" = "Taille totale";
+"2 MB" = "2 Mo";
+"8 MB" = "8 Mo";
+"20 MB" = "20 Mo";
+"50 MB" = "50 Mo";
+"100 MB" = "100 Mo";
+"250 MB" = "250 Mo";
+"1 GB" = "1 Go";
+"64 KB" = "64 Ko";
+"512 KB" = "512 Ko";
+"Favourites are never removed automatically. Anything larger than a limit is skipped, not shortened." = "Les favoris ne sont jamais supprimés automatiquement. Ce qui dépasse une limite est ignoré, pas tronqué.";
+
+/* Settings pane: Island */
+"Show “Copied” on the Island" = "Afficher « Copié » sur l’Island";
+"A brief confirmation when something is recorded. It never shows the content." = "Une brève confirmation lorsqu’un élément est enregistré. Le contenu n’est jamais affiché.";
+"Show latest item preview on the Island" = "Afficher un aperçu du dernier élément sur l’Island";
+"Off by default: the Island is visible to anyone looking at your screen." = "Désactivé par défaut : l’Island est visible par toute personne qui regarde votre écran.";
+
+/* Settings pane: storage */
+"Items" = "Éléments";
+"Size on disk" = "Taille sur le disque";
+"Location" = "Emplacement";
+"Clear history" = "Effacer l’historique";
+"Clear History…" = "Effacer l’historique…";

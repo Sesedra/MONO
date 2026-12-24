@@ -1,0 +1,21 @@
+/* Widgets vivants : paroles, minuteur, compagnon (itération 04) */
+"Lyrics" = "Paroles";
+"Looking in Music…" = "Recherche dans Musique…";
+"Spotify does not share its lyrics." = "Spotify ne partage pas ses paroles.";
+"Music has no lyrics stored for this song." = "Musique n’a pas de paroles enregistrées pour ce titre.";
+"Focus Timer" = "Minuteur de concentration";
+"Time for a break" = "C’est l’heure de la pause";
+"Reset the timer" = "Réinitialiser le minuteur";
+"Pause the timer" = "Mettre le minuteur en pause";
+"Start the timer" = "Démarrer le minuteur";
+"Changes the duration" = "Change la durée";
+"%lld min of focus" = "%lld min de concentration";
+"Focusing" = "Concentration en cours";
+"Well done. Take a break" = "Bravo. Faites une pause";
+"Companion" = "Compagnon";
+"All is well" = "Tout va bien";
+"Loves this song" = "Adore ce morceau";
+"Needs the charger" = "Aimerait le chargeur";
+"It is warm in here" = "Il fait chaud ici";
+"Having a snack" = "Prend son goûter";
+"Strokes it" = "Le caresse";

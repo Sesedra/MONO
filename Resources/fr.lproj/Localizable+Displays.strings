@@ -1,0 +1,12 @@
+/* Island: behaviour per kind of display (iteration 04) */
+"Display in use" = "Écran utilisé";
+"Each kind of display" = "Selon le type d’écran";
+"With a notch" = "Avec encoche";
+"Around the camera, on any Mac that has one." = "Autour de la caméra, sur tout Mac qui en a une.";
+"Built-in, without a notch" = "Intégré, sans encoche";
+"The Mac's own display when it has no notch." = "L’écran du Mac lorsqu’il n’a pas d’encoche.";
+"External" = "Externe";
+"Monitors, also when the lid is closed." = "Moniteurs, y compris capot fermé.";
+"Always show widgets" = "Toujours afficher les widgets";
+"Discreet" = "Discret";
+"Automatic shows the widgets at rest and steps back when the menu bar is full, hidden, or behind a full-screen app." = "Automatique affiche les widgets au repos et s’efface quand la barre des menus est pleine, masquée ou derrière une app en plein écran.";
