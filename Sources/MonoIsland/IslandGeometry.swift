@@ -310,9 +310,15 @@ public enum IslandLayout {
     // Notch mode
     /// On each side of the housing at rest: one glyph.
     public static let earWidth: CGFloat = 28
-    /// What the resting Island adds under the housing.
-    public static let idleEdgeHeight: CGFloat = 4
-    public static let idleLineHeight: CGFloat = 2
+    /// The glass goes a little lower than macOS says: 34 to 35 points for a
+    /// reported 32, on a photograph of a MacBook Pro 14-inch (2026-12-24).
+    /// What stands beside the housing is this much taller, so that the two
+    /// end on the same line.
+    public static let housingExcess: CGFloat = 3
+    /// What the resting Island adds under the housing: the line has to clear
+    /// the excess above. (At 4 points it was hidden by the glass.)
+    public static let idleEdgeHeight: CGFloat = 9
+    public static let idleLineHeight: CGFloat = 3
     /// The open Island is at least this much wider than its housing.
     static let openWidthBesideHousing: CGFloat = 208
     public static let activityWingWidth: CGFloat = 116
@@ -496,7 +502,7 @@ public enum IslandLayout {
             raw = floatingEdge
         case (.compact, .notch):
             raw = idle == .beside
-                ? CGSize(width: anchor.width + 2 * earWidth, height: anchor.height)
+                ? CGSize(width: anchor.width + 2 * earWidth, height: anchor.height + housingExcess)
                 : CGSize(width: anchor.width, height: anchor.height + idleEdgeHeight)
         case (.compact, .floating):
             raw = idle == .beside ? CGSize(width: floatingTabWidth, height: anchor.height) : floatingEdge
@@ -504,7 +510,7 @@ public enum IslandLayout {
             let base = size(for: resting == .compact ? .compact : .idle, resting: resting, placement: placement, idle: idle)
             raw = CGSize(width: base.width + hoverGrowth.width, height: base.height + hoverGrowth.height)
         case (.activity, .notch):
-            raw = CGSize(width: anchor.width + 2 * activityWingWidth, height: anchor.height + 2)
+            raw = CGSize(width: anchor.width + 2 * activityWingWidth, height: anchor.height + housingExcess)
         case (.activity, .floating):
             raw = CGSize(width: floatingActivityWidth, height: anchor.height + 2)
         case (.expanded, .notch), (.pinned, .notch), (.dismissing, .notch):
@@ -520,6 +526,15 @@ public enum IslandLayout {
         let maxHeight = max(anchor.height, placement.screenFrame.height - 2 * screenEdgeMargin)
         let clamped = CGSize(width: min(raw.width, maxWidth), height: min(raw.height, maxHeight))
         return pixelAligned(clamped, scale: placement.backingScale)
+    }
+
+    /// The concave corners against the top edge, in a closed state. On a
+    /// housing the sides of the shape never stand inside those of the glass:
+    /// a surface as wide as the housing has straight sides, or the glass would
+    /// show as a step (seen on the same photograph).
+    static func restingShoulder(for size: CGSize, placement: IslandPlacement?) -> CGFloat {
+        guard let placement, placement.mode == .notch else { return 6 }
+        return min(6, max(0, (size.width - placement.anchor.width) / 2))
     }
 
     // MARK: Expanded composition

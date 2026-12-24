@@ -70,8 +70,8 @@ struct IslandIdleView: View {
         ZStack(alignment: .top) {
             if form == .edge {
                 Capsule()
-                    .fill(mark?.hue.accent ?? theme.textTertiary)
-                    .frame(width: mark == nil ? 14 : 22, height: IslandLayout.idleLineHeight)
+                    .fill(mark?.hue.accent ?? theme.textSecondary)
+                    .frame(width: mark == nil ? 24 : 36, height: IslandLayout.idleLineHeight)
                     .padding(.top, size.height - IslandLayout.idleLineHeight - 1)
                     .transition(.opacity)
             } else if let mark {

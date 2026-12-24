@@ -192,14 +192,15 @@ The housing, and one mark for what is under way. No time, no percentage, nothing
 
 | Form | On a housing | Without one | When |
 | --- | --- | --- | --- |
-| `.edge` | the housing and 4 points below it, with a line of 2 points | 44 × 5 points at the very top | Nothing is under way, or room is not known |
-| `.beside` | an ear of 28 points on each side (84 before), the glyph in the right one | a tab of 64 points (184 before) | Something is under way **and** room is known |
+| `.edge` | the housing and 9 points below it, with a line of 3 points at the bottom. (4 and 2 at first: hidden, because the glass goes down to 34 or 35 points where macOS reports 32, measured on a photograph.) As wide as the housing, with straight sides | 44 × 5 points at the very top | Nothing is under way, or room is not known |
+| `.beside` | an ear of 28 points on each side (84 before), 3 points taller than reported to end level with the glass, the glyph in the right one | a tab of 64 points (184 before) | Something is under way **and** room is known |
 
 - **Which mark.** `IslandComposer.idleWidget`: the most prominent widget, the first in the user's order when two are equal. Prominent: battery nearly empty, focus timer, a rest for the eyes, an event about to start, music. Standard: charging, files on the Shelf. The colour is the widget's domain.
 - **Room.** `IslandLayout.hasRoom` wants both the status items (window positions) and the menus, 8 points clear on each side. An application with many menus continues them past the housing, so every title counts. Not known is never taken for free.
 - **Where the menus are.** `MenuBarMenus` (MonoWindows) reads the position and the size of the titles through the Accessibility API, **only if the user already granted it for Windows**. Never a title, never a request. Read when another application comes in front and when the Space changes, on a background thread, with a second look 0.9 s later; no timer. Until the answer comes the previous one stands. Without the permission: always `.edge`.
 - **Motion.** The shape leads (`.transition`), the glyph follows out of the housing. With Reduce Motion, a fade.
 - **Measured** (optimised copy, MacBook Pro M1 Pro, 2026-12-24): 0.0 % at rest over 12 s, 17 MB. With music under way, 5 s of samples found every thread waiting; short bursts up to 4.7 % when the player says something.
+- **Seen by the owner** on the MacBook Pro 14-inch (2026-12-24): the line, and the shape against the glass, with no step.
 - **Not verified without a human**: the ears themselves on a real menu bar, because the measurement copy holds no permission; menus that change while the same application stays in front are seen at the next switch only.
 
 ## Widgets

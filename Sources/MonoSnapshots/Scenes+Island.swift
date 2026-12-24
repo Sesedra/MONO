@@ -225,7 +225,15 @@ private struct IdleBoard: View {
                 HStack(alignment: .top, spacing: MonoSpacing.lg) {
                     ForEach(islands[row].indices, id: \.self) { column in
                         IslandSurface(model: islands[row][column].controller.model)
-                            .frame(width: column < 2 ? 250 : 80, height: 40, alignment: .top)
+                            .overlay(alignment: .top) {
+                                // The glass as photographed: 185 wide, 35 deep.
+                                if column < 2 {
+                                    UnevenRoundedRectangle(bottomLeadingRadius: 10, bottomTrailingRadius: 10)
+                                        .strokeBorder(Color.red.opacity(0.8), lineWidth: 0.5)
+                                        .frame(width: 185, height: 35)
+                                }
+                            }
+                            .frame(width: column < 2 ? 250 : 80, height: 42, alignment: .top)
                     }
                 }
             }

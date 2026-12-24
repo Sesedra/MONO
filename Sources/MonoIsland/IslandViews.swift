@@ -163,7 +163,7 @@ struct IslandSurfaceView: View {
     private var isOpen: Bool { model.state.showsOpenSurface }
 
     private var shape: IslandShape {
-        IslandShape(shoulderRadius: isOpen ? 10 : 6, bottomRadius: isOpen ? 26 : 11)
+        IslandShape(shoulderRadius: isOpen ? 10 : IslandLayout.restingShoulder(for: model.surfaceSize, placement: model.placement), bottomRadius: isOpen ? 26 : 11)
     }
 
     var body: some View {

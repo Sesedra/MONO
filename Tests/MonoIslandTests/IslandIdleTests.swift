@@ -73,6 +73,27 @@ struct IslandIdleTests {
         }
     }
 
+    @Test("no step between the glass and the Island: its sides are never inside the housing's, whose real depth is a little more than reported")
+    func continuity() throws {
+        let placement = try #require(IslandLayout.placement(screens: [Screens.notched], mode: .auto))
+        let glass = CGSize(width: 185, height: 35)
+        let states: [(IslandState, IslandIdleForm)] = [(.compact, .edge), (.compact, .beside), (.hover, .edge), (.hover, .beside), (.activity(activity()), .edge)]
+        for (state, form) in states {
+            let size = IslandLayout.size(for: state, resting: .compact, placement: placement, idle: form)
+            #expect(size.height >= glass.height, "\(state) \(form)")
+            let shape = IslandShape(shoulderRadius: IslandLayout.restingShoulder(for: size, placement: placement), bottomRadius: 11)
+            let path = shape.path(in: CGRect(origin: .zero, size: size))
+            let left = (size.width - glass.width) / 2
+            // The glass has round corners of about ten points itself.
+            for y in stride(from: CGFloat(1), through: glass.height - 10, by: 1) {
+                #expect(path.contains(CGPoint(x: left + 0.2, y: y)), "\(state) \(form) at \(y)")
+                #expect(path.contains(CGPoint(x: left + glass.width - 0.2, y: y)), "\(state) \(form) at \(y)")
+            }
+            // And under it, where the corners of the glass end.
+            #expect(path.contains(CGPoint(x: left + 6, y: glass.height - 0.5)), "\(state) \(form)")
+        }
+    }
+
     // MARK: The running Island
 
     @Test("a mark appears with what is under way, beside the housing if there is room, and leaves with it")
@@ -93,7 +114,7 @@ struct IslandIdleTests {
         // Another application, with menus up to the housing.
         rig.menus.move(to: [title(10, 640, on: Screens.notched)])
         #expect(rig.controller.model.idleForm == .edge)
-        #expect(rig.controller.model.surfaceSize == CGSize(width: 185, height: 36))
+        #expect(rig.controller.model.surfaceSize == CGSize(width: 185, height: 41))
         #expect(rig.controller.model.idleMark?.label == "music")
         // The permission was withdrawn, or the application does not answer.
         rig.menus.move(to: [title(10, 300, on: Screens.notched)])

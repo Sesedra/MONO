@@ -272,7 +272,7 @@ struct IslandGeometryTests {
         #expect(compact.width < activity.width)
         #expect(activity.width < expanded.width)
         #expect(expanded.height > activity.height)
-        #expect(compact.height == placement.anchor.height)
+        #expect(compact.height == placement.anchor.height + (mode == .notch ? IslandLayout.housingExcess : 0))
     }
 
     @Test("pinned and dismissing are the size of expanded: the surface does not move while content fades")
@@ -298,8 +298,8 @@ struct IslandGeometryTests {
 
     @Test("at rest: as wide as the housing with a line under it, or a small ear on each side")
     func resting() {
-        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: notch) == CGSize(width: 185, height: 36))
-        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: notch, idle: .beside) == CGSize(width: 241, height: 32))
+        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: notch) == CGSize(width: 185, height: 41))
+        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: notch, idle: .beside) == CGSize(width: 241, height: 35))
         #expect(IslandLayout.size(for: .compact, resting: .compact, placement: floating) == IslandLayout.floatingEdge)
         #expect(IslandLayout.size(for: .compact, resting: .compact, placement: floating, idle: .beside) == CGSize(width: 64, height: 24))
         // "Nothing" on a display without a housing keeps only what a pointer can find.

@@ -59,7 +59,7 @@ private enum Attached {
         let size = IslandLayout.size(for: .compact, resting: .compact, placement: placement, idle: .beside)
         let frame = IslandLayout.frame(for: size, placement: placement)
         #expect(abs(frame.midX - placement.anchor.midX) <= 0.5)
-        #expect(frame.height == top)
+        #expect(frame.height == top + IslandLayout.housingExcess)
         let sides = IslandLayout.sideFrames(for: size, placement: placement)
         #expect(sides.leading.maxX <= placement.anchor.minX && sides.trailing.minX >= placement.anchor.maxX)
     }
