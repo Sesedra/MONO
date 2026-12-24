@@ -423,14 +423,14 @@ struct ClipboardPrivacyQATests {
 
     /// Processor time spent by this thread in `body`. Wall-clock time would
     /// measure the other builds running on the machine as much as the code.
-    static func processorTime(_ body: () -> Void) -> Duration {
+    nonisolated static func processorTime(_ body: () -> Void) -> Duration {
         let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
         body()
         return .nanoseconds(Int64(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start))
     }
 
     @Test("looking for secrets in a text at the size limit takes linear time, whatever it is made of")
-    func detectorIsLinear() {
+    nonisolated func detectorIsLinear() {
         // 512 KB of dotted words: no space, so one "token" for every rule.
         let unit = "ab.cd-ef+"
         func cost(_ bytes: Int) -> Duration {
@@ -478,9 +478,11 @@ struct ClipboardPrivacyQATests {
         ("non-ASCII", "é日👍"),
     ]
 
+    // Long pure computation: off the main actor, where it would hold every other
+    // test of the module, and one case at a time, so it takes a single thread.
     @Test("every rule is linear on input built against it: 512 KB in bounded time, four times the size in about four times the time",
-          arguments: hostileUnits.map(\.name))
-    func everyPatternIsLinear(name: String) throws {
+          .serialized, arguments: hostileUnits.map(\.name))
+    nonisolated func everyPatternIsLinear(name: String) throws {
         let unit = try #require(Self.hostileUnits.first { $0.name == name }?.unit)
         func text(_ bytes: Int) -> String { String(repeating: unit, count: max(1, bytes / unit.utf8.count)) }
         func cost(_ bytes: Int) -> Duration {

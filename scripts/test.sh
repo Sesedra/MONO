@@ -62,6 +62,11 @@ group() {
   # is stopped and the tests that had started and not finished are named.
   while kill -0 "$pid" 2>/dev/null; do
     if (( waited >= ${MONO_TEST_LIMIT:-180} )); then
+      # Where it stands: too slow and blocked look the same from outside.
+      local child
+      child="$(pgrep -P "$pid" | tail -1 || true)"
+      [[ -n "$child" ]] && ps -o time=,%cpu= -p "$child" >"$LOGS/$name.stuck.txt" 2>/dev/null || true
+      [[ -n "$child" ]] && sample "$child" 3 -mayDie -file "$LOGS/$name.sample.txt" >/dev/null 2>&1 || true
       pkill -TERM -P "$pid" 2>/dev/null || true
       kill -TERM "$pid" 2>/dev/null || true
       { echo "✘ error: the group did not finish in ${waited} s. Not finished:"
@@ -106,6 +111,11 @@ for i in "${!NAMES[@]}"; do
   if [[ "$code" -ne 0 || -z "$count" || "$count" -eq 0 ]]; then
     STATUS=1
     grep -E "✘|error:" "$LOGS/${NAMES[$i]}.txt" | head -40 || true
+    if [[ -s "$LOGS/${NAMES[$i]}.sample.txt" ]]; then
+      echo "processor time and load when stopped: $(cat "$LOGS/${NAMES[$i]}.stuck.txt" 2>/dev/null || true)"
+      grep -E "Thread_|Mono[A-Za-z]*(Tests)?\)" "$LOGS/${NAMES[$i]}.sample.txt" | cut -c1-220 | head -60 || true
+      sed -n '/Sort by top of stack/,/Binary Images/p' "$LOGS/${NAMES[$i]}.sample.txt" | head -25 || true
+    fi
   fi
   TOTAL=$((TOTAL + ${count:-0}))
   echo "${NAMES[$i]}: exit $code. ${summary:-no summary}"

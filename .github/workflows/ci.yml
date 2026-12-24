@@ -37,6 +37,9 @@ jobs:
           swift --version
           scripts/bootstrap.sh
       - name: Test
+        env:
+          # Shared Intel machines are several times slower than a recent Mac.
+          MONO_TEST_LIMIT: 420
         run: scripts/test.sh
 
   rehearsal:

@@ -151,11 +151,13 @@ struct ApplicationCatalogTests {
         for identifier in ["com.apple.finder", "com.apple.Safari", "com.apple.systempreferences", "com.apple.Terminal"] {
             #expect(applications.contains { $0.id == identifier }, "missing \(identifier)")
         }
-        #expect(elapsed < .seconds(10))
+        // Wide limits: they catch a hang, not a slow disk (27 s was measured on
+        // a shared Intel build machine running three other groups).
+        #expect(elapsed < .seconds(90))
         // Nothing changed in the meantime: the second opening lists nothing.
         let again = clock.now
         #expect(await !catalog.refreshIfNeeded(force: false))
-        #expect(clock.now - again < .seconds(2))
+        #expect(clock.now - again < .seconds(20))
     }
 }
 

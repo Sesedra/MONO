@@ -9,9 +9,10 @@ What was really run, what was only simulated, and what nobody has tried. A green
 | MacBook Pro M1 Pro, notch, macOS 26.7 | **Run** | Built, launched, measured by script; then every module used by hand by the owner on 2026-12-24 (0.5.0-beta.1). VoiceOver not tried |
 | MacBook Air M1, no notch, macOS 27.2 | **Run up to 0.3.0** | Never with 0.4.0 or later |
 | Other Macs with Apple Silicon (M2 and later, Mac mini, iMac, Mac Studio) | Not tried | The same program |
-| Macs with an Intel processor | **Not tried** | The x86_64 half is built and complete in every component; it has never been run. No Intel Mac and no Rosetta here |
-| macOS 14 and 15 | Not tried | The program declares macOS 14.0 and uses nothing newer without a check at compile time |
-| Display without a notch | Run on the MacBook Air (0.3.0); simulated since | Recognised by its geometry, never by a Mac model |
+| Macs with an Intel processor | **Starts** on GitHub's machines, macOS 15.8 and 26.7 (2026-12-24) | The welcome window and the Island are on the screen (pictures kept by the workflow). Nobody has used it by hand |
+| macOS 15 | **Starts** on GitHub's machines, 15.8, Apple Silicon and Intel | Same |
+| macOS 14 | Not tried | No free machine. The program declares macOS 14.0 and uses nothing newer without a check at compile time |
+| Display without a notch | **Starts** on the same machines, 1024 and 1920 points wide. A defect was found on a second Mac (Island absent, window under the menu bar) and corrected; that Mac has not confirmed yet | Recognised by its geometry, never by a Mac model |
 | External display | Simulated | Unit tests with invented screens |
 | Several displays, a display unplugged | Simulated | Same |
 | Lid closed with an external display | Simulated | Same |

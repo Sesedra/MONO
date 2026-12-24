@@ -37,8 +37,8 @@ for tool in codesign hdiutil iconutil plutil shasum; do
   if command -v "$tool" >/dev/null 2>&1; then ok "$tool"; else missing "$tool not found (part of macOS / Command Line Tools)"; fi
 done
 
-if xcodebuild -version >/dev/null 2>&1; then
-  ok "Full Xcode available ($(xcodebuild -version | head -1))"
+if XCODE="$(xcodebuild -version 2>/dev/null)"; then
+  ok "Full Xcode available (${XCODE%%$'\n'*})"
 else
   note "Full Xcode not installed. Not needed to build, test or package MONO."
   note "It is needed for SwiftUI previews, Instruments and XCTest."
