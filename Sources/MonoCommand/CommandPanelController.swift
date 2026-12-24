@@ -97,6 +97,7 @@ final class CommandPanel: MonoFloatingPanel {
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
         isExcludedFromWindowsMenu = true
         setAccessibilityLabel(String(localized: "MONO Command"))
+        staysOnDisplay(shadowMargin: CommandPanelLayout.shadowMargin)
     }
 
     /// While an input method is composing (accents, Japanese, Chinese…),

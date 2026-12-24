@@ -118,5 +118,8 @@
 "Read Its Licence" = "Lire sa licence";
 "Download by Hand" = "Télécharger à la main";
 "macOS will take it for a new application and ask again for the permissions you gave." = "macOS la prendra pour une nouvelle application et redemandera les autorisations que vous aviez accordées.";
+"Something does not work?" = "Quelque chose ne marche pas ?";
+"Opens a public form on GitHub in your browser, with the versions of MONO and macOS and the kind of processor filled in. You need a GitHub account, and nothing is published until you submit it." = "Ouvre dans votre navigateur un formulaire public sur GitHub, où les versions de MONO et de macOS et le type de processeur sont déjà remplis. Il faut un compte GitHub, et rien n’est publié tant que vous ne l’envoyez pas.";
+"Report a Problem…" = "Signaler un problème…";
 "Technical details" = "Détails techniques";
 "To report a problem: versions, shapes of the displays, places of MONO's windows. Nothing personal, and nothing is sent." = "Pour signaler un problème : versions, forme des écrans, place des fenêtres de MONO. Rien de personnel, et rien n’est envoyé.";

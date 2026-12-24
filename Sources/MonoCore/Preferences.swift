@@ -92,6 +92,41 @@ public extension PreferencesStoring {
     }
 }
 
+/// What this version could not read whole, kept beside the value it writes.
+///
+/// A list written by a newer MONO, or damaged, is read as far as possible,
+/// and the next change writes it again without the rest. The original is
+/// copied first, once, under a key of its own: going back to an older version
+/// and forward again never costs the user the only copy. It goes with
+/// "Reset preferences" like every other key.
+public enum PreferenceAside {
+    public static let prefix = "aside."
+
+    /// Whether two JSON values say the same thing, whatever the order of
+    /// their keys. False when either is not JSON.
+    public static func isSameJSON(_ left: Data, _ right: Data) -> Bool {
+        guard let left = try? JSONSerialization.jsonObject(with: left, options: .fragmentsAllowed) as? NSObject,
+              let right = try? JSONSerialization.jsonObject(with: right, options: .fragmentsAllowed) as? NSObject
+        else { return false }
+        return left == right
+    }
+}
+
+@MainActor
+public extension PreferencesStoring {
+    /// Copies the value of `key` aside, unless `rewritten`, what this version
+    /// would store in its place, says the same thing.
+    func keepAside(_ key: String, unlessSameAs rewritten: Data? = nil) {
+        guard let stored = data(forKey: key), !stored.isEmpty else { return }
+        if let rewritten, PreferenceAside.isSameJSON(stored, rewritten) { return }
+        let aside = PreferenceAside.prefix + key
+        if data(forKey: aside) != stored { set(stored, forKey: aside) }
+    }
+
+    /// The user erased this list: the copy goes too.
+    func forgetAside(_ key: String) { removeValue(forKey: PreferenceAside.prefix + key) }
+}
+
 /// Volatile store for tests and previews. Never used by the shipping app.
 @MainActor
 public final class InMemoryPreferences: PreferencesStoring {

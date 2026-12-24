@@ -46,3 +46,7 @@ module -- ConnectedRequest --> ConnectedServing (MonoCore, a protocol)
 The site of MONO learns that a copy of a given version asked for the list of versions; GitHub, that somebody downloaded a file. How an update is verified: [secure-updates.md](secure-updates.md).
 
 MONO also reads the state of the connection (`ConnectionState.swift`, Apple's Network framework) to respect Low Data Mode. That opens nothing.
+
+## Links
+
+A link opens in the user's browser; MONO itself connects to nothing. "Report a Problem" (`ProblemReport.swift`) is the only one that carries values: the version and build of MONO, the version of macOS and the kind of processor, in the address of a form on GitHub.

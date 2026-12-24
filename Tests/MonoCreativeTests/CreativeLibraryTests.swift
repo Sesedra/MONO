@@ -95,6 +95,29 @@ struct CreativeLibraryTests {
         #expect(CreativeLibrary(store: store).palettes.map(\.name) == ["A"])
     }
 
+    @Test("palettes this version cannot read whole are kept aside before the list is written again")
+    func aside() {
+        let ours = #"{"id":"\#(UUID().uuidString)","name":"A","colors":["FF5C9A"]}"#
+        store.set(Data("[\(ours)]".utf8), forKey: "creative.palettes")
+        #expect(CreativeLibrary(store: store).palettes.count == 1)
+        #expect(store.data(forKey: "aside.creative.palettes") == nil)
+
+        let newer = Data(#"[\#(ours),{"id":7,"swatches":[]},{"id":"\#(UUID().uuidString)","name":"B","colors":[],"note":"x"}]"#.utf8)
+        store.set(newer, forKey: "creative.palettes")
+        let library = CreativeLibrary(store: store)
+        #expect(library.palettes.map(\.name) == ["A", "B"])
+        library.addPalette(named: "C")
+        #expect(store.data(forKey: "aside.creative.palettes") == newer)
+        #expect(CreativeLibrary(store: store).palettes.map(\.name) == ["A", "B", "C"])
+        #expect(store.data(forKey: "aside.creative.palettes") == newer)
+
+        store.set(Data("{}".utf8), forKey: "creative.colorHistory")
+        let damaged = CreativeLibrary(store: store)
+        #expect(store.data(forKey: "aside.creative.colorHistory") != nil)
+        damaged.clearHistory()
+        #expect(store.data(forKey: "aside.creative.colorHistory") == nil)
+    }
+
     @Test("settings persist; an out-of-range history is bounded")
     func settings() {
         let settings = CreativeSettings(store: store)

@@ -28,6 +28,8 @@ struct ShelfFolder: Sendable {
 
     var contents: URL { root.appendingPathComponent("Files", isDirectory: true) }
     var indexFile: URL { root.appendingPathComponent("index.json") }
+    /// The last list this version could not read whole, as it was.
+    var asideIndexFile: URL { root.appendingPathComponent("index-aside.json") }
 
     // MARK: Paths
 
@@ -171,6 +173,16 @@ struct ShelfFolder: Sendable {
     /// Deletes the list itself. A fixed name in MONO's folder; never a link's target.
     func deleteIndex() {
         unlink(indexFile.path)
+        unlink(asideIndexFile.path)
+    }
+
+    /// Copies the list aside before it is written again without what could not
+    /// be read. False when it could not: the list must then stay as it is.
+    func keepIndexAside(_ data: Data) -> Bool {
+        if (try? Data(contentsOf: asideIndexFile)) == data { return true }
+        guard (try? data.write(to: asideIndexFile, options: .atomic)) != nil else { return false }
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: asideIndexFile.path)
+        return true
     }
 
     // MARK: Measuring

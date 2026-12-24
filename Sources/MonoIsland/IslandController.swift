@@ -58,7 +58,7 @@ public final class IslandModel {
     public var idleMark: IslandIdleMark? {
         widget(IslandComposer.idleWidget(widgets.map {
             IslandComposer.CompactCandidate(
-                id: $0.id, presence: $0.availability.isAvailable ? $0.compactPresence : .none
+                id: $0.id, presence: $0.availability.isAvailable ? $0.idleMark == nil ? .none : $0.compactPresence : .none
             )
         }))?.idleMark
     }
@@ -564,19 +564,19 @@ public final class IslandController {
             if model.idleForm != idleForm { model.idleForm = idleForm }
             if model.density != density { model.density = density }
             if model.splitsIntoPages != inPages { model.splitsIntoPages = inPages }
+            // A swipe belongs to the pages it began on.
+            if model.pager.count != pageCount || detail != nil || model.overlay != nil || !state.isOpen { endSwipe() }
             if model.pager.count != pageCount { model.pager.count = pageCount }
             // Every opening starts on the first page, like a detail belongs
             // to one opening; a page that is gone gives way to the last one.
             let page = state.showsOpenSurface ? min(model.pager.page, pageCount - 1) : 0
             if model.pager.page != page { model.pager.page = page }
-            if !state.isOpen {
-                pageScroll.reset()
-                if model.pager.drag != 0 { model.pager.drag = 0 }
-            }
             if model.detailWidgetID != detail { model.detailWidgetID = detail }
             if model.surfaceSize != size { model.surfaceSize = size }
             if model.isHiddenByUser != machine.isUserDismissed { model.isHiddenByUser = machine.isUserDismissed }
             if model.state != state { model.state = state }
+            // The page or the detail on screen may have changed.
+            syncWidgetVisibility()
         }
 
         let jump = placementDidJump
@@ -669,12 +669,14 @@ public final class IslandController {
         syncWidgetVisibility()
     }
 
+    private func endSwipe() {
+        pageScroll.reset()
+        if model.pager.drag != 0 { model.pager.drag = 0 }
+    }
+
     /// A swipe or a wheel over the open Island. True when it was for the pages.
     func pageDidScroll(_ input: IslandPageScroll.Input) -> Bool {
-        guard isRunning, machine.state.isOpen, model.detailWidgetID == nil, model.overlay == nil else {
-            pageScroll.reset()
-            return false
-        }
+        guard isRunning, machine.state.isOpen, model.detailWidgetID == nil, model.overlay == nil else { return false }
         let pager = model.pager
         switch pageScroll.handle(input, page: pager.page, count: pager.count, stride: model.surfaceSize.width) {
         case .ignored:
@@ -782,6 +784,13 @@ public final class IslandController {
         return configuration
     }
 
+    /// The menus are elsewhere too: read again. Until then they are where
+    /// they were, on a display that may have moved.
+    func displaysDidChange() {
+        refreshPlacement()
+        if isRunning { environment.menus.refresh() }
+    }
+
     /// Displays changed (resolution, arrangement, lid, external display,
     /// primary display), the menu bar appeared or disappeared (Space change),
     /// or the mode or screen preference changed.
@@ -862,6 +871,8 @@ public final class IslandController {
                 for index in shown where pages.indices.contains(index) {
                     visible.formUnion(pages[index].flatMap { $0 }.map(\.id))
                 }
+                // A detail stays on screen when its tile moves to another page.
+                if let detail = model.detailWidgetID, startedWidgets.contains(where: { $0.id == detail }) { visible.insert(detail) }
             }
         }
         guard visible != visibleWidgets else { return }
@@ -1027,7 +1038,7 @@ public final class IslandController {
         }
 
         let workspace = NSWorkspace.shared.notificationCenter
-        observe(.default, NSApplication.didChangeScreenParametersNotification) { $0.refreshPlacement() }
+        observe(.default, NSApplication.didChangeScreenParametersNotification) { $0.displaysDidChange() }
         observe(workspace, NSWorkspace.willSleepNotification) { $0.systemWillSleep() }
         observe(workspace, NSWorkspace.screensDidSleepNotification) { $0.systemWillSleep() }
         observe(workspace, NSWorkspace.didWakeNotification) { $0.systemDidWake() }
@@ -1059,7 +1070,7 @@ public final class IslandController {
         // moved while we were asleep.
         power.refresh()
         syncPresenter()
-        refreshPlacement()
+        displaysDidChange()
         // A menu bar popover that stayed open across sleep shows them again.
         syncWidgetVisibility()
         if machine.state.isVisible { panel?.orderFrontRegardless() }

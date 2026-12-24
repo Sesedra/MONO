@@ -378,6 +378,7 @@ struct ShellSurfaceIntegrationTests {
             "Copies are not being saved", "Check Again",
             "Command remembers identifiers only", "Windows reads positions only",
             "Windows is off: nothing in MONO uses this permission at the moment.",
+            "Windows is off. The Island uses the permission to see where the menus are.",
         ]
             + PermissionKind.allCases.map(PermissionCopy.rationale(for:))
             + [ClipboardStoreHealth.readOnly, .diskFull, .failing].compactMap(ClipboardStorageCopy.message(for:))

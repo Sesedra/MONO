@@ -38,6 +38,7 @@ final class ClipboardPanel: MonoFloatingPanel {
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
         isExcludedFromWindowsMenu = true
         setAccessibilityLabel(String(localized: "MONO Clipboard"))
+        staysOnDisplay(shadowMargin: ClipboardPanelLayout.shadowMargin)
     }
 
     override func sendEvent(_ event: NSEvent) {

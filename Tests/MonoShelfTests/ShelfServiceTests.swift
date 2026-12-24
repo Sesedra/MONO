@@ -167,16 +167,27 @@ struct ShelfServiceTests {
         _ = await task.value
     }
 
-    @Test("a promise that fails, and one that is never kept, end by themselves and leave no folder")
+    // On its own: no other promise races its short limit on a slow machine.
+    @Test("a promise that is never kept ends by itself and leaves no folder")
+    func silentPromise() async throws {
+        rig.promiseTimeout = .seconds(1)
+        try await rig.start()
+        let report = await rig.service.accept(ShelfDropPayload(promises: [FakePromise(["b"], .silent)])).value
+        #expect(report.accepted.isEmpty && report.refused.map(\.reason) == [.notDelivered])
+        #expect(rig.service.pendingDeliveries == 0)
+        #expect(rig.folder.boxes().isEmpty)
+    }
+
+    @Test("a promise that fails takes nothing from the one beside it, and leaves no folder")
     func brokenPromises() async throws {
-        rig.promiseTimeout = .seconds(3)
+        rig.promiseTimeout = .seconds(120)
         try await rig.start()
         let good = FakePromise(["ok.txt"], .delivers(["ok.txt": "1"]))
         let report = await rig.service.accept(ShelfDropPayload(promises: [
-            FakePromise(["a"], .fails), FakePromise(["b"], .silent), good,
+            FakePromise(["a"], .fails), good,
         ])).value
         #expect(report.accepted.count == 1)
-        #expect(report.refused.map(\.reason) == [.notDelivered, .notDelivered])
+        #expect(report.refused.map(\.reason) == [.notDelivered])
         #expect(rig.service.pendingDeliveries == 0)
         #expect(rig.folder.boxes().count == 1)
     }
@@ -481,6 +492,70 @@ struct ShelfServiceTests {
         rig.handle.clear()
         await rig.stop()
         #expect(!exists(url))
+    }
+
+    /// The list on disk, changed the way another version of MONO would have written it.
+    private func rewriteIndex(_ change: (inout [String: Any]) -> Void) throws -> Data {
+        var index = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: rig.folder.indexFile)) as? [String: Any])
+        change(&index)
+        let data = try JSONSerialization.data(withJSONObject: index)
+        try data.write(to: rig.folder.indexFile)
+        return data
+    }
+
+    @Test("one item this version cannot read costs neither the others nor what MONO wrote for it, and the list is kept as it was")
+    func unreadableItem() async throws {
+        try await rig.start()
+        _ = await rig.handle.add(urls: rig.originals("a.txt", "b.txt"))
+        let (owned, url) = try await rig.addOwned()
+        await rig.stop()
+        let newer = try rewriteIndex { index in
+            var items = index["items"] as! [[String: Any]]
+            for position in items.indices where items[position]["id"] as? String == owned.id.uuidString {
+                items[position]["kind"] = "hologram"
+            }
+            index["items"] = items
+        }
+        try await rig.start()
+        #expect(names() == ["a.txt", "b.txt", "Capture.png"] && exists(url))
+        rig.service.remove([rig.service.items[0].id])
+        await rig.stop()
+        #expect(try Data(contentsOf: rig.folder.asideIndexFile) == newer)
+        try await rig.start()
+        #expect(names() == ["b.txt", "Capture.png"])
+        #expect(try Data(contentsOf: rig.folder.asideIndexFile) == newer)
+    }
+
+    @Test("a list of a newer version is read as far as it goes and kept aside before it is written over")
+    func newerIndex() async throws {
+        try await rig.start()
+        _ = await rig.handle.add(urls: rig.originals("a.txt"))
+        await rig.stop()
+        let newer = try rewriteIndex { $0["version"] = 2; $0["stacks"] = ["x"] }
+        try await rig.start()
+        #expect(names() == ["a.txt"])
+        _ = await rig.handle.add(urls: rig.originals("b.txt"))
+        await rig.stop()
+        #expect(try Data(contentsOf: rig.folder.asideIndexFile) == newer)
+        // Forgetting the Shelf forgets the copy too.
+        rig.settings.keepsItems = false
+        try await rig.start()
+        #expect(!exists(rig.folder.asideIndexFile))
+    }
+
+    @Test("a list that cannot be kept aside is never written over")
+    func lockedIndex() async throws {
+        try await rig.start()
+        _ = await rig.handle.add(urls: rig.originals("a.txt"))
+        await rig.stop()
+        let newer = try rewriteIndex { $0["version"] = 2 }
+        // A folder in the place of the copy: it cannot be made.
+        try FileManager.default.createDirectory(at: rig.folder.asideIndexFile.appendingPathComponent("x"), withIntermediateDirectories: true)
+        try await rig.start()
+        _ = await rig.handle.add(urls: rig.originals("b.txt"))
+        await rig.service.drain()
+        #expect(rig.handle.saveFailed && rig.service.items.count == 2)
+        #expect(try Data(contentsOf: rig.folder.indexFile) == newer)
     }
 
     @Test("the list is readable by this account only")

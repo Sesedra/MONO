@@ -114,7 +114,7 @@ public struct WindowsPane<Header: View>: View {
         } header: {
             Text("Permission")
         } footer: {
-            SettingsFootnote("If you refuse, Windows moves nothing and the Island, Clipboard and Command work as before. The permission is used by Windows alone: Clipboard gains nothing from it and never pastes into other applications. You can withdraw it at any time in System Settings.")
+            SettingsFootnote("If you refuse, Windows moves nothing, the resting Island shows its mark as a thin line, and everything else works as before. Clipboard gains nothing from the permission and never pastes into other applications. You can withdraw it at any time in System Settings.")
         }
     }
 
@@ -374,7 +374,10 @@ enum WindowsPaneCopy {
         if !isOn {
             return PermissionNote(
                 title: "Windows is off",
-                detail: "Nothing in MONO uses this permission at the moment. Turning Windows on asks for nothing: the request comes when you place a window.",
+                // Granted earlier, the permission still serves the resting Island (D55).
+                detail: status.isGranted
+                    ? "No window is moved while Windows is off. The Island uses the permission to see where the menus are, so as not to hide them."
+                    : "Nothing in MONO uses this permission at the moment. Turning Windows on asks for nothing: the request comes when you place a window.",
                 symbol: "moon"
             )
         }

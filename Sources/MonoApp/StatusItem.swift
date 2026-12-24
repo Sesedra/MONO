@@ -194,27 +194,39 @@ struct QuickPanelView: View {
                 // Island while it is on screen, so widgets sample only then.
                 IslandMenuBarView(handle: island, width: Self.width - 2 * MonoSpacing.md)
             } else if island.isRunning {
-                HStack(spacing: MonoSpacing.sm) {
-                    if island.isHiddenByUser {
-                        Button("Show Island") { island.restore() }
-                            .buttonStyle(.mono(.secondary))
-                            .fixedSize()
-                    } else {
-                        Button(island.state.isOpen ? "Close Island" : "Open Island") {
-                            island.toggleExpanded()
-                        }
-                        .buttonStyle(.mono(.secondary))
-                        .fixedSize()
-                        Button("Hide Island") { island.dismiss() }
-                            .buttonStyle(.mono(.quiet))
-                            .fixedSize()
-                    }
-                    Spacer(minLength: 0)
-                    MonoIconButton(symbol: "slider.horizontal.3", label: "Island settings") { openSettings(.island) }
+                // In French the two full titles are wider than the panel, and
+                // pushed all of it past its left edge: the second one then
+                // leaves out the name already written above it.
+                ViewThatFits(in: .horizontal) {
+                    islandActions(hideTitle: "Hide Island")
+                    islandActions(hideTitle: "Hide")
                 }
                 .padding(.leading, QuickModuleRow.textInset)
             }
             failureLine(.island)
+        }
+    }
+
+    private func islandActions(hideTitle: LocalizedStringKey) -> some View {
+        let island = services.island
+        return HStack(spacing: MonoSpacing.sm) {
+            if island.isHiddenByUser {
+                Button("Show Island") { island.restore() }
+                    .buttonStyle(.mono(.secondary))
+                    .fixedSize()
+            } else {
+                Button(island.state.isOpen ? "Close Island" : "Open Island") {
+                    island.toggleExpanded()
+                }
+                .buttonStyle(.mono(.secondary))
+                .fixedSize()
+                Button(hideTitle) { island.dismiss() }
+                    .buttonStyle(.mono(.quiet))
+                    .fixedSize()
+                    .accessibilityLabel(Text("Hide Island"))
+            }
+            Spacer(minLength: 0)
+            MonoIconButton(symbol: "slider.horizontal.3", label: "Island settings") { openSettings(.island) }
         }
     }
 

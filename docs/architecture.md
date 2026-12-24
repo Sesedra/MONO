@@ -112,6 +112,25 @@ Events carry identifiers and coarse facts, never user content: a subscriber that
 - `SQLiteDatabase`: an actor over the system SQLite (WAL, foreign keys, bound parameters, transactions, `user_version` migrations). Used by Clipboard since iteration 02; no database exists while Clipboard is off.
 - `LocalDataLocations`: where MONO's data lives, for the Privacy pane.
 
+### What an update, or a step back, does to the data
+
+The rule: **what this version cannot understand is never deleted, and never written over without a copy.**
+
+| Store | A value another version wrote, or a damaged one | A write cut short |
+| --- | --- | --- |
+| One setting (a choice, a number, a switch) | Reads as the default; what is stored stays until the user changes that very setting | Written by the system, whole or not at all |
+| Lists in the preferences: palettes, colour history, work profiles, Command's favourites, the town of the weather | Read as far as possible, element by element. The original is copied once under `mono.aside.<key>` before anything is written again | Same |
+| Names in a list: the widgets' order, Monitor's figures | An unknown name keeps its place in the list, and is ignored | Same |
+| Clipboard (`clipboard.sqlite`, `blobs/`) | A newer schema is refused and the files are left untouched: the module says to update MONO. An older one is migrated, each step in a transaction | A transaction happens or does not. An image without its row is removed at the next opening |
+| Shelf (`index.json`, `Files/`) | Read item by item; the original is kept as `index-aside.json`. If that copy cannot be made, the list is not written. What MONO holds for an item it cannot read comes back as an item | The list is replaced in one step |
+| Agreements to connect | A number; an older agreement asks again | As a setting |
+| Answers from the network | A cache: asked again | One file at a time |
+| The former identifier (`app.mono.MONO`) | Copied once, the original stays, what was chosen since wins | The mark is written with the settings, in one step |
+
+One copy is kept per list, the latest. It goes with "Erase all local data" and with the list itself when the user erases that (`clear`, "until quit"). `StoredFormatTests` freezes every key, its type, the values of every choice and the shape of every list: renaming one fails there.
+
+Quitting, by the user or by an update, stops every module and waits for the disk before the process ends.
+
 Keychain: MONO stores no secret, so there is no Keychain code. It will be added with the first feature that holds one.
 
 ## MonoPermissions

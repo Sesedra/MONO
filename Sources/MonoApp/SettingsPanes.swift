@@ -712,6 +712,10 @@ struct PermissionsPane: View {
     private func usageNote(for kind: PermissionKind) -> LocalizedStringKey? {
         guard kind == .accessibility else { return nil }
         if !modules.isEnabled(.windows) {
+            // Granted earlier, it still serves the resting Island (D55).
+            if permissions.status(of: kind).isGranted, modules.isEnabled(.island) {
+                return "Windows is off. The Island uses the permission to see where the menus are."
+            }
             return "Windows is off: nothing in MONO uses this permission at the moment."
         }
         return permissions.status(of: kind).isGranted
@@ -754,7 +758,7 @@ struct PrivacyPane: View {
                 }
                 SettingsRow("Clipboard is your decision", subtitle: "It is off until you turn it on. MONO sends its history nowhere, does not encrypt it, and removes it from its own files when you clear it.", symbol: "doc.on.clipboard")
                 SettingsRow("Command remembers identifiers only", subtitle: "Which applications and commands you pinned or used recently, by identifier, so they come first. What you type, file names and results are never stored or logged.", symbol: "command")
-                SettingsRow("Windows reads positions only", subtitle: "The position and size of the windows it places. Never a window's title or content. A work profile stores the applications you chose, by identifier, with a layout.", symbol: "macwindow.on.rectangle")
+                SettingsRow("Windows reads positions only", subtitle: "The position and size of the windows it places, and where the menus are, for the resting Island. Never a title or a content. A work profile stores the applications you chose, by identifier, with a layout.", symbol: "macwindow.on.rectangle")
             }
 
             Section {
@@ -864,6 +868,16 @@ struct AboutPane: View {
                 SettingsValueRow("Version", value: info.version, technical: true)
                 SettingsValueRow("Build", value: info.build, technical: true)
                 SettingsValueRow("Identifier", value: info.bundleIdentifier, technical: true)
+                SettingsRow(
+                    "Something does not work?",
+                    subtitle: "Opens a public form on GitHub in your browser, with the versions of MONO and macOS and the kind of processor filled in. You need a GitHub account, and nothing is published until you submit it.",
+                    symbol: "ladybug"
+                ) {
+                    Button("Report a Problem…") {
+                        if let form = ProblemReport.address(info: info) { NSWorkspace.shared.open(form) }
+                    }
+                    .buttonStyle(.mono(.secondary))
+                }
                 SettingsRow(
                     "Technical details",
                     subtitle: "To report a problem: versions, shapes of the displays, places of MONO's windows. Nothing personal, and nothing is sent.",

@@ -30,11 +30,7 @@ enum CreativePanelLayout {
 
     /// The surface (not its shadow) stays on the display, top edge first.
     private static func kept(_ frame: CGRect, in visibleFrame: CGRect) -> CGRect {
-        let area = visibleFrame.insetBy(dx: -shadowMargin, dy: -shadowMargin)
-        var frame = frame
-        frame.origin.x = max(min(frame.minX, area.maxX - frame.width), area.minX).rounded()
-        frame.origin.y = min(max(frame.minY, area.minY), area.maxY - frame.height).rounded()
-        return frame
+        MonoPanelPlacement.kept(frame, shadowMargin: shadowMargin, in: visibleFrame)
     }
 }
 
@@ -102,7 +98,9 @@ final class CreativePanelController: NSObject, CreativePanelPresenting, NSWindow
         let panel = existing ?? makePanel()
         self.panel = panel
         self.content = content
+        panel.room.update(for: panel.usableArea)
         let root = CreativePanelView(content: content)
+            .environment(\.monoPanelRoom, panel.room)
             .background(GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.size) { _, size in self.fit(size) }
             })
@@ -114,8 +112,7 @@ final class CreativePanelController: NSObject, CreativePanelPresenting, NSWindow
         let margin = CreativePanelLayout.shadowMargin * 2
         let size = CGSize(width: max(fitting.width - margin, 1), height: max(fitting.height - margin, 1))
         if existing == nil {
-            let screen = NSScreen.main ?? NSScreen.screens.first
-            panel.setFrame(CreativePanelLayout.windowFrame(contentSize: size, in: Self.area(of: screen)), display: true)
+            panel.setFrame(CreativePanelLayout.windowFrame(contentSize: size, in: panel.usableArea), display: true)
         } else {
             fit(size)
         }
@@ -141,18 +138,15 @@ final class CreativePanelController: NSObject, CreativePanelPresenting, NSWindow
         self.panel = nil
     }
 
-    private static func area(of screen: NSScreen?) -> CGRect {
-        screen?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
-    }
-
     private func fit(_ size: CGSize) {
         guard let panel else { return }
-        let frame = CreativePanelLayout.resized(panel.frame, contentSize: size, in: Self.area(of: panel.screen ?? NSScreen.main))
+        let frame = CreativePanelLayout.resized(panel.frame, contentSize: size, in: panel.usableArea)
         if frame != panel.frame { panel.setFrame(frame, display: true) }
     }
 
     private func makePanel() -> CreativePanel {
         let panel = CreativePanel()
+        panel.staysOnDisplay(shadowMargin: CreativePanelLayout.shadowMargin)
         panel.delegate = self
         panel.keyHandler = { [weak self, weak panel] event in
             guard let self, let panel, let content = self.content, let key = CreativePanelKey(

@@ -41,6 +41,7 @@ final class WindowsPanel: MonoFloatingPanel {
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
         isExcludedFromWindowsMenu = true
         setAccessibilityLabel(String(localized: "MONO Windows"))
+        staysOnDisplay(shadowMargin: WindowsPanelLayout.shadowMargin)
     }
 
     override func sendEvent(_ event: NSEvent) {
@@ -97,7 +98,13 @@ final class WindowsPanelController: NSObject, WindowsPanelPresenting, NSWindowDe
         // size on the first frame, then fades in and rises
         // (`monoPanelPresence`); the panel has the keyboard from the moment
         // it is ordered in, not when that ends.
-        let root = FloatingPanelSurface(radius: MonoRadius.xl) { WindowsPanelView(content: content) }
+        panel.room.update(for: panel.usableArea)
+        // A profile lists up to 24 windows: no display is sure to hold them.
+        let isUnbounded = if case .profile = content { true } else { false }
+        let root = FloatingPanelSurface(radius: MonoRadius.xl) {
+            WindowsPanelView(content: content).monoScrollsOnShortDisplay(isUnbounded: isUnbounded)
+        }
+            .environment(\.monoPanelRoom, panel.room)
             .background(
                 GeometryReader { proxy in
                     Color.clear.onChange(of: proxy.size) { _, size in
@@ -135,12 +142,12 @@ final class WindowsPanelController: NSObject, WindowsPanelPresenting, NSWindowDe
     /// Sizes the window to its content. The top edge stays where it is.
     private func fit(contentSize: CGSize) {
         guard let panel else { return }
-        let screen = panel.screen ?? NSScreen.main ?? NSScreen.screens.first
-        let visibleFrame = screen?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
+        let visibleFrame = panel.usableArea
         var frame = WindowsPanelLayout.windowFrame(contentSize: contentSize, in: visibleFrame)
         if panel.isVisible, panel.frame.width == frame.width {
             frame.origin.x = panel.frame.minX
             frame.origin.y = panel.frame.maxY - frame.height
+            frame = MonoPanelPlacement.kept(frame, shadowMargin: WindowsPanelLayout.shadowMargin, in: visibleFrame)
         }
         guard frame != panel.frame else { return }
         panel.setFrame(frame, display: true)

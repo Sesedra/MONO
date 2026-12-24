@@ -20,6 +20,8 @@ public final class MenuBarMenus {
     /// One message to an application that does not answer costs this much, on
     /// a background thread, and the answer is then "not known".
     nonisolated static let messagingTimeout: Float = 0.25
+    /// All the titles of one application, whatever each message takes.
+    nonisolated static let readingLimit: Duration = .seconds(1)
     /// An application that has just opened, or a document that changes its
     /// menus: one more look, once, never a timer that repeats.
     static let secondLook: Duration = .milliseconds(900)
@@ -31,6 +33,8 @@ public final class MenuBarMenus {
     private let read: @Sendable (pid_t) async -> [CGRect]?
     private var onChange: (@MainActor () -> Void)?
     private var reading: Task<Void, Never>?
+    /// Whose menus `frames` are.
+    private var pid: pid_t?
 
     /// - Parameter isAllowed: whether MONO already holds the permission.
     public convenience init(isAllowed: @escaping @MainActor () -> Bool) {
@@ -63,17 +67,20 @@ public final class MenuBarMenus {
         reading = nil
         onChange = nil
         frames = nil
+        pid = nil
     }
 
     public func refresh() {
         guard onChange != nil else { return }
         reading?.cancel()
         reading = nil
-        guard isAllowed(), let pid = owner() else { return publish(nil) }
+        guard let first = askOwner() else { return }
         reading = Task { [weak self, read] in
             for look in 0..<2 {
                 if look > 0 { try? await Task.sleep(for: Self.secondLook) }
-                guard !Task.isCancelled else { return }
+                // Asked again: the notification of a switch may come before
+                // the menu bar has changed hands.
+                guard !Task.isCancelled, let pid = look == 0 ? first : self?.askOwner() else { return }
                 let found = await read(pid)
                 guard !Task.isCancelled, let self else { return }
                 let top = NSScreen.screens.first?.frame.maxY ?? 0
@@ -81,6 +88,17 @@ public final class MenuBarMenus {
             }
             self?.reading = nil
         }
+    }
+
+    /// Who has the menu bar now. The positions of another application's menus
+    /// are forgotten at once: not known until read, never taken for the next.
+    private func askOwner() -> pid_t? {
+        let current = isAllowed() ? owner() : nil
+        if current != pid || current == nil {
+            pid = current
+            publish(nil)
+        }
+        return current
     }
 
     private func publish(_ new: [CGRect]?) {
@@ -110,8 +128,9 @@ public final class MenuBarMenus {
               let titles = children as? [AXUIElement], !titles.isEmpty
         else { return nil }
         var frames: [CGRect] = []
+        let limit = ContinuousClock.now + readingLimit
         for title in titles {
-            guard let frame = frame(of: title) else { return nil }
+            guard ContinuousClock.now < limit, let frame = frame(of: title) else { return nil }
             // A title the system does not draw has no width.
             if frame.width > 0 { frames.append(frame) }
         }

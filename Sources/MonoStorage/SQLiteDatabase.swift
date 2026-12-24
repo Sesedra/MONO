@@ -30,6 +30,13 @@ public struct SQLiteError: Error, LocalizedError, Equatable {
     public var isDiskFull: Bool { primaryCode == SQLITE_FULL }
 }
 
+/// The file was written by a version of MONO that knows more than this one.
+/// Nothing was changed in it.
+public struct SQLiteNewerSchemaError: Error, Equatable {
+    public let found: Int
+    public let known: Int
+}
+
 public enum SQLiteValue: Equatable, Sendable {
     case null
     case integer(Int64)
@@ -230,10 +237,14 @@ public actor SQLiteDatabase {
 
     /// Applies every migration newer than the recorded schema version.
     /// A failing migration is rolled back and leaves the version untouched.
+    /// A schema newer than every migration is refused, untouched: writing by
+    /// the old rules in a file of the new ones loses what they added.
     /// Returns the resulting schema version.
     @discardableResult
     public func migrate(_ migrations: [SQLiteMigration]) throws -> Int {
         var current = try schemaVersion()
+        let known = migrations.map(\.version).max() ?? 0
+        guard current <= known else { throw SQLiteNewerSchemaError(found: current, known: known) }
         for migration in migrations.sorted(by: { $0.version < $1.version }) where migration.version > current {
             try transaction { db in
                 try db.execute(migration.sql)

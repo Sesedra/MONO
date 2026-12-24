@@ -19,6 +19,8 @@ struct OnboardingStage: View {
     @Environment(\.monoReduceMotion) private var reduceMotion
 
     static let height: CGFloat = 212
+    /// What the resting Island adds on each side of the housing.
+    private static let ear: CGFloat = 22
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -74,22 +76,21 @@ struct OnboardingStage: View {
     }
 
     private var island: some View {
-        let size = isOpen ? CGSize(width: 330, height: 142) : CGSize(width: hasNotch ? 190 : 116, height: hasNotch ? 30 : 24)
+        let size = isOpen ? CGSize(width: 330, height: 142) : CGSize(width: hasNotch ? 104 + 2 * Self.ear : 40, height: hasNotch ? 26 : 18)
         let shape = UnevenRoundedRectangle(
-            bottomLeadingRadius: isOpen ? 26 : 11, bottomTrailingRadius: isOpen ? 26 : 11, style: .continuous
+            bottomLeadingRadius: isOpen ? 26 : 9, bottomTrailingRadius: isOpen ? 26 : 9, style: .continuous
         )
         // The shape alone gives the size; what it holds is laid over it.
         return shape
             .fill(Color.black)
             .frame(width: size.width, height: size.height)
             .overlay {
-                HStack {
-                    MonoIcon("music.note", scale: .small).foregroundStyle(MonoHue.media.accent)
-                    Spacer()
-                    MonoIcon("bolt.fill", scale: .small).foregroundStyle(MonoHue.energy.accent)
-                }
-                .padding(.horizontal, MonoSpacing.md)
-                .opacity(isOpen ? 0 : 1)
+                // At rest: one mark for what is under way (D55), as on the Mac.
+                MonoIcon("music.note", scale: .small)
+                    .foregroundStyle(MonoHue.media.accent)
+                    .frame(width: hasNotch ? Self.ear : nil)
+                    .frame(maxWidth: .infinity, alignment: hasNotch ? .trailing : .center)
+                    .opacity(isOpen ? 0 : 1)
             }
             .overlay(alignment: .top) {
                 tiles

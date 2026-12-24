@@ -14,7 +14,7 @@ What was really run, what was only simulated, and what nobody has tried. A green
 | macOS 14 | Not tried | No free machine. The program declares macOS 14.0 and uses nothing newer without a check at compile time |
 | Display without a notch | **Starts** on the same machines, 1024 and 1920 points wide. A defect was found on a second Mac (Island absent, window under the menu bar) and corrected; that Mac has not confirmed yet | Recognised by its geometry, never by a Mac model |
 | External display | Simulated | Unit tests with invented screens |
-| Several displays, a display unplugged | Simulated | Same |
+| Several displays, a display unplugged | Simulated | Same. Every panel and window on eight invented displays, from 1024 by 541 usable points up (`DisplayPlacementTests`, 2026-12-24): opened whole, brought back whole, tall ones scroll on short displays. No cable was pulled |
 | Lid closed with an external display | Simulated | Same |
 | Full screen, several Spaces | Partly run | Full screen seen on the MacBook Pro by script (0.4.0) |
 | Sleep and wake | Simulated | A person must check |

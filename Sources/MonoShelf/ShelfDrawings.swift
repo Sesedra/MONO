@@ -22,6 +22,9 @@ enum ShelfMetrics {
     static let zoneHeight: CGFloat = 188
     static let emptyHeight: CGFloat = 280
     static let moreHeight: CGFloat = 120
+    /// The most the header, the summary, a message, a notice and the undo
+    /// row take together.
+    static let aroundItems: CGFloat = 340
 }
 
 /// An item as a card: its thumbnail, or the colour and glyph of its kind.

@@ -27,6 +27,8 @@ public enum KeyComboFormatter {
     /// keyboard (QWERTY, AZERTY, …) rather than assuming a US layout.
     @MainActor
     public static func keyName(for keyCode: UInt32) -> String {
+        // The one key named by a word: in the language of the interface.
+        if Int(keyCode) == kVK_Space { return Bundle.main.localizedString(forKey: "Space", value: nil, table: nil) }
         if let special = specialKeys[Int(keyCode)] { return special }
         if let translated = translate(keyCode: keyCode), !translated.isEmpty {
             return translated.uppercased()
@@ -35,7 +37,7 @@ public enum KeyComboFormatter {
     }
 
     private static let specialKeys: [Int: String] = [
-        kVK_Return: "↩", kVK_Tab: "⇥", kVK_Space: "Space", kVK_Delete: "⌫",
+        kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫",
         kVK_Escape: "⎋", kVK_ForwardDelete: "⌦", kVK_Home: "↖", kVK_End: "↘",
         kVK_PageUp: "⇞", kVK_PageDown: "⇟",
         kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓",

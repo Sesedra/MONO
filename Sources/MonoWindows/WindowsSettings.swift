@@ -53,6 +53,7 @@ public final class WindowsSettings {
         gap = Self.clampedGap(store[Keys.gap])
         showsIslandFeedback = store[Keys.islandFeedback]
         profiles = Self.decodeProfiles(store.data(forKey: Keys.profiles))
+        store.keepAside(Keys.profiles, unlessSameAs: try? JSONEncoder().encode(profiles))
     }
 
     public var gapPoints: CGFloat { CGFloat(Self.clampedGap(gap)) }

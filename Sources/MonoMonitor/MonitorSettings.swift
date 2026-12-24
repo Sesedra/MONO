@@ -102,7 +102,7 @@ public final class MonitorSettings {
     public func setShown(_ metric: MonitorMetric, _ isShown: Bool) {
         guard metrics.contains(metric) != isShown else { return }
         if isShown { metrics.insert(metric) } else { metrics.remove(metric) }
-        store.set(Self.encode(metrics), forKey: Keys.metrics)
+        store.set(encode(metrics, over: Keys.metrics), forKey: Keys.metrics)
         onChange?()
     }
 
@@ -114,7 +114,7 @@ public final class MonitorSettings {
     public func setInMenuBar(_ metric: MonitorMetric, _ isShown: Bool) {
         guard menuBarMetrics.contains(metric) != isShown, canSetInMenuBar(metric, isShown) else { return }
         if isShown { menuBarMetrics.insert(metric) } else { menuBarMetrics.remove(metric) }
-        store.set(Self.encode(menuBarMetrics), forKey: Keys.menuBar)
+        store.set(encode(menuBarMetrics, over: Keys.menuBar), forKey: Keys.menuBar)
         onChange?()
     }
 
@@ -122,8 +122,11 @@ public final class MonitorSettings {
         MonitorMetric.allCases.filter(metrics.contains)
     }
 
-    private static func encode(_ metrics: Set<MonitorMetric>) -> String {
-        ordered(metrics).map(\.rawValue).joined(separator: ",")
+    /// The names another version of MONO wrote stay, after ours.
+    private func encode(_ metrics: Set<MonitorMetric>, over key: String) -> String {
+        let foreign = (store.string(forKey: key) ?? "").split(separator: ",").map(String.init)
+            .filter { MonitorMetric(rawValue: $0) == nil }
+        return (Self.ordered(metrics).map(\.rawValue) + foreign).joined(separator: ",")
     }
 
     /// `nil`: never chosen. An empty string is a choice. A name written by

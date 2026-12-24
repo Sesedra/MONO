@@ -42,6 +42,8 @@ public enum ClipboardStoreError: Error, LocalizedError, Equatable {
     case diskFull
     /// The file is there but is not a readable history.
     case damaged
+    /// Written by a newer version of MONO. Left exactly as it is.
+    case newerVersion
     /// The folder or the database could not be created or opened.
     case storageUnavailable
 
@@ -56,6 +58,7 @@ public enum ClipboardStoreError: Error, LocalizedError, Equatable {
         case .readOnly: "The clipboard history is read-only: nothing new can be recorded. Check the permissions of MONO's data folder."
         case .diskFull: "The disk is full: nothing new can be recorded in the clipboard history."
         case .damaged: "The clipboard history file is damaged. Clear the history to start again."
+        case .newerVersion: "The clipboard history was written by a newer version of MONO. Update MONO to use it: nothing in it was changed."
         case .storageUnavailable: "The clipboard history could not be opened."
         }
     }
@@ -65,7 +68,7 @@ public enum ClipboardStoreError: Error, LocalizedError, Equatable {
     var concernsContentOnly: Bool {
         switch self {
         case .imageTooLarge, .unreadableImage, .emptyContent: true
-        case .writeFailed, .readOnly, .diskFull, .damaged, .storageUnavailable: false
+        case .writeFailed, .readOnly, .diskFull, .damaged, .newerVersion, .storageUnavailable: false
         }
     }
 }
@@ -364,6 +367,7 @@ public actor ClipboardStore {
     /// What a failure to open means for the user. A file that is not a
     /// database keeps SQLite's own error, which names no path.
     private static func openFailure(_ error: any Error) -> any Error {
+        if error is SQLiteNewerSchemaError { return ClipboardStoreError.newerVersion }
         if let failure = error as? SQLiteError {
             if failure.isWriteProtected { return ClipboardStoreError.readOnly }
             if failure.isDiskFull { return ClipboardStoreError.diskFull }
@@ -415,7 +419,7 @@ public actor ClipboardStore {
         var written: [String] = []
 
         if case .image(let data, let typeIdentifier) = content.body {
-            if let existing = try await touchExisting(hash: row.hash, now: now, deadline: deadline) { return existing }
+            if let existing = try await touchExisting(hash: row.hash, kind: content.kind, now: now, deadline: deadline) { return existing }
             let prepared = try Self.prepareImage(data, typeIdentifier: typeIdentifier)
             if let maxImageBytes, prepared.data.count > maxImageBytes { throw ClipboardStoreError.imageTooLarge }
             let name = String(row.hash.prefix(32)) + "." + prepared.fileExtension
@@ -447,7 +451,7 @@ public actor ClipboardStore {
         let html = content.html
         do {
             let result = try await db.transaction { db -> ClipboardInsertResult in
-                if let existing = try Self.touch(db, hash: values.hash, now: now, deadline: deadline) { return existing }
+                if let existing = try Self.touch(db, hash: values.hash, kind: kind, now: now, deadline: deadline) { return existing }
                 let inserted = try db.query(
                     """
                     INSERT INTO items (kind, hash, text, preview, detail, byte_count, blob_name, blob_type, width, height,
@@ -866,21 +870,27 @@ public actor ClipboardStore {
         )
     }
 
-    private func touchExisting(hash: String, now: Double, deadline: Double?) async throws -> ClipboardInsertResult? {
-        try await db.transaction { db in try Self.touch(db, hash: hash, now: now, deadline: deadline) }
+    private func touchExisting(hash: String, kind: ClipboardContentKind, now: Double, deadline: Double?) async throws -> ClipboardInsertResult? {
+        try await db.transaction { db in try Self.touch(db, hash: hash, kind: kind, now: now, deadline: deadline) }
     }
 
     /// Moves the row with this content to the top. A row that had a deadline
     /// takes the one of the new copy (none, if the rule is now off); a row
     /// that had none stays without: copying an ordinary item again never
     /// puts it on a timer.
+    ///
+    /// A kind this version does not know (another version's) becomes `copied`,
+    /// what the same content is here: the row could not be shown, and a second
+    /// one with the same hash is refused by the database at every copy.
     private static func touch(
-        _ db: isolated SQLiteDatabase, hash: String, now: Double, deadline: Double?
+        _ db: isolated SQLiteDatabase, hash: String, kind copied: ClipboardContentKind, now: Double, deadline: Double?
     ) throws -> ClipboardInsertResult? {
         guard let row = try db.query("SELECT id, kind FROM items WHERE hash = ?", [.text(hash)]).first,
-              let id = row.int64("id"),
-              let kind = row.string("kind").flatMap(ClipboardContentKind.init(rawValue:))
+              let id = row.int64("id")
         else { return nil }
+        let known = row.string("kind").flatMap(ClipboardContentKind.init(rawValue:))
+        if known == nil { try db.query("UPDATE items SET kind = ? WHERE id = ?", [.text(copied.rawValue), .integer(id)]) }
+        let kind = known ?? copied
         try db.query(
             """
             UPDATE items SET used_at = ?, use_count = use_count + 1,

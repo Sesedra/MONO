@@ -42,7 +42,8 @@ enum WindowFit {
 
     @MainActor
     private static func apply(to window: NSWindow) {
-        guard window.isVisible, let visible = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
+        // A full-screen window has the whole display, menu bar included.
+        guard window.isVisible, !window.styleMask.contains(.fullScreen), let visible = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
         let frame = kept(window.frame, in: visible)
         if frame != window.frame { window.setFrame(frame, display: true) }
     }

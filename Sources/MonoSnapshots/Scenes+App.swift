@@ -55,6 +55,18 @@ extension SnapshotScenes {
         scenes.append(SnapshotScene("control-island-menubar-mode", size: CGSize(width: 620, height: 560)) {
             SettingsPanePreview(services: SnapshotApp(mode: .menuBarOnly).services, section: .island)
         })
+        // The longest title of the pickers, on every kind of display.
+        scenes.append(SnapshotScene("control-island-always-mark", size: CGSize(width: 620, height: 760)) {
+            let app = SnapshotApp()
+            for kind in IslandDisplayKind.allCases { app.services.islandSettings.setBehavior(.compact, on: kind) }
+            return SettingsPanePreview(services: app.services, section: .island)
+        })
+        // Accessibility granted earlier, Windows off: the Island still uses it.
+        for section in [SettingsSection.permissions, .windows] {
+            scenes.append(SnapshotScene("control-\(section.rawValue)-granted-windows-off", size: CGSize(width: 620, height: 620), settle: 1.2) {
+                SettingsPanePreview(services: SnapshotApp(accessibility: .granted).services, section: section)
+            })
+        }
         scenes.append(SnapshotScene("control-window-island", size: CGSize(width: 820, height: 560), settle: 1.2) {
             SettingsWindowPreview(services: SnapshotApp(clipboard: true).services, section: .island)
         })
@@ -117,7 +129,13 @@ extension SnapshotScenes {
             SnapshotScene("quick-panel-clipboard-paused", settle: 1.2) {
                 QuickPanelPreview(services: SnapshotApp(clipboard: true, paused: true).services)
             },
-            SnapshotScene("quick-panel-menubar-only", settle: 1.4) {
+            // A display too short for every module: they scroll between the
+            // header and the footer.
+            SnapshotScene("quick-panel-short-display", size: CGSize(width: 320, height: 420), settle: 1.2) {
+                QuickPanelPreview(services: SnapshotApp(clipboard: true, windows: true, accessibility: .granted).services, maxHeight: 420)
+            },
+            // The rows of widgets arrive one by one, slowly off screen.
+            SnapshotScene("quick-panel-menubar-only", settle: 5) {
                 QuickPanelPreview(services: SnapshotApp(mode: .menuBarOnly, clipboard: true).services)
             },
             SnapshotScene("quick-panel-all-off", settle: 0.6) {

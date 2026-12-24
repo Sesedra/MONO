@@ -446,7 +446,7 @@ public enum IslandLayout {
         return IslandPlacement(
             screenID: screen.id, mode: .floating, screenFrame: screen.frame,
             anchor: anchor, backingScale: screen.backingScale,
-            presence: (onDemand || screen.isMenuBarHidden) ? .onDemand : .resting,
+            presence: (onDemand || screen.isMenuBarHidden || isOverMenuBarContent(floatingEdge, on: screen)) ? .onDemand : .resting,
             restingStyle: restingStyle(for: chosenBehavior, isMenuBarHidden: false),
             hasRoomBeside: hasRoom(
                 for: anchor.insetBy(dx: (floatingIdleWidth - floatingTabWidth) / 2, dy: 0), on: screen
@@ -464,6 +464,16 @@ public enum IslandLayout {
         else { return false }
         let left = surface.minX - idleClearance, right = surface.maxX + idleClearance
         return statusMinX >= right && !menus.contains { $0.maxX > left && $0.minX < right }
+    }
+
+    /// Without a housing even the thin edge gives way where a title or a
+    /// status item is known to be: it would take the pointer on its way there,
+    /// and open over it. Where nothing is known the edge stays, being the only
+    /// way in with a pointer.
+    static func isOverMenuBarContent(_ edge: CGSize, on screen: ScreenDescriptor) -> Bool {
+        let left = screen.frame.midX - edge.width / 2, right = screen.frame.midX + edge.width / 2
+        if let items = screen.menuBar.statusItemsMinX, items < right { return true }
+        return screen.menus?.contains { $0.maxX > left && $0.minX < right } ?? false
     }
 
     /// What a display asks of the resting Island. `nil` leaves the choice to

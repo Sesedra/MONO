@@ -17,6 +17,8 @@ public enum MonoProject {
     /// Where a person finds every version: the way out when MONO cannot
     /// update itself.
     public static let releases = "https://github.com\(repositoryPath)/releases"
+    /// Where a person writes a new issue.
+    public static let newIssue = "https://github.com\(repositoryPath)/issues/new"
     /// Where every published file of every version is.
     public static let archivesPath = "\(repositoryPath)/releases/download/"
     public static let archives = "https://github.com" + archivesPath

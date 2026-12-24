@@ -35,6 +35,7 @@ public struct CreativePanelView: View {
             case .failure(let model): CreativeFailureView(model: model)
             }
         }
+        .monoScrollsOnShortDisplay()
         .background(MonoColor.islandBackground, in: shape)
         .clipShape(shape)
         .overlay(shape.strokeBorder(MonoColor.islandSeparator, lineWidth: 1).allowsHitTesting(false))

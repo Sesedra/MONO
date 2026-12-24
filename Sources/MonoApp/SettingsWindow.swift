@@ -137,10 +137,20 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         // Remember size and position; avoids a visible jump on reopen.
         window.setFrameAutosaveName("MONOControlWindow")
         window.animationBehavior = .documentWindow
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(displaysChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil
+        )
         return window
     }
 
+    /// A display was unplugged, or its resolution changed. AppKit brings the
+    /// title bar back, not the rest of a window larger than what is left.
+    @objc private func displaysChanged() {
+        if let window { WindowFit.keepOnScreen(window) }
+    }
+
     func windowWillClose(_ notification: Notification) {
+        NotificationCenter.default.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
         // Drop the view hierarchy so a closed window costs nothing.
         window?.contentViewController = nil
         window?.delegate = nil

@@ -163,7 +163,10 @@ public final class IslandSettings {
     /// order as displayed (enabled and disabled widgets alike), and stores
     /// the result as the user's order.
     public func moveWidget(_ id: IslandWidgetID, by offset: Int, in current: [IslandWidgetID]) {
-        widgetOrder = Self.reordered(current, moving: id, by: offset)
+        // A widget this version does not have (another version's) keeps its
+        // mention, at the end.
+        let unknown = widgetOrder.filter { !current.contains($0) }
+        widgetOrder = Self.reordered(current, moving: id, by: offset) + unknown
     }
 
     /// Pure reordering: `id` moves by `offset` positions, clamped to the ends.

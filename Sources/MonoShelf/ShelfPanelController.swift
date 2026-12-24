@@ -41,12 +41,17 @@ enum ShelfPanelLayout {
     }
 
     private static func clamped(_ frame: CGRect, in visibleFrame: CGRect) -> CGRect {
-        let area = visibleFrame.insetBy(dx: -shadowMargin, dy: -shadowMargin)
-        var frame = frame
-        frame.origin.x = max(min(frame.minX, area.maxX - frame.width), area.minX).rounded()
-        // The top wins when the panel is taller than the screen.
-        frame.origin.y = min(max(frame.minY, area.minY), area.maxY - frame.height).rounded()
-        return frame
+        MonoPanelPlacement.kept(frame, shadowMargin: shadowMargin, in: visibleFrame)
+    }
+
+    /// Where the Shelf was left, by its top trailing corner, if that place is
+    /// still on a display. `nil` otherwise. It lies near an edge by default:
+    /// its shadow reaches the next display, and that is not where it was.
+    static func remembered(topRight: CGPoint, contentSize: CGSize, displays: [CGRect]) -> CGRect? {
+        let size = CGSize(width: contentSize.width + shadowMargin * 2, height: contentSize.height + shadowMargin * 2)
+        let frame = CGRect(origin: CGPoint(x: topRight.x - size.width, y: topRight.y - size.height), size: size)
+        let surface = frame.insetBy(dx: shadowMargin, dy: shadowMargin)
+        return MonoPanelPlacement.display(of: surface, among: displays).map { clamped(frame, in: displays[$0]) }
     }
 }
 
@@ -66,6 +71,7 @@ final class ShelfPanel: MonoFloatingPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         isExcludedFromWindowsMenu = true
         setAccessibilityLabel(String(localized: "MONO Shelf"))
+        staysOnDisplay(shadowMargin: ShelfPanelLayout.shadowMargin)
     }
 
     override func sendEvent(_ event: NSEvent) {
@@ -143,8 +149,9 @@ final class ShelfPanelController: NSObject, ShelfPanelPresenting, NSWindowDelega
             guard let self, let key = ShelfPanelKey(event: event) else { return false }
             return self.model.handle(key)
         }
+        panel.room.update(for: visibleFrame())
         let (host, size) = Self.makeHost(
-            model: model, motion: motion(), transparency: transparency(), onResize: { [weak self] in self?.fit($0) }
+            model: model, motion: motion(), transparency: transparency(), room: panel.room, onResize: { [weak self] in self?.fit($0) }
         )
         // The whole panel is a place to drop: the hosting view takes no drag
         // itself, so the system offers it to the view around.
@@ -156,16 +163,9 @@ final class ShelfPanelController: NSObject, ShelfPanelPresenting, NSWindowDelega
         receiver.onReport = { [weak model] in model?.note($0) }
         panel.contentView = ShelfDropTargetView(receiver: receiver, content: host)
 
-        var frame = ShelfPanelLayout.windowFrame(contentSize: size, in: visibleFrame())
-        if let lastTopRight {
-            let moved = CGRect(
-                x: lastTopRight.x - frame.width, y: lastTopRight.y - frame.height, width: frame.width, height: frame.height
-            )
-            // Only if that place is still on a screen.
-            if let screen = NSScreen.screens.first(where: { $0.visibleFrame.intersects(moved) }) {
-                frame = ShelfPanelLayout.resized(moved, contentSize: size, in: screen.visibleFrame)
-            }
-        }
+        let frame = lastTopRight.flatMap {
+            ShelfPanelLayout.remembered(topRight: $0, contentSize: size, displays: NSScreen.screens.map(\.visibleFrame))
+        } ?? ShelfPanelLayout.windowFrame(contentSize: size, in: visibleFrame())
         panel.setFrame(frame, display: true)
         startObserving()
         panel.makeKeyAndOrderFront(nil)
@@ -175,9 +175,10 @@ final class ShelfPanelController: NSObject, ShelfPanelPresenting, NSWindowDelega
     /// sizing options are cleared: a hosting view without them answers zero.
     static func makeHost(
         model: ShelfPanelModel, motion: MonoMotionPreference, transparency: MonoTransparencyPreference,
-        onResize: @escaping @MainActor (CGSize) -> Void
+        room: MonoPanelRoom? = nil, onResize: @escaping @MainActor (CGSize) -> Void
     ) -> (host: NSView, size: CGSize) {
         let root = ShelfPanelView(model: model)
+            .environment(\.monoPanelRoom, room)
             .background(GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.size) { _, size in onResize(size) }
             })

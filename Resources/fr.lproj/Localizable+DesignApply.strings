@@ -70,4 +70,5 @@
 "The clipboard history is read-only: nothing new can be recorded. Check the permissions of MONO's data folder." = "L’historique du presse-papiers est en lecture seule : rien de nouveau ne peut être enregistré. Vérifiez les autorisations du dossier de données de MONO.";
 "The disk is full: nothing new can be recorded in the clipboard history." = "Le disque est plein : rien de nouveau ne peut être enregistré dans l’historique du presse-papiers.";
 "The clipboard history file is damaged. Clear the history to start again." = "Le fichier de l’historique du presse-papiers est endommagé. Effacez l’historique pour repartir de zéro.";
+"The clipboard history was written by a newer version of MONO. Update MONO to use it: nothing in it was changed." = "L’historique du presse-papiers a été écrit par une version plus récente de MONO. Mettez MONO à jour pour l’utiliser : rien n’y a été modifié.";
 "The clipboard history could not be opened." = "L’historique du presse-papiers n’a pas pu être ouvert.";

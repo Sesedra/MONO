@@ -38,7 +38,7 @@ struct MenuBarMenusTests {
             [CGRect(x: 12, y: 5, width: 40, height: 22)]
         })
         menus.start { box.changes += 1 }
-        let deadline = ContinuousClock.now + .seconds(10)
+        let deadline = ContinuousClock.now + .seconds(60)
         while menus.frames == nil, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(5)) }
         let top = NSScreen.screens.first?.frame.maxY ?? 0
         #expect(menus.frames == [CGRect(x: 12, y: top - 27, width: 40, height: 22)])

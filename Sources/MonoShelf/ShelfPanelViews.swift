@@ -170,6 +170,7 @@ private struct ShelfSummary: View {
 
 private struct ShelfItemsView: View {
     let model: ShelfPanelModel
+    @Environment(\.monoPanelRoom) private var room
     @Environment(\.monoReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -218,9 +219,15 @@ private struct ShelfItemsView: View {
             : model.items.count
     }
 
-    private var isScrollable: Bool { model.layout == .list || lines > ShelfMetrics.visibleRows }
+    private var isScrollable: Bool { model.layout == .list || lines > ShelfMetrics.visibleRows || height < natural }
 
+    /// On a small display the items scroll sooner: what is above and under
+    /// them stays in view.
     private var height: CGFloat {
+        min(natural, max((room?.height ?? .infinity) - ShelfMetrics.aroundItems, ShelfMetrics.cellHeight))
+    }
+
+    private var natural: CGFloat {
         switch model.layout {
         case .grid:
             let shown = CGFloat(min(lines, ShelfMetrics.visibleRows))

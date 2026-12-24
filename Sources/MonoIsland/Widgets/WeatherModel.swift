@@ -74,6 +74,7 @@ public final class WeatherSettings {
         self.store = store
         place = store.data(forKey: Keys.place).flatMap { try? JSONDecoder().decode(WeatherPlace.self, from: $0) }
         unit = WeatherUnit.read(from: store, key: Keys.unit) ?? .automatic
+        if place == nil { store.keepAside(Keys.place) }
     }
 }
 

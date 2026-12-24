@@ -81,7 +81,7 @@ struct DesignPassBCopyTests {
             "When hidden, MONO Control stays within reach: its shortcut, the Command palette, or opening MONO again from Finder.",
             "Move %@ up", "Move %@ down", "Other", "Shortcut for %@", "Records a new shortcut", "Reset %@ to default",
             "Global shortcuts work in every app and need no permission; while MONO holds a combination, the application in front does not receive it. A module's shortcuts are held only while the module is on. Click a shortcut, then type the new one. Press ⎋ to cancel or ⌫ to remove it.",
-            "If you refuse, Windows moves nothing and the Island, Clipboard and Command work as before. The permission is used by Windows alone: Clipboard gains nothing from it and never pastes into other applications. You can withdraw it at any time in System Settings.",
+            "If you refuse, Windows moves nothing, the resting Island shows its mark as a thin line, and everything else works as before. Clipboard gains nothing from the permission and never pastes into other applications. You can withdraw it at any time in System Settings.",
             "Change a shortcut", "Every layout can have one. They are held while Windows is on.",
             "Every layout can have one. While Windows is off, MONO holds none of them.",
             "Maximise fills the space between the menu bar and the Dock; it does not enter full screen. Centre keeps the window's size. A shortcut places the window in front at once; the picker shows where it would go first.",
@@ -235,10 +235,16 @@ struct DesignPassBPaneTests {
 
     @Test("the permission's note says what the state means for Windows now")
     func permissionNote() {
-        let off = WindowsPaneCopy.permissionNote(isOn: false, status: .granted)
+        let off = WindowsPaneCopy.permissionNote(isOn: false, status: .denied)
         #expect(off.title == "Windows is off")
         #expect(off.detail.contains("Nothing in MONO uses this permission"))
-        #expect(WindowsPaneCopy.permissionNote(isOn: false, status: .notDetermined) == off, "off is off, whatever macOS holds")
+        #expect(WindowsPaneCopy.permissionNote(isOn: false, status: .notDetermined) == off)
+        // Off with the permission granted earlier: the resting Island still
+        // reads where the menus are, and the pane does not say otherwise.
+        let offButGranted = WindowsPaneCopy.permissionNote(isOn: false, status: .granted)
+        #expect(offButGranted.title == off.title)
+        #expect(offButGranted.detail.contains("The Island uses the permission"))
+        #expect(!offButGranted.detail.contains("Nothing in MONO"))
 
         let granted = WindowsPaneCopy.permissionNote(isOn: true, status: .granted)
         let refused = WindowsPaneCopy.permissionNote(isOn: true, status: .denied)

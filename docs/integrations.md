@@ -282,7 +282,7 @@ Expected: one dictionary per change, with the keys listed in 1.1 (`Player State`
 
 **5. No player launch.** Quit Music and Spotify. Open and close the Island several times. Expected: neither app starts.
 
-**6. Calendar.** First launch: the Island's calendar tile is locked with **Allow Calendar Access**; the resting Island shows the time. Click it. Expected: the system prompt with MONO's usage description. Allow: the next event of today or tomorrow appears with its calendar colour. Create an event starting in 10 minutes in Calendar: within a second the tile shows it and the resting Island switches to a countdown. Decline an invitation: it disappears. Then `tccutil reset Calendar studio.sedra.mono`, choose Don't Allow: the tile shows **Open System Settings**. In System Settings, choose "Add Events Only": still locked.
+**6. Calendar.** First launch: the Island's calendar tile is locked with **Allow Calendar Access**; the resting Island shows no mark for it. Click it. Expected: the system prompt with MONO's usage description. Allow: the next event of today or tomorrow appears with its calendar colour. Create an event starting in 10 minutes in Calendar: within a second the tile shows it and the resting Island shows the blue calendar mark. Decline an invitation: it disappears. Then `tccutil reset Calendar studio.sedra.mono`, choose Don't Allow: the tile shows **Open System Settings**. In System Settings, choose "Add Events Only": still locked.
 
 **7. Ad-hoc signature.** Rebuild MONO and launch it again. Note whether Calendar and Automation consent survive the rebuild. Expected (unverified): they may not, see 1.4.
 

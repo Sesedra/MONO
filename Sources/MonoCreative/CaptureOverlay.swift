@@ -307,7 +307,7 @@ struct CaptureToolbar: View {
             }
             MonoSeparator(.vertical).frame(height: 18).padding(.horizontal, MonoSpacing.xs)
             hint(["↩"], "Capture")
-            if model.target == .area { hint(["Space"], "Move") }
+            if model.target == .area { hint([Bundle.main.localizedString(forKey: "Space", value: nil, table: nil)], "Move") }
             hint(["esc"], "Cancel")
         }
         .fixedSize()

@@ -109,6 +109,18 @@ struct CommandUsageStoreTests {
         #expect(CommandUsageStore(preferences: preferences).favourites.isEmpty)
     }
 
+    @Test("a list of a newer version is kept aside, and forgotten when the user forgets")
+    func newer() {
+        let newer = Data(#"{"version":2,"favourites":["app:a"],"recents":[],"folders":[1]}"#.utf8)
+        preferences.set(newer, forKey: "command.usage")
+        let store = CommandUsageStore(preferences: preferences)
+        #expect(store.favourites == ["app:a"])
+        store.setFavourite("app:b", true)
+        #expect(preferences.data(forKey: "aside.command.usage") == newer)
+        store.clearRecents()
+        #expect(preferences.data(forKey: "aside.command.usage") == nil)
+    }
+
     @Test("a damaged or hand-edited value cannot break the bounds or smuggle a path in")
     func damaged() throws {
         preferences.set(Data("not json".utf8), forKey: "command.usage")

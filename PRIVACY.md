@@ -6,7 +6,7 @@ This page describes version 0.5.0-beta.1. The details are in [docs/security.md](
 
 ## What leaves your Mac
 
-Nothing, until you turn on a connected feature in MONO Control ▸ Connections. Each is off at first and can be turned off again there.
+MONO sends nothing until you turn on a connected feature in MONO Control ▸ Connections. Each is off at first and can be turned off again there.
 
 | Feature | Who receives it | What is sent | When |
 | --- | --- | --- | --- |
@@ -17,7 +17,9 @@ As with any connection, the service sees your IP address. Open-Meteo says it era
 
 MONO names itself and its version ("MONO/0.5.0-beta.1") in what it asks. It sends no identifier of you or of your Mac.
 
-If you follow a link from MONO, your browser opens it and the site's own rules apply.
+If you follow a link from MONO, your browser opens it and the site's own rules apply. One link carries something: **Report a Problem**, in MONO Control ▸ About, opens a form on GitHub whose address holds the version and build of MONO, the version of macOS, and "Apple Silicon" or "Intel". GitHub receives these when the page opens; they become public only if you submit the form. MONO adds nothing else and sends nothing itself.
+
+"Technical details ▸ Copy", beside it, puts a text on your clipboard and nowhere else: versions, sizes and places of your displays, places of MONO's own windows, state of the Island. Read it before you paste it anywhere.
 
 ## What stays on your Mac
 

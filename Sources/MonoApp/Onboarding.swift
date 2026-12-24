@@ -190,10 +190,20 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
         window.delegate = self
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(displaysChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil
+        )
         return window
     }
 
+    /// A display was unplugged, or its resolution changed. AppKit brings the
+    /// title bar back, not the rest of a window larger than what is left.
+    @objc private func displaysChanged() {
+        if let window { WindowFit.keepOnScreen(window) }
+    }
+
     func windowWillClose(_ notification: Notification) {
+        NotificationCenter.default.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
         session.windowWillClose()
         window?.contentViewController = nil
         window?.delegate = nil

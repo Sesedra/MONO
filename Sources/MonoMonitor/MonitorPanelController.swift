@@ -38,6 +38,7 @@ private final class MonitorPanel: MonoFloatingPanel {
         isMovable = true
         isMovableByWindowBackground = true
         setAccessibilityLabel(String(localized: "MONO Monitor"))
+        staysOnDisplay(shadowMargin: MonitorPanelLayout.margin)
     }
 
     override func sendEvent(_ event: NSEvent) {
@@ -87,7 +88,9 @@ final class MonitorPanelController: NSObject, MonitorPanelPresenting, NSWindowDe
             guard let model, let key = MonitorPanelKey(keyCode: event.keyCode, modifiers: event.modifierFlags) else { return false }
             return model.handle(key)
         }
+        panel.room.update(for: panel.usableArea)
         let root = MonitorPanelView(model: model)
+            .environment(\.monoPanelRoom, panel.room)
             .background(
                 GeometryReader { proxy in
                     Color.clear.onChange(of: proxy.size) { _, size in self.fit(size) }
@@ -120,11 +123,12 @@ final class MonitorPanelController: NSObject, MonitorPanelPresenting, NSWindowDe
     /// may be where the user moved it.
     private func fit(_ content: CGSize) {
         guard let panel else { return }
-        let visible = (panel.screen ?? NSScreen.main ?? NSScreen.screens.first)?.visibleFrame
-            ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
+        let visible = panel.usableArea
         var frame = MonitorPanelLayout.frame(content: content, in: visible)
         if panel.isVisible {
             frame.origin = CGPoint(x: panel.frame.minX, y: panel.frame.maxY - frame.height)
+            // Opening a detail makes it taller: not past the bottom of the display.
+            frame = MonoPanelPlacement.kept(frame, shadowMargin: MonitorPanelLayout.margin, in: visible)
         }
         if frame != panel.frame { panel.setFrame(frame, display: true) }
     }

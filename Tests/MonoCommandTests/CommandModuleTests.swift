@@ -495,7 +495,12 @@ struct CommandDiagnosticsTests {
         // (an optimised one takes 0.4 ms): generous, but it catches an
         // accidental blow-up. This was 26 ms when texts were compared as
         // `Character`s.
-        #expect(best / queries.count < .milliseconds(20))
+        #if arch(arm64)
+        let limit = Duration.milliseconds(20)
+        #else
+        let limit = Duration.milliseconds(150) // GitHub's Intel machines: 40 ms.
+        #endif
+        #expect(best / queries.count < limit)
     }
 }
 

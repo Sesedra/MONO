@@ -12,6 +12,22 @@ MONO decides when to look: at launch, on wake and when MONO Control opens, once 
 
 Quitting MONO while an update waits gives the update up. Left to itself Sparkle would install it at that moment.
 
+## When an update does not go through
+
+The version in place is replaced only at the very end, by a file already verified. Until then it stays and works.
+
+| MONO says | What happened | What to do |
+| --- | --- | --- |
+| No connection; Low Data Mode is on | Nothing was asked | Try again on another connection |
+| The list of versions could not be read | It did not arrive whole, or is not signed by us. Ignored | Try again later, or look at the Releases page |
+| The download stopped | The part received was thrown away | Try again, or download by hand |
+| This file is not the one that was signed | Thrown away, never opened | Try again once. If it happens twice, stay on this version and report it. Do not install that file by hand |
+| Not enough free space | Nothing was downloaded | Free some space |
+| MONO cannot replace itself here | It runs from the disk image, or from a folder this account may not write to | Copy MONO to Applications and open that copy. If the account is not an administrator, ask for one |
+| The installation did not finish | The previous version is still there | Open MONO again, then try again, or download by hand |
+
+**By hand** means: quit MONO, download the disk image from the Releases page, drag MONO into Applications, choose Replace. Settings and history are outside the application and stay. macOS then asks the question of a first opening again, since this copy comes from a browser. The answer is the same: Open Anyway, in System Settings. No protection is turned off.
+
 ## How it is made
 
 | Part | Role |
@@ -26,7 +42,7 @@ One module imports Sparkle, and `SourceRulesQATests` checks it.
 
 **One list, two channels.** The list of versions (appcast) is one file. An entry marked `beta` is seen only by copies on the beta channel. A test version starts on the beta channel, a final version on the stable one, and the user can change it.
 
-**Addresses.** The list is at `https://mono.sedra.studio/appcast.xml` (provisional). The files are under `https://github.com/Sesedra/MONO/releases/download/`; GitHub hands the download over to its own file servers. Both are in `MonoProject` and in `Resources/Info.plist`, and a test compares them.
+**Addresses.** The list is at `https://mono.sedra.studio/appcast.xml`. It answers 404 until the first release. The files are under `https://github.com/Sesedra/MONO/releases/download/`; GitHub hands the download over to its own file servers. Both are in `MonoProject` and in `Resources/Info.plist`, and a test compares them.
 
 ## What is locked
 
@@ -59,7 +75,7 @@ An earlier version of this page said that a new version must carry the same Deve
 
 ## The key
 
-The private key signs the list and every file. It is made once, by the owner, on their own Mac. It has not been made yet.
+The private key signs the list and every file. It is made once, by the owner, on their own Mac. That was done on 2026-12-24: the public half is `packaging/sparkle-public-key.txt`. The commands, for the record or for a new key:
 
 ```sh
 swift package resolve
@@ -109,7 +125,7 @@ To take a version back, publish a list without it. Copies that already installed
 
 ## Proven, and not proven
 
-`scripts/dev/update-e2e.sh` makes three versions with their own identifier, a server on 127.0.0.1 and keys for one run, and lets the real application and the real Sparkle work. Run on 2026-12-24, macOS 26.7, Apple silicon, Debug build, zip archive as the release makes it: every check passed.
+`scripts/dev/update-e2e.sh` makes three versions with their own identifier, a server on 127.0.0.1 and keys for one run, and lets the real application and the real Sparkle work. Run on 2026-12-24, macOS 26.7, Apple silicon, Debug build, zip archive as the release makes it: every check passed. Run again the same day after the Smart Idle work: ad hoc to ad hoc 40 of 40, our certificate to the same 41 of 41, ad hoc to a certificate 40 of 40, one certificate to another 40 of 40.
 
 | Seen | Result |
 | --- | --- |
@@ -126,8 +142,8 @@ To take a version back, publish a list without it. Copies that already installed
 Not proven:
 
 - **Signatures of the community edition: proven** (`MONO_E2E_FROM`, `MONO_E2E_TO`). From our own certificate to the same one: macOS takes B for the same application, so permissions are kept. From ad hoc to a certificate, and from one certificate to another (the day of a Developer ID): the update works, and macOS sees a new application, so it asks for the permissions once. Whether a permission really survives was not seen: it takes a person to grant one.
-- **Anything of Apple's.** This Mac has no Developer ID. The copies are signed ad hoc: a hardened runtime loading Sparkle, a notarised update and Gatekeeper on a second Mac remain to be tried.
-- The real addresses. The site does not answer yet and the repository is private.
+- **Anything of Apple's.** There is no Developer ID: a notarised update and Gatekeeper on a second Mac remain to be tried. The hardened runtime loads Sparkle with the exception of the community edition (library validation off), as the copies with a certificate show.
+- The real addresses: no version is published, so neither the list nor a file is there yet.
 - Low Data Mode and a full disk, in the application. Both are covered by unit tests only.
 - Another user's MONO in `/Applications`, and a Mac with an Intel processor.
 - The pressing of the buttons by a person: the script presses them with `mono://diagnostics/update`, which only a copy launched with `-mono.automation.trusted YES` obeys.

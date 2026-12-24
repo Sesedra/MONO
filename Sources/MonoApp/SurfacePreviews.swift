@@ -42,13 +42,16 @@ public struct SettingsWindowPreview: View {
 /// The menu bar popover's content.
 public struct QuickPanelPreview: View {
     private let services: AppServices
+    private let maxHeight: CGFloat
 
-    public init(services: AppServices) {
+    /// - Parameter maxHeight: what the display leaves under its menu bar.
+    public init(services: AppServices, maxHeight: CGFloat = .infinity) {
         self.services = services
+        self.maxHeight = maxHeight
     }
 
     public var body: some View {
-        QuickPanelView(services: services, openSettings: { _ in }, quit: {})
+        QuickPanelView(services: services, openSettings: { _ in }, quit: {}, maxHeight: maxHeight)
             .background(MonoColor.windowBackground)
     }
 }

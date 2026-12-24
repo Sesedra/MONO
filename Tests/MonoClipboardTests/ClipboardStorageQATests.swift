@@ -182,6 +182,43 @@ struct ClipboardStorageQATests {
         }
     }
 
+    // MARK: Written by a newer version
+
+    @Test("a history of a newer schema is refused and left exactly as it is, images no known column names included")
+    func newerSchema() async throws {
+        let store = try await makeStore()
+        try await store.insert(image(seed: 1))
+        await store.close()
+        let db = try SQLiteDatabase(url: databaseURL)
+        try await db.execute("ALTER TABLE items ADD COLUMN second_blob TEXT; UPDATE items SET second_blob = 'later.png'; PRAGMA user_version = 3;")
+        try await db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        await db.close()
+        let later = folder.appendingPathComponent("blobs/later.png")
+        try Data("only a newer version knows this file".utf8).write(to: later)
+        let before = try Data(contentsOf: databaseURL)
+
+        await #expect(throws: ClipboardStoreError.newerVersion) { try await makeStore() }
+        #expect(FileManager.default.fileExists(atPath: later.path))
+        #expect(try Data(contentsOf: databaseURL) == before)
+        #expect(ClipboardStoreError.newerVersion.errorDescription?.contains("newer version") == true)
+    }
+
+    @Test("an item of a kind this version does not know can be copied again: it becomes what the content is here")
+    func unknownKind() async throws {
+        let store = try await makeStore()
+        let text = ClipboardContent(kind: .text, body: .text("let answer = 42"))
+        let first = try await store.insert(text)
+        let db = try SQLiteDatabase(url: databaseURL)
+        try await db.execute("UPDATE items SET kind = 'code'")
+        await db.close()
+        #expect(try await store.page().isEmpty)
+        let again = try await store.insert(text)
+        #expect(again.id == first.id && again.kind == .text && !again.isNew)
+        #expect(await store.health == .healthy)
+        #expect(try await store.page().map(\.id) == [first.id])
+        await store.close()
+    }
+
     // MARK: QA-C11, images without a row
 
     /// Makes every insert fail inside its transaction, from a second

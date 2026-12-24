@@ -204,6 +204,7 @@ private struct IdleBoard: View {
         ("timer", IslandIdleMark(symbolName: "timer", hue: .focus, label: "")),
         ("event", IslandIdleMark(symbolName: "calendar", hue: .network, label: "")),
         ("shelf", IslandIdleMark(symbolName: "tray.and.arrow.down", hue: .shelf, label: "")),
+        ("rest", IslandIdleMark(symbolName: "eye", hue: .companion, label: "")),
     ]
     private let islands: [[SnapshotIsland]]
 

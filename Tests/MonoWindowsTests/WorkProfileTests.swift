@@ -96,6 +96,24 @@ struct WorkProfileSettingsTests {
         #expect(recovered[0].assignments[0].display == .current)
     }
 
+    @Test("profiles this version cannot read whole are kept aside before the list is written again")
+    func keptAside() throws {
+        let store = InMemoryPreferences()
+        let settings = WindowsSettings(store: store)
+        let id = try #require(settings.addProfile(named: "Work")).id
+        settings.addAssignment(to: id, bundleID: Fixture.editor)
+        #expect(WindowsSettings(store: store).profiles == settings.profiles)
+        #expect(store.data(forKey: "aside.windows.profiles") == nil)
+
+        var text = String(decoding: try #require(store.data(forKey: "windows.profiles")), as: UTF8.self)
+        text = text.replacingOccurrences(of: "\"maximise\"", with: "\"spiral\"")
+        store.set(Data(text.utf8), forKey: "windows.profiles")
+        let older = WindowsSettings(store: store)
+        #expect(older.profiles.first?.assignments.first?.placement == .layout(.maximise))
+        older.renameProfile(id, to: "Home")
+        #expect(store.data(forKey: "aside.windows.profiles") == Data(text.utf8))
+    }
+
     @Test("limits: profile count, assignment count, name length, empty identifiers")
     func limits() throws {
         let settings = WindowsSettings(store: InMemoryPreferences())

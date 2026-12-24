@@ -28,14 +28,14 @@
 "Restore Previous Position" = "Rétablir la position précédente";
 "Put the window in front back where it was" = "Remettre la fenêtre au premier plan où elle était";
 "Undo Last Placement" = "Annuler le dernier placement";
-"Revert the last change Windows made" = "Revenir sur le dernier changement fait par Fenêtres";
+"Revert the last change Windows made" = "Revenir sur le dernier changement fait par Windows";
 "Allow MONO to Move Windows…" = "Autoriser MONO à déplacer les fenêtres…";
 "Explains the Accessibility permission and where to grant it" = "Explique l’autorisation Accessibilité et où l’accorder";
 "MONO already has the Accessibility permission" = "MONO dispose déjà de l’autorisation Accessibilité";
 "Work profile: preview, then apply" = "Profil de travail : aperçu, puis application";
 "Work Profile" = "Profil de travail";
-"Windows is off" = "Fenêtres est désactivé";
-"Windows is paused" = "Fenêtres est en pause";
+"Windows is off" = "Windows est désactivé";
+"Windows is paused" = "Windows est en pause";
 
 /* Why a window was not placed */
 "MONO needs the Accessibility permission to move windows" = "MONO a besoin de l’autorisation Accessibilité pour déplacer les fenêtres";
@@ -106,7 +106,7 @@
 "System Settings ▸ Privacy & Security ▸ Accessibility. This panel updates when the permission arrives." = "Réglages Système ▸ Confidentialité et sécurité ▸ Accessibilité. Ce panneau se met à jour quand l’autorisation arrive.";
 "Continue shows the macOS request. You can refuse: everything else in MONO keeps working." = "Continuer affiche la demande de macOS. Vous pouvez refuser : tout le reste de MONO continue de fonctionner.";
 "Not Now" = "Plus tard";
-"Accessibility permission for Windows" = "Autorisation Accessibilité pour Fenêtres";
+"Accessibility permission for Windows" = "Autorisation Accessibilité pour Windows";
 
 /* Profile editor */
 "Current display" = "Écran actuel";
@@ -128,7 +128,7 @@
 "Delete Profile" = "Supprimer le profil";
 "The profile is removed from MONO. No window and no application is affected." = "Le profil est retiré de MONO. Aucune fenêtre ni aucune application n’est touchée.";
 "No other application is running" = "Aucune autre application n’est ouverte";
-"Turn Windows on to list applications" = "Activez Fenêtres pour lister les applications";
+"Turn Windows on to list applications" = "Activez Windows pour lister les applications";
 "Capture Front Window" = "Capturer la fenêtre au premier plan";
 "Adds the application behind this window, where its window is now" = "Ajoute l’application située derrière cette fenêtre, là où se trouve sa fenêtre";
 "Preview…" = "Aperçu…";

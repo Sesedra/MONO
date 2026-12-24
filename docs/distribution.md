@@ -21,7 +21,9 @@
 **Limits, to be said wherever MONO is offered**
 
 - Apple has not looked at MONO. A Mac managed by an organisation may refuse it.
-- "Damaged" is another message: the file is incomplete or not ours. Nobody should be told to open it.
+- "Damaged" is another message: the file is incomplete or not ours. Nobody should be told to open it. Download again, compare the SHA-256, and report it if it goes on.
+- MONO opened from the disk image works but cannot update itself, and says so when asked to. It has to be copied to Applications first.
+- Each copy downloaded by hand asks the question of the first opening again. An update from inside MONO does not.
 - The hardened runtime is on, with one of its protections off: library validation, which takes an Apple team to accept Sparkle. A program that can already write inside `MONO.app` could replace a library there; the signature of the bundle would then be broken, which macOS does not check at every launch. A Developer ID removes this exception.
 - Whoever takes over the GitHub account can replace the files of the page. Installed copies refuse them as updates; a newcomer who downloads them is not protected but by the attestation.
 
@@ -40,21 +42,21 @@ Nothing is lost: same identifier, same preferences, same folder, same update key
 
 ---
 
-The rest of this page is that path.
+The rest of this page is that path. It does not describe the community edition: where it says that Gatekeeper must accept MONO, it speaks of a notarised one.
 
 ## Where things stand (2026-12-24)
 
 | Step | State |
 | --- | --- |
-| Universal Release build (arm64, x86_64) | Working on this Mac. The Intel half has never been run |
+| Universal Release build (arm64, x86_64) | Working on this Mac. The Intel half starts on GitHub's Intel machines; nobody has used it by hand |
 | Disk image, update archive, checksums, manifest | Working, exercised without a Developer ID |
-| Developer ID signature, hardened runtime, time stamp | Written, **never executed**: this Mac has no certificate |
+| Developer ID signature, hardened runtime, time stamp | Written, **never executed**: there is no Developer ID. The hardened runtime runs with the community certificate |
 | Notarisation, stapling, acceptance by Gatekeeper | Written, **never executed** |
-| GitHub Actions | Written, syntax checked, **never run** |
+| GitHub Actions | `ci.yml` runs: tests, and a start on macOS 15 and 26, Apple Silicon and Intel. The two workflows that make a release have **never run** |
 | Homebrew | Tap prepared and exercised with a local test copy, **not published** |
-| Installation on a second Mac | **Not done** |
+| Installation on a second Mac | A trial version was opened on another Mac, after the warning of macOS. The checklist has **not** been done |
 
-Without a Developer ID, Gatekeeper refuses MONO on every Mac but the one that built it. Such files are named `UNSIGNED-not-for-distribution` and must not be handed out.
+A rehearsal of this path, without a Developer ID, makes files named `UNSIGNED-not-for-distribution`. They must not be handed out; the community release, above, is what people download.
 
 ## One command
 
@@ -172,10 +174,10 @@ scripts/release/release.sh --check
 
 ## GitHub Actions
 
-- `ci.yml`: tests on Apple Silicon and on an Intel runner, and a rehearsal. Read-only, no secret, so a pull request can leak nothing. It would be the first run of MONO's Intel code.
+- `ci.yml`: tests on Apple Silicon and on an Intel runner, and a rehearsal. Read-only, no secret, so a pull request can leak nothing.
 - `release.yml`: started by hand on a `v*` tag, builds a signed and notarised **draft**. A person publishes it.
 
-Actions are pinned to a full commit. Neither workflow has ever run.
+Actions are pinned to a full commit. `ci.yml` has run; the workflows that make a release have not.
 
 **Which keys go to GitHub.** The Developer ID and a notary key may, in the protected environment. **The Sparkle private key never does.** It stays in the Keychain of the owner's Mac, with an offline copy. An update needs both signatures: someone who takes over the GitHub account can sign an application, but no installed MONO accepts it. The price is one manual step per release: the owner downloads the draft's `.zip`, compares it with `SHA256SUMS`, signs it, adds the feed.
 

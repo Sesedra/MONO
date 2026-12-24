@@ -40,6 +40,17 @@ struct MonitorModuleTests {
         await rig.module.stop()
     }
 
+    @Test("a figure another version added to the choice stays in it")
+    func foreignMetric() {
+        let store = InMemoryPreferences()
+        store.set("cpu,gpu,memory", forKey: "monitor.metrics")
+        let settings = MonitorSettings(store: store)
+        settings.setShown(.memory, false)
+        settings.setShown(.battery, true)
+        #expect(store.string(forKey: "monitor.metrics") == "cpu,battery,gpu")
+        #expect(MonitorSettings(store: store).metrics == [.cpu, .battery])
+    }
+
     @Test("a metric hidden from the panel is still read when its detail is asked for")
     func directDetail() async throws {
         let rig = Rig()

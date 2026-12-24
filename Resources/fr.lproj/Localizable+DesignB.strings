@@ -61,7 +61,8 @@
 "Windows will ask when you place a window" = "Windows demandera quand vous placerez une fenêtre";
 "MONO explains first, then macOS asks. Until you allow it, no window is moved." = "MONO explique d’abord, puis macOS demande. Tant que vous n’avez pas autorisé, aucune fenêtre n’est déplacée.";
 "Nothing in MONO uses this permission at the moment. Turning Windows on asks for nothing: the request comes when you place a window." = "Rien dans MONO n’utilise cette autorisation pour le moment. Activer Windows ne demande rien : la demande vient quand vous placez une fenêtre.";
-"If you refuse, Windows moves nothing and the Island, Clipboard and Command work as before. The permission is used by Windows alone: Clipboard gains nothing from it and never pastes into other applications. You can withdraw it at any time in System Settings." = "Si vous refusez, Windows ne déplace rien et l’Island, Clipboard et Command fonctionnent comme avant. L’autorisation n’est utilisée que par Windows : Clipboard n’y gagne rien et ne colle jamais dans d’autres applications. Vous pouvez la retirer à tout moment dans Réglages Système.";
+"If you refuse, Windows moves nothing, the resting Island shows its mark as a thin line, and everything else works as before. Clipboard gains nothing from the permission and never pastes into other applications. You can withdraw it at any time in System Settings." = "Si vous refusez, Windows ne déplace rien, l’Island au repos montre son indicateur par un simple trait, et tout le reste fonctionne comme avant. Clipboard ne gagne rien à cette autorisation et ne colle jamais dans d’autres applications. Vous pouvez la retirer à tout moment dans Réglages Système.";
+"No window is moved while Windows is off. The Island uses the permission to see where the menus are, so as not to hide them." = "Aucune fenêtre n’est déplacée tant que Windows est désactivé. L’Island se sert de l’autorisation pour voir où sont les menus et ne pas les masquer.";
 "Picker" = "Sélecteur";
 "Halves" = "Moitiés";
 "Thirds" = "Tiers";
@@ -84,7 +85,7 @@
 /* Quick panel */
 "Version %@" = "Version %@";
 "Records nothing" = "N’enregistre rien";
-"Holds no shortcut" = "Ne retient aucun raccourci";
+"Holds no shortcut" = "Aucun raccourci";
 "Will ask for Accessibility" = "Demandera l’accès Accessibilité";
 "See Why…" = "Voir pourquoi…";
 "See why %@ could not start" = "Voir pourquoi %@ n’a pas pu démarrer";

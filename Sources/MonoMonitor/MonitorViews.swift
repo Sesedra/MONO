@@ -39,6 +39,7 @@ public struct MonitorPanelView: View {
         }
         .padding(Metrics.padding)
         .frame(width: MonitorPanelLayout.width)
+        .monoScrollsOnShortDisplay()
         .background(MonoColor.islandBackground, in: MonoRadius.shape(Metrics.radius))
         .overlay(MonoRadius.shape(Metrics.radius).strokeBorder(MonoColor.islandSeparator, lineWidth: 1))
         .monoShadow(.floating)

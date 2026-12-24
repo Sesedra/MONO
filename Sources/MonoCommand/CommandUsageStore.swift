@@ -29,7 +29,8 @@ public final class CommandUsageStore {
     static let allowedPrefixes = ["app:", "action:"]
 
     private struct Snapshot: Codable {
-        var version = 1
+        static let currentVersion = 1
+        var version = Snapshot.currentVersion
         var favourites: [String] = []
         var recents: [Entry] = []
     }
@@ -122,6 +123,7 @@ public final class CommandUsageStore {
 
     /// Forgets what was used and when. Favourites stay.
     public func clearRecents() {
+        preferences.forgetAside(Self.preferenceKey)
         guard !entries.isEmpty else { return }
         entries = [:]
         save()
@@ -132,15 +134,19 @@ public final class CommandUsageStore {
         entries = [:]
         favourites = []
         preferences.removeValue(forKey: Self.preferenceKey)
+        preferences.forgetAside(Self.preferenceKey)
         revision += 1
     }
 
     // MARK: Persistence
 
     private func load() {
-        guard let data = preferences.data(forKey: Self.preferenceKey),
-              let snapshot = try? Self.decoder.decode(Snapshot.self, from: data)
-        else { return }
+        guard let data = preferences.data(forKey: Self.preferenceKey) else { return }
+        let read = try? Self.decoder.decode(Snapshot.self, from: data)
+        // The version alone decides: what the identifier rule leaves out must
+        // not come back by another door.
+        if read.map({ $0.version > Snapshot.currentVersion }) ?? true { preferences.keepAside(Self.preferenceKey) }
+        guard let snapshot = read else { return }
         // Whatever the file says, the bounds and the identifier rule hold.
         var seen = Set<String>()
         favourites = snapshot.favourites

@@ -29,6 +29,14 @@ struct IslandSettingsTests {
         #expect(preferences.allKeys().isEmpty)
     }
 
+    @Test("moving a widget keeps the place of one another version of MONO brought")
+    func foreignWidget() {
+        let settings = IslandSettings(store: preferences)
+        settings.widgetOrder = [.system, IslandWidgetID(rawValue: "later"), .battery]
+        settings.moveWidget(.battery, by: -1, in: [.system, .battery])
+        #expect(settings.widgetOrder.map(\.rawValue) == ["battery", "system", "later"])
+    }
+
     @Test("every setting persists")
     func persistence() {
         let settings = IslandSettings(store: preferences)

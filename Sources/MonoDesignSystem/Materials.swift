@@ -81,5 +81,49 @@ open class MonoFloatingPanel: NSPanel {
     }
 
     override open var canBecomeKey: Bool { allowsKeyStatus }
+
+    /// The height the panel may take, for its views (`\.monoPanelRoom`).
+    public let room = MonoPanelRoom()
+    private var shadowMargin: CGFloat?
+
+    /// Keeps the panel whole when a display is unplugged, the lid closes or
+    /// the resolution changes while it is open. The Island places itself.
+    public func staysOnDisplay(shadowMargin: CGFloat) {
+        if self.shadowMargin == nil {
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(displaysChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil
+            )
+        }
+        self.shadowMargin = shadowMargin
+    }
+
+    /// The usable area of the display the panel is on: the one that holds
+    /// most of it, else the one with the keyboard.
+    public var usableArea: CGRect {
+        let screens = NSScreen.screens
+        let margin = shadowMargin ?? 0
+        let on = isVisible
+            ? MonoPanelPlacement.display(of: frame.insetBy(dx: margin, dy: margin), among: screens.map(\.frame)).map { screens[$0] }
+            : nil
+        return (on ?? NSScreen.main ?? screens.first)?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
+    }
+
+    // Posted by AppKit on the main thread.
+    @objc private func displaysChanged() {
+        keepOnDisplay()
+        // The system moves windows of its own accord after a change: once more.
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            self?.keepOnDisplay()
+        }
+    }
+
+    private func keepOnDisplay() {
+        guard isVisible, let shadowMargin else { return }
+        let area = usableArea
+        room.update(for: area)
+        let kept = MonoPanelPlacement.kept(frame, shadowMargin: shadowMargin, in: area)
+        if kept != frame { setFrame(kept, display: true) }
+    }
     override open var canBecomeMain: Bool { false }
 }

@@ -6,7 +6,7 @@ MONO is a menu bar application for the Mac. It gathers small tools that people u
 
 It is written in Swift with SwiftUI and AppKit. No web view, no account, no telemetry, no advertising, no subscription.
 
-> **Status: public beta (0.5.0-beta.1).** It works on its developer's Macs and is tested automatically. Several things have not been checked by enough people on enough machines: see [Known limits](#known-limits).
+> **Status: public beta (0.5.0-beta.1).** It is not a stable version. It has been tried by hand on one Mac and is tested automatically; several things have not been checked by enough people on enough machines: see [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 <!-- IMAGE-SLOT: the Island open on a real Mac. A real capture only. Leave this comment until one exists. -->
 
@@ -29,7 +29,7 @@ The interface is in English and French.
 ## Requirements
 
 - macOS 14 (Sonoma) or later. A Mac that cannot run macOS 14 cannot run MONO.
-- Apple Silicon or Intel. **The Intel half is built and has not been run on an Intel Mac.**
+- Apple Silicon or Intel. **On Intel it has only been started by automatic tests; nobody has used it by hand.**
 
 ## Install
 
@@ -39,13 +39,13 @@ MONO is made without a budget. **It is not notarised by Apple**: that takes a pa
 
 **Nothing to download yet.** The first beta is being tried. Until it is on the Releases page, [build MONO from source](#build-from-source). This is how the installation will go:
 
-1. Download `MONO-<version>.dmg` from the [Releases](https://github.com/Sesedra/MONO/releases) page, open it and drag MONO into Applications.
-2. Open MONO. macOS answers that it cannot verify it. Click **Done**, not "Move to Trash".
+1. Download `MONO-<version>.dmg` from the [Releases](https://github.com/Sesedra/MONO/releases) page, open it, drag MONO into Applications, then eject the image. Open the copy in Applications: one opened from the image cannot update itself.
+2. Open MONO. macOS answers that it cannot verify it. Click **Done**, not "Move to Trash". (The words change a little with the version of macOS.)
 3. Open System Settings ▸ Privacy & Security, scroll down to Security, and click **Open Anyway** beside MONO, then confirm with your password. The button stays about an hour. ([Apple's own page](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac))
 
-It is asked once. A Mac managed by a company or a school may refuse: do not insist.
+It is asked once for each copy you download. A Mac managed by a company or a school may refuse: do not insist.
 
-If macOS says that MONO **is damaged**, stop: that is another message. The file is not whole or not ours. Throw it away and [tell us](https://github.com/Sesedra/MONO/issues).
+If macOS says that MONO **is damaged**, stop: that is another message. The file is not whole or not ours. Throw it away, and do not look for a way around the message. If the download was cut, download it again from the Releases page and compare its SHA-256 as below. If it is the right file and macOS still says so, [tell us](https://github.com/Sesedra/MONO/issues/new/choose).
 
 **Check what you downloaded**, before step 2 if you like:
 
@@ -61,6 +61,14 @@ gh attestation verify ~/Downloads/MONO-*.dmg --repo Sesedra/MONO   # built by th
 ## Updates
 
 MONO can check for a new version, download it and install it when you press the button. The check is off until you turn it on. An update is accepted only if it carries MONO's own signature, which is separate from GitHub. How it works: [docs/secure-updates.md](docs/secure-updates.md).
+
+When an update does not go through, the version you have stays in place and works:
+
+- **The download stopped**: nothing was installed. Try again.
+- **"This file is not the one that was signed"**: MONO threw it away. Try again once. If it happens twice, stay on your version and [report it](https://github.com/Sesedra/MONO/issues/new/choose); do not install that file by hand.
+- **"MONO cannot replace itself here"**: it runs from the disk image or from a folder it may not write to. Copy it to Applications and open that copy.
+
+**By hand**: quit MONO, download the new disk image from the Releases page, drag MONO into Applications and choose Replace. Your settings and your history stay, since they are not inside the application. macOS asks its question again, as for a first download.
 
 ## Privacy in five lines
 
@@ -87,11 +95,17 @@ The first build downloads [Sparkle](https://sparkle-project.org), the one third-
 
 ## Known limits
 
-- Tested on two Macs, both Apple Silicon: a MacBook Air M1 without a notch and a MacBook Pro M1 Pro with one, on macOS 26 and 27. macOS 14 and 15, Intel, and several displays at once have not been verified on real machines.
+The main ones. The whole list, with what to do meanwhile: [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+- This version has been tried by hand on one Mac, a MacBook Pro M1 Pro with a notch, on macOS 26.7. An earlier one (0.3.0) also ran on a MacBook Air M1. macOS 14 and 15, Intel, and several displays at once have not been verified by a person.
 - Music on the Island works with Music and Spotify only: macOS offers no public way to read other players.
 - No temperature, fan or power figure: macOS offers no public way to read them.
 - The rules that keep passwords out of the clipboard history are a net, not a guarantee.
-- Window placement, dragging files and screen captures depend on macOS permissions and on the other applications. If one behaves differently on your Mac, please [report it](https://github.com/Sesedra/MONO/issues).
+- Window placement, dragging files and screen captures depend on macOS permissions and on the other applications. If one behaves differently on your Mac, please [report it](#report-a-problem).
+
+## Report a problem
+
+In MONO: MONO Control ▸ About ▸ **Report a Problem**. Your browser opens the [form](https://github.com/Sesedra/MONO/issues/new/choose) with the versions and the kind of processor filled in; you read it, complete it and send it. It takes a GitHub account, and the page is public. A security problem goes through [SECURITY.md](SECURITY.md) instead.
 
 ## Documentation
 
@@ -103,7 +117,9 @@ Changes: [CHANGELOG.md](CHANGELOG.md). To take part: [CONTRIBUTING.md](CONTRIBUT
 
 ## Remove MONO
 
-Quit it, then delete `MONO.app`, `~/Library/Application Support/MONO`, `~/Library/Caches/studio.sedra.mono` and `~/Library/Preferences/studio.sedra.mono.plist` (with `app.mono.MONO.plist` beside it, if you used a version before 0.5). If you gave it permissions, macOS keeps their entries in System Settings ▸ Privacy & Security until you remove them.
+If MONO opens at login, turn that off in MONO Control ▸ General. Quit it, then delete `MONO.app`. To keep nothing, delete also `~/Library/Application Support/MONO` (your clipboard history and the Shelf's own files), `~/Library/Caches/studio.sedra.mono`, `~/Library/HTTPStorages/studio.sedra.mono` and `~/Library/Preferences/studio.sedra.mono.plist` (with `app.mono.MONO.plist` beside it, if you used a version before 0.5). If you gave it permissions, macOS keeps their entries in System Settings ▸ Privacy & Security until you remove them.
+
+Installed with Homebrew: `brew uninstall --cask mono-suite`, with `--zap` to remove the data too.
 
 ## Licence
 

@@ -13,6 +13,7 @@ The first version meant for the public.
 - Weather of a town you choose, on the Island, from Open-Meteo. Off until you turn it on. MONO does not ask for your location.
 - Updates from inside the application: a check once a day at most, then download and installation when you decide. Every update must carry MONO's signature. Off until you turn it on.
 - Island: with many widgets, pages that you swipe sideways with two fingers, instead of one long column. A switch in MONO Control ▸ Island goes back to the column.
+- MONO Control ▸ About ▸ Report a Problem: opens the public form in your browser, with the versions and the kind of processor filled in.
 - MONO Control ▸ Connections: for each connected feature, what is sent, to whom, and a switch; "Turn Everything Off"; the last exchanges.
 
 ### Changed

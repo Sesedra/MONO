@@ -3,6 +3,7 @@
 
 import Foundation
 import ImageIO
+import MonoCore
 import UniformTypeIdentifiers
 
 /// The Shelf on disk: the list, and the content that had no file. Serial, off
@@ -14,6 +15,16 @@ actor ShelfStore {
         var items: [ShelfItem] = []
     }
 
+    /// The list as another version may have written it: one item that cannot
+    /// be read leaves the others.
+    private struct ReadIndex: Decodable {
+        struct Entry: Decodable {
+            let item: ShelfItem?
+            init(from decoder: any Decoder) throws { item = try? ShelfItem(from: decoder) }
+        }
+        let items: [Entry]
+    }
+
     struct Written: Sendable, Equatable {
         var box: UUID
         var fileName: String
@@ -23,6 +34,8 @@ actor ShelfStore {
 
     nonisolated let folder: ShelfFolder
     private var lastGeneration = 0
+    /// The list on disk says more than was read, and has no copy: never written over.
+    private var isIndexLocked = false
 
     init(directory: URL) {
         folder = ShelfFolder(root: directory)
@@ -39,27 +52,32 @@ actor ShelfStore {
             folder.deleteBoxes(except: [])
             return []
         }
-        let items = readIndex() ?? recovered()
+        let items = readIndex()
         folder.deleteBoxes(except: Self.boxes(of: items))
         return items
     }
 
-    /// `nil` when there is a list and it cannot be read.
-    private func readIndex() -> [ShelfItem]? {
+    /// What the list says, as far as this version can read it. When that is
+    /// not all of it (damaged, or written by another version), the original is
+    /// kept aside and no box is an orphan: what MONO wrote is the only copy of
+    /// something, so it comes back as an item instead of being swept.
+    private func readIndex() -> [ShelfItem] {
+        isIndexLocked = false
         guard FileManager.default.fileExists(atPath: folder.indexFile.path) else { return [] }
-        guard let data = try? Data(contentsOf: folder.indexFile),
-              let index = try? JSONDecoder().decode(Index.self, from: data),
-              index.version == Index.currentVersion
-        else { return nil }
+        let data = try? Data(contentsOf: folder.indexFile)
+        let read = data.flatMap { try? JSONDecoder().decode(ReadIndex.self, from: $0) }
         // The same identifier twice would confuse every view that lists items.
         var seen = Set<UUID>()
-        return index.items.filter { seen.insert($0.id).inserted }
+        let items = (read?.items ?? []).compactMap(\.item).filter { seen.insert($0.id).inserted }
+        if let data, let same = try? JSONEncoder().encode(Index(items: items)), PreferenceAside.isSameJSON(data, same) {
+            return items
+        }
+        isIndexLocked = !(data.map(folder.keepIndexAside) ?? false)
+        return items + recovered(except: Self.boxes(of: items))
     }
 
-    /// The list is damaged: the references are lost, but what MONO wrote is
-    /// the only copy of something, so it comes back instead of being swept.
-    private func recovered() -> [ShelfItem] {
-        folder.boxes().flatMap { box in
+    private func recovered(except known: Set<UUID>) -> [ShelfItem] {
+        folder.boxes().filter { !known.contains($0) }.flatMap { box in
             let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.boxURL(box).path)) ?? []
             return names.filter { !$0.hasPrefix(".") }.sorted().compactMap { name -> ShelfItem? in
                 guard let path = folder.ownedPath(box: box, name: name) else { return nil }
@@ -83,6 +101,7 @@ actor ShelfStore {
             folder.deleteIndex()
             return true
         }
+        guard !isIndexLocked else { return false }
         do {
             try folder.prepare()
             let data = try JSONEncoder().encode(Index(items: items))

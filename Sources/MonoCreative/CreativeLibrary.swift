@@ -74,11 +74,12 @@ public final class CreativeLibrary {
 
     public init(store: any PreferencesStoring) {
         self.store = store
-        if let data = store.data(forKey: Keys.history), let hex = try? JSONDecoder().decode([String].self, from: data) {
-            history = Self.colors(hex, limit: Self.maximumHistory)
+        if let data = store.data(forKey: Keys.history) {
+            history = Self.colors((try? JSONDecoder().decode([String].self, from: data)) ?? [], limit: Self.maximumHistory)
+            store.keepAside(Keys.history, unlessSameAs: encodedHistory())
         }
-        if let data = store.data(forKey: Keys.palettes),
-           let stored = try? JSONDecoder().decode([StoredPalette].self, from: data) {
+        if let data = store.data(forKey: Keys.palettes) {
+            let stored = (try? JSONDecoder().decode([ReadPalette].self, from: data))?.compactMap(\.palette) ?? []
             var seen: Set<UUID> = []
             palettes = stored.prefix(Self.maximumPalettes).compactMap { item in
                 let name = CreativePalette.cleaned(item.name)
@@ -87,6 +88,7 @@ public final class CreativeLibrary {
                     id: item.id, name: name, colors: Self.colors(item.colors, limit: CreativePalette.maximumColors)
                 )
             }
+            store.keepAside(Keys.palettes, unlessSameAs: encodedPalettes())
         }
     }
 
@@ -108,6 +110,7 @@ public final class CreativeLibrary {
     }
 
     public func clearHistory() {
+        store.forgetAside(Keys.history)
         guard !history.isEmpty else { return }
         remember(.history(history))
         history = []
@@ -236,6 +239,12 @@ public final class CreativeLibrary {
         let colors: [String]
     }
 
+    /// One palette read on its own: one that cannot be read leaves the others.
+    private struct ReadPalette: Decodable {
+        let palette: StoredPalette?
+        init(from decoder: any Decoder) throws { palette = try? StoredPalette(from: decoder) }
+    }
+
     @discardableResult
     private func update(_ id: UUID, _ change: (inout CreativePalette) -> Void) -> Bool {
         guard let index = palettes.firstIndex(where: { $0.id == id }) else { return false }
@@ -244,15 +253,18 @@ public final class CreativeLibrary {
         return true
     }
 
+    private func encodedHistory() -> Data? { try? JSONEncoder().encode(history.map(\.hexDigits)) }
+
+    private func encodedPalettes() -> Data? {
+        try? JSONEncoder().encode(palettes.map { StoredPalette(id: $0.id, name: $0.name, colors: $0.colors.map(\.hexDigits)) })
+    }
+
     private func saveHistory() {
-        guard let data = try? JSONEncoder().encode(history.map(\.hexDigits)) else { return }
-        store.set(data, forKey: Keys.history)
+        if let data = encodedHistory() { store.set(data, forKey: Keys.history) }
     }
 
     private func savePalettes() {
-        let stored = palettes.map { StoredPalette(id: $0.id, name: $0.name, colors: $0.colors.map(\.hexDigits)) }
-        guard let data = try? JSONEncoder().encode(stored) else { return }
-        store.set(data, forKey: Keys.palettes)
+        if let data = encodedPalettes() { store.set(data, forKey: Keys.palettes) }
     }
 
     /// Written by hand or by another version: what is not a colour is dropped.
