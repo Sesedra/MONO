@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The MONO contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import AppKit
 import SwiftUI
 
 // Interaction states. Every interactive component in MONO has the same six:
@@ -341,13 +342,96 @@ private struct MonoPressableFill<S: InsettableShape, Edge: View>: View {
     let scale: CGFloat
     let edge: Edge
     @Environment(\.monoReduceMotion) private var reduceMotion
+    @Environment(\.monoSurfaceContext) private var surface
 
     var body: some View {
-        shape.fill(color)
+        fill
             .overlay(edge)
             .scaleEffect(isPressed && !reduceMotion ? scale : 1)
             .monoAnimation(.feedback, value: isPressed)
             .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private var fill: some View {
+        if surface == .island {
+            MonoLayerFill(color: color, shape: shape, duration: reduceMotion ? 0.08 : 0.15)
+        } else {
+            shape.fill(color)
+        }
+    }
+}
+
+/// A fill whose colour is faded by Core Animation.
+///
+/// On the Island only. A fade made by SwiftUI updates the whole tree of the
+/// window at each of its frames, and the Island is one large tree: 46 ms of
+/// processor time for each control the pointer enters or leaves, against 3 ms
+/// for the change alone (0.9 s for one passage of the pointer; measured
+/// 2026-12-24). The same fade in a layer costs the change alone.
+private struct MonoLayerFill<S: Shape>: NSViewRepresentable {
+    let color: Color
+    let shape: S
+    let duration: TimeInterval
+
+    func makeNSView(context: Context) -> MonoLayerFillView { MonoLayerFillView() }
+
+    func updateNSView(_ view: MonoLayerFillView, context: Context) {
+        let shape = shape
+        view.path = { shape.path(in: $0).cgPath }
+        view.show(NSColor(color).cgColor, over: duration)
+    }
+}
+
+final class MonoLayerFillView: NSView {
+    let fill = CAShapeLayer()
+    private var hasColor = false
+    var path: ((CGRect) -> CGPath)? { didSet { needsLayout = true } }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.addSublayer(fill)
+        setAccessibilityElement(false)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override var isFlipped: Bool { true }
+    /// Clicks go to the control above it.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        fill.frame = bounds
+        fill.path = path?(bounds)
+        CATransaction.commit()
+    }
+
+    func show(_ color: CGColor, over duration: TimeInterval) {
+        guard fill.fillColor != color || !hasColor else { return }
+        CATransaction.begin()
+        // The first colour is simply there.
+        if hasColor { CATransaction.setAnimationDuration(duration) } else { CATransaction.setDisableActions(true) }
+        CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeOut))
+        fill.fillColor = color
+        CATransaction.commit()
+        hasColor = true
+    }
+}
+
+/// The fade of what else changes under the pointer (the colour of a glyph).
+/// None on the Island: see `MonoLayerFill`.
+private struct MonoHoverFade: ViewModifier {
+    @Environment(\.monoSurfaceContext) private var surface
+    let isHovered: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if surface == .island { content } else { content.monoAnimation(.hover, value: isHovered) }
     }
 }
 
@@ -391,7 +475,7 @@ extension View {
             .monoFocusRing(state.isFocused, in: shape)
             .modifier(MonoPressDimModifier(isPressed: state.isPressed))
             .monoDisabledAppearance(!state.isEnabled)
-            .monoAnimation(.hover, value: state.isHovered)
+            .modifier(MonoHoverFade(isHovered: state.isHovered))
             .monoAnimation(.selection, value: state.isSelected)
     }
 }

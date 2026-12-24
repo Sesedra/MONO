@@ -12,6 +12,7 @@ import SwiftUI
 // permission, and without touching the user's preferences.
 //
 //   swift run MonoSnapshots <output-folder> [name-filter]
+//   swift run MonoSnapshots --motion-cost     (see MotionCost.swift)
 //
 // Each scene is rendered in dark and light unless it says otherwise.
 // Limits: translucent materials, vibrancy and window shadows are not
@@ -56,6 +57,7 @@ func render(_ scene: SnapshotScene, scheme: ColorScheme, to folder: URL) {
 }
 
 let arguments = Array(CommandLine.arguments.dropFirst())
+if arguments.first == "--motion-cost" { MotionCost.run() }
 guard let outputPath = arguments.first else {
     print("usage: MonoSnapshots <output-folder> [name-filter]")
     print("scenes:")

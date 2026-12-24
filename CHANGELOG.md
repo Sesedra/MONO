@@ -24,6 +24,7 @@ The first version meant for the public.
 
 ### Fixed
 
+- Moving the pointer over the open Island costs at least five times less processor time for each control.
 - The menu bar panel could open with its top above the display. It now opens whole, and scrolls on a display too short for it.
 
 ## [0.4.0] - 2026-12-23
