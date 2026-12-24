@@ -51,6 +51,10 @@
 "Compact" = "Compacte";
 "Regular" = "Normale";
 "Comfortable" = "Aérée";
+"Split into pages" = "Répartir en pages";
+"With many widgets, the Island stays short: swipe sideways with two fingers, or click the dots." = "Avec beaucoup de widgets, l’Island reste courte : glissez à deux doigts sur le côté, ou cliquez sur les points.";
+"Pages" = "Pages";
+"Page %lld of %lld" = "Page %lld sur %lld";
 
 /* MONO Control ▸ Island: widgets */
 "Move up" = "Monter";

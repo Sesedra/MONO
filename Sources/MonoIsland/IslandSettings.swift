@@ -20,6 +20,7 @@ public final class IslandSettings {
         static let hoverDelay = PreferenceKey("island.hoverDelayMilliseconds", default: IslandConfiguration.defaultHoverDelay)
         static let restingStyle = PreferenceKey("island.restingStyle", default: IslandRestingStyle.compact)
         static let density = PreferenceKey("island.density", default: IslandDensity.regular)
+        static let splitsIntoPages = PreferenceKey("island.splitsIntoPages", default: true)
         static let widgetOrder = "island.widgetOrder"
         static let disabledWidgets = "island.disabledWidgets"
         /// Iteration 04. Read for the widgets that are off by default only.
@@ -75,6 +76,12 @@ public final class IslandSettings {
         didSet { store[Keys.density] = density }
     }
 
+    /// With many widgets, the open Island is split into pages that slide
+    /// sideways. Off: one column, however long.
+    public var splitsIntoPages: Bool {
+        didSet { store[Keys.splitsIntoPages] = splitsIntoPages }
+    }
+
     /// The user's order. Widgets it does not mention follow, by priority.
     public var widgetOrder: [IslandWidgetID] {
         didSet { Self.write(widgetOrder, to: store, key: Keys.widgetOrder) }
@@ -123,6 +130,7 @@ public final class IslandSettings {
         hoverDelayMilliseconds = Self.clampedHoverDelay(store[Keys.hoverDelay])
         restingStyle = store[Keys.restingStyle]
         density = store[Keys.density]
+        splitsIntoPages = store[Keys.splitsIntoPages]
         widgetOrder = Self.readIdentifiers(from: store, key: Keys.widgetOrder)
         disabledWidgets = Set(Self.readIdentifiers(from: store, key: Keys.disabledWidgets))
         optedInWidgets = Set(Self.readIdentifiers(from: store, key: Keys.optedInWidgets))

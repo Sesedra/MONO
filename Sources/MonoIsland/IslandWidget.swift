@@ -321,6 +321,36 @@ public enum IslandComposer {
         return content + spacing * CGFloat(rows.count - 1)
     }
 
+    /// Shares rows out between pages no taller than `limit`, keeping their
+    /// order. As few pages as possible, then as even as possible: four rows
+    /// where three fit make two and two, not three and one. A row taller
+    /// than the limit has a page to itself.
+    public static func pages(of rows: [[Item]], spacing: CGFloat, limit: CGFloat) -> [[[Item]]] {
+        guard rows.count > 1, height(of: rows, spacing: spacing) > limit else { return [rows] }
+        func filled(upTo limit: CGFloat) -> [[[Item]]] {
+            var pages: [[[Item]]] = []
+            for row in rows {
+                if let last = pages.last, height(of: last + [row], spacing: spacing) <= limit {
+                    pages[pages.count - 1].append(row)
+                } else {
+                    pages.append([row])
+                }
+            }
+            return pages
+        }
+        let fewest = filled(upTo: limit)
+        // The lowest height that still needs no more pages is the height of
+        // some run of rows.
+        let heights = rows.indices.flatMap { first in
+            (first..<rows.count).map { height(of: Array(rows[first...$0]), spacing: spacing) }
+        }
+        for candidate in heights.filter({ $0 < limit }).sorted() {
+            let pages = filled(upTo: candidate)
+            if pages.count <= fewest.count { return pages }
+        }
+        return fewest
+    }
+
     /// Chooses what sits left and right in the resting Island. Candidates are
     /// in the user's order. The most prominent takes the leading side, the
     /// next the trailing side; ties keep the user's order.

@@ -14,6 +14,7 @@ import MonoIsland
 //   mono://debug/activity/<power-on|power-off|clipboard|track|event|critical>
 //   mono://debug/burst            three activities at once, to watch arbitration
 //   mono://debug/mode/<auto|notch|floating|onDemand|menuBarOnly>
+//   mono://debug/page/<1, 2…>     turn the pages of the open Island
 //   mono://debug/silent/<on|off>
 //   mono://debug/density/<compact|regular|comfortable>
 
@@ -45,6 +46,9 @@ extension AppController {
         case ("mode", let raw?):
             guard let mode = IslandDisplayMode(rawValue: raw) else { return false }
             services.islandSettings.displayMode = mode
+        case ("page", let raw?):
+            guard let page = Int(raw) else { return false }
+            services.island.debugShowPage(page - 1)
         case ("silent", let value?):
             services.islandSettings.isSilent = value == "on"
         case ("density", let raw?):

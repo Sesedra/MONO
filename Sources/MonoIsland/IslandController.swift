@@ -22,6 +22,10 @@ public final class IslandModel {
     public internal(set) var overlay: IslandOverlay?
     /// The widget whose detail is shown in place of the tiles, if any.
     public internal(set) var detailWidgetID: IslandWidgetID?
+    /// The page of widgets on screen, when there are several.
+    public let pager = IslandPager()
+    /// The user lets the widgets be split into pages.
+    public internal(set) var splitsIntoPages = true
     /// Size of the surface for the current state and composition.
     public internal(set) var surfaceSize: CGSize = .zero
     /// Hidden because the user asked ("Hide Island"), as opposed to an
@@ -165,7 +169,9 @@ public final class IslandController {
     private var powerListener: UInt64?
     private var holdsPower = false
     private var startedWidgets: [any IslandWidget] = []
-    private var areWidgetsVisible = false
+    /// The widgets told that they are on screen.
+    private var visibleWidgets: Set<IslandWidgetID> = []
+    private var pageScroll = IslandPageScroll()
     private var isMenuBarContentVisible = false
     private var isPresenterAttached = false
     private var isEscapeMonitorActive = false
@@ -212,7 +218,7 @@ public final class IslandController {
     public var startedWidgetIDs: [IslandWidgetID] { startedWidgets.map(\.id) }
     public var isActivityPresenter: Bool { isPresenterAttached }
     public var isEscapeMonitored: Bool { isEscapeMonitorActive }
-    public var showsWidgets: Bool { areWidgetsVisible }
+    public var showsWidgets: Bool { !visibleWidgets.isEmpty }
     /// The user is driving the open Island (see `IslandStateMachine.isKeyboardEngaged`).
     public var isKeyboardEngaged: Bool { machine.isKeyboardEngaged }
     /// Some display can host the Island in the current mode.
@@ -236,6 +242,7 @@ public final class IslandController {
         model.onSetPinned = { [weak self] pinned in self?.setPinned(pinned) }
         model.onSelectDetail = { [weak self] id in self?.selectDetail(id) }
         model.onOpenContentAppeared = { [weak self] in self?.openContentDidAppear() }
+        model.pager.onSelect = { [weak self] page in self?.showPage(page) }
         model.restingStyle = settings.restingStyle
         model.density = settings.density
 
@@ -255,6 +262,7 @@ public final class IslandController {
                 _ = settings.hoverDelayMilliseconds
                 _ = settings.restingStyle
                 _ = settings.density
+                _ = settings.splitsIntoPages
                 _ = settings.widgetOrder
                 _ = settings.disabledWidgets
                 _ = settings.optedInWidgets
@@ -340,6 +348,7 @@ public final class IslandController {
         model.onSetPinned = nil
         model.onSelectDetail = nil
         model.onOpenContentAppeared = nil
+        model.pager.onSelect = nil
     }
 
     // MARK: Commands
@@ -529,12 +538,12 @@ public final class IslandController {
             }
         }
 
-        let items = widgets.map {
-            IslandComposer.Item(id: $0.id, span: $0.span, height: $0.expandedHeight(for: density))
-        }
+        let items = composedItems
+        let inPages = settings.splitsIntoPages
+        let pageCount = IslandLayout.pages(items: items, density: density, inPages: inPages).count
         let body = model.overlay.map { IslandLayout.expandedHeaderSpacing + $0.height + IslandLayout.expandedBottomPadding }
             ?? IslandLayout.expandedBodyHeight(
-                boardHeight: IslandLayout.boardHeight(items: items, density: density, showsDetail: detail != nil),
+                boardHeight: IslandLayout.boardHeight(items: items, density: density, showsDetail: detail != nil, inPages: inPages),
                 placement: placement
             )
         let size = placement.map {
@@ -544,6 +553,16 @@ public final class IslandController {
         func commit() {
             if model.restingStyle != restingStyle { model.restingStyle = restingStyle }
             if model.density != density { model.density = density }
+            if model.splitsIntoPages != inPages { model.splitsIntoPages = inPages }
+            if model.pager.count != pageCount { model.pager.count = pageCount }
+            // Every opening starts on the first page, like a detail belongs
+            // to one opening; a page that is gone gives way to the last one.
+            let page = state.showsOpenSurface ? min(model.pager.page, pageCount - 1) : 0
+            if model.pager.page != page { model.pager.page = page }
+            if !state.isOpen {
+                pageScroll.reset()
+                if model.pager.drag != 0 { model.pager.drag = 0 }
+            }
             if model.detailWidgetID != detail { model.detailWidgetID = detail }
             if model.surfaceSize != size { model.surfaceSize = size }
             if model.isHiddenByUser != machine.isUserDismissed { model.isHiddenByUser = machine.isUserDismissed }
@@ -616,6 +635,51 @@ public final class IslandController {
         }
     }
 
+    // MARK: Pages
+
+    private var composedItems: [IslandComposer.Item] {
+        startedWidgets.map {
+            IslandComposer.Item(id: $0.id, span: $0.span, height: $0.expandedHeight(for: settings.density))
+        }
+    }
+
+    /// Goes to a page of the open Island. One that does not exist is the
+    /// nearest that does.
+    public func showPage(_ page: Int) {
+        guard isRunning, machine.state.isOpen else { return }
+        let target = min(max(page, 0), model.pager.count - 1)
+        guard target != model.pager.page || model.pager.drag != 0 else { return }
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            || environment.motionPreference() == .reduced
+        withMonoAnimation(.layout, reduceMotion: reduceMotion) {
+            model.pager.page = target
+            model.pager.drag = 0
+        }
+        // The widgets that left stop reading; those that arrive start.
+        syncWidgetVisibility()
+    }
+
+    /// A swipe or a wheel over the open Island. True when it was for the pages.
+    func pageDidScroll(_ input: IslandPageScroll.Input) -> Bool {
+        guard isRunning, machine.state.isOpen, model.detailWidgetID == nil, model.overlay == nil else {
+            pageScroll.reset()
+            return false
+        }
+        let pager = model.pager
+        switch pageScroll.handle(input, page: pager.page, count: pager.count, stride: model.surfaceSize.width) {
+        case .ignored:
+            return false
+        case .dragged(let offset):
+            let isNewDirection = (offset < 0) != (pager.drag < 0) || pager.drag == 0
+            pager.drag = offset
+            // The page being uncovered wakes as it arrives, not after.
+            if isNewDirection { syncWidgetVisibility() }
+        case .settled(let page):
+            showPage(page)
+        }
+        return true
+    }
+
     private func selectDetail(_ id: IslandWidgetID?) {
         guard isRunning, machine.state.isOpen else { return }
         syncPresentation(detail: id)
@@ -628,6 +692,10 @@ public final class IslandController {
     #if DEBUG
     /// For tests and off-screen renders, where no view reports its layout.
     public func debugNoteOpenContentAppeared() { openContentDidAppear() }
+    /// Fingers that have pulled the pages this far and are still down.
+    public func debugSwipe(_ distance: CGFloat) {
+        _ = pageDidScroll(.init(phase: .began, deltaX: distance, deltaY: 0, time: 0))
+    }
     /// Drives the state machine directly, for off-screen renders.
     public func debugSend(_ event: IslandEvent) { send(event) }
     #endif
@@ -645,6 +713,7 @@ public final class IslandController {
         host.onPointerMove = { [weak self] location, time in
             self?.pointerDidMove(to: location, at: time)
         }
+        host.onScroll = { [weak self] event in self?.pageDidScroll(IslandPageScroll.Input(event)) ?? false }
         panel.contentView = wrapContent?(host) ?? host
         panel.onMouseDown = { [weak self] point in self?.mouseDidGoDown(at: point) }
         self.panel = panel
@@ -744,27 +813,47 @@ public final class IslandController {
             )
             : []
         for widget in startedWidgets where !resolved.contains(where: { $0 === widget }) {
-            if areWidgetsVisible { widget.setVisible(false) }
+            if visibleWidgets.remove(widget.id) != nil { widget.setVisible(false) }
             widget.stop()
         }
         for widget in resolved where !startedWidgets.contains(where: { $0 === widget }) {
             (widget as? IslandEnvironmentBound)?.bind(to: environment)
             widget.start()
-            if areWidgetsVisible { widget.setVisible(true) }
         }
         startedWidgets = resolved
+        syncWidgetVisibility()
         model.widgets = resolved
     }
 
     /// Widgets do periodic work only while something shows them: the open
-    /// Island (until it has finished closing) or the menu bar popover.
+    /// Island (until it has finished closing) or the menu bar popover. In an
+    /// Island with pages, only those of the page on screen, and of the one a
+    /// swipe is uncovering.
     private func syncWidgetVisibility() {
         // Not while asleep, whoever shows them: a menu bar popover left open
         // across sleep must not keep a widget sampling (QA-I5).
-        let visible = isRunning && !isAsleep && (machine.state.showsOpenSurface || isMenuBarContentVisible)
-        guard visible != areWidgetsVisible else { return }
-        areWidgetsVisible = visible
-        for widget in startedWidgets { widget.setVisible(visible) }
+        var visible: Set<IslandWidgetID> = []
+        if isRunning, !isAsleep {
+            if isMenuBarContentVisible {
+                visible = Set(startedWidgets.map(\.id))
+            } else if machine.state.showsOpenSurface {
+                let pages = IslandLayout.pages(
+                    items: composedItems, density: settings.density, inPages: settings.splitsIntoPages
+                )
+                let page = min(model.pager.page, pages.count - 1)
+                var shown = [page]
+                if model.pager.drag != 0 { shown.append(page + (model.pager.drag < 0 ? 1 : -1)) }
+                for index in shown where pages.indices.contains(index) {
+                    visible.formUnion(pages[index].flatMap { $0 }.map(\.id))
+                }
+            }
+        }
+        guard visible != visibleWidgets else { return }
+        let previous = visibleWidgets
+        visibleWidgets = visible
+        for widget in startedWidgets where visible.contains(widget.id) != previous.contains(widget.id) {
+            widget.setVisible(visible.contains(widget.id))
+        }
     }
 
     private func compositionDidChange() {

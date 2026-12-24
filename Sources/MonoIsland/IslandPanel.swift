@@ -76,6 +76,8 @@ final class IslandHostingView: NSHostingView<IslandRootView> {
     var onPointerChange: (@MainActor (Bool) -> Void)?
     /// Position in screen coordinates and the event's timestamp.
     var onPointerMove: (@MainActor (CGPoint, TimeInterval) -> Void)?
+    /// A swipe or a wheel over the Island. True when it was used.
+    var onScroll: (@MainActor (NSEvent) -> Bool)?
     private var trackingArea: NSTrackingArea?
     /// SwiftUI walks its whole tree at each move it is told about, about a
     /// millisecond with every widget shown, up to 120 times a second. A hover
@@ -147,6 +149,10 @@ final class IslandHostingView: NSHostingView<IslandRootView> {
             self.forwardedMoves += 1
             self.superMouseMoved(event)
         }
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        if onScroll?(event) != true { super.scrollWheel(with: event) }
     }
 
     private func superMouseMoved(_ event: NSEvent) { super.mouseMoved(with: event) }

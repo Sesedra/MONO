@@ -42,6 +42,7 @@ struct IslandExpandedView: View {
                 width: width,
                 isPinned: model.isPinned,
                 isRevealed: isRevealed,
+                pager: model.splitsIntoPages ? model.pager : nil,
                 detail: Binding(
                     get: { model.detailWidgetID },
                     set: { model.onSelectDetail?($0) }
@@ -134,6 +135,8 @@ struct IslandWidgetBoard: View {
     let isPinned: Bool
     /// False before the open content is on screen: the tiles are staged in.
     var isRevealed = true
+    /// Set when the widgets may be split into pages (the open Island).
+    var pager: IslandPager?
     @Binding var detail: IslandWidgetID?
     /// Rows laid out so far, and those of them already shown. One more per
     /// frame: laying out every tile at once took 20 ms of the first frame,
@@ -181,13 +184,21 @@ struct IslandWidgetBoard: View {
                 .monoStagger(index: 1, isVisible: isRevealed, from: .top, distance: IslandStaging.distance)
                 .transition(.monoContentSwap)
             } else {
-                rows(IslandComposer.rows(for: items))
-                    .transition(.monoContentSwap)
+                let pages = IslandLayout.pages(items: items, density: density, inPages: pager != nil)
+                Group {
+                    if let pager, pages.count > 1 {
+                        paged(pages, pager: pager)
+                    } else {
+                        rows(pages.first ?? [])
+                    }
+                }
+                .task(id: pages.reduce(0) { $0 + $1.count }) { await mount(pages.reduce(0) { $0 + $1.count }) }
+                .transition(.monoContentSwap)
             }
         }
         .frame(
             width: width,
-            height: IslandLayout.boardHeight(items: items, density: density, showsDetail: detailed != nil),
+            height: IslandLayout.boardHeight(items: items, density: density, showsDetail: detailed != nil, inPages: pager != nil),
             alignment: .top
         )
         .monoAnimation(.content, value: detailed?.widget.id)
@@ -203,14 +214,46 @@ struct IslandWidgetBoard: View {
         return (widget, view)
     }
 
-    private func rows(_ rows: [[IslandComposer.Item]]) -> some View {
+    /// The pages side by side, one board apart, above their dots. The
+    /// Island's own shape hides the ones that are not on screen. They are
+    /// laid out like the rest, a row per frame, the first page first: a swipe
+    /// has nothing left to build.
+    private func paged(_ pages: [[[IslandComposer.Item]]], pager: IslandPager) -> some View {
+        let gap = 2 * IslandLayout.expandedHorizontalPadding
+        let firstRows = pages.indices.map { page in pages[..<page].reduce(0) { $0 + $1.count } }
+        return VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: gap) {
+                ForEach(pages.indices, id: \.self) { page in
+                    rows(pages[page], startingAt: firstRows[page])
+                        .modifier(IslandPagePresence(pager: pager, index: page))
+                }
+            }
+            .modifier(IslandPageSlide(pager: pager, stride: width + gap))
+            .frame(width: width, alignment: .leading)
+            Spacer(minLength: IslandLayout.pageDotsSpacing)
+            IslandPageDots(pager: pager)
+                .monoStagger(index: 1, isVisible: isRevealed, from: .top, distance: IslandStaging.distance)
+        }
+    }
+
+    private func mount(_ count: Int) async {
+        while mountedRows < count || shownRows < count {
+            shownRows = mountedRows
+            mountedRows = min(mountedRows + 1, count)
+            do { try await Task.sleep(for: Self.framePause) } catch { return }
+        }
+    }
+
+    /// `first` is the place of the first of these rows among all the pages'.
+    private func rows(_ rows: [[IslandComposer.Item]], startingAt first: Int = 0) -> some View {
         let spacing = IslandLayout.rowSpacing(for: density)
         // Position in reading order, for the staged arrival.
         let order = Dictionary(
             uniqueKeysWithValues: rows.flatMap { $0 }.enumerated().map { ($0.element.id, $0.offset) }
         )
         return VStack(spacing: spacing) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
+            ForEach(Array(rows.enumerated()), id: \.offset) { indexOnPage, row in
+                let rowIndex = first + indexOnPage
                 let height = row.map(\.height).max() ?? 0
                 HStack(spacing: spacing) {
                     ForEach(rowIndex < mountedRows ? row : [], id: \.id) { item in
@@ -232,13 +275,6 @@ struct IslandWidgetBoard: View {
                     }
                 }
                 .frame(width: width, height: height)
-            }
-        }
-        .task(id: rows.count) {
-            while mountedRows < rows.count || shownRows < rows.count {
-                shownRows = mountedRows
-                mountedRows = min(mountedRows + 1, rows.count)
-                do { try await Task.sleep(for: Self.framePause) } catch { return }
             }
         }
     }

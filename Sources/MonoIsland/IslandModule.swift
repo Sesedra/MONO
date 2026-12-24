@@ -70,6 +70,11 @@ public final class IslandHandle {
     public func dismiss() { controller?.dismiss() }
     public func restore() { controller?.restore() }
 
+    #if DEBUG
+    /// Turns the pages of the open Island, for checks on the running app.
+    public func debugShowPage(_ page: Int) { controller?.showPage(page) }
+    #endif
+
     /// Called by `IslandMenuBarView` as it appears and disappears.
     public func setMenuBarContentVisible(_ visible: Bool) { controller?.setMenuBarContentVisible(visible) }
 

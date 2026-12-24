@@ -240,6 +240,9 @@ struct IslandPane: View {
                         (IslandDensity.comfortable, "Comfortable"),
                     ])
                 }
+                SettingsRow("Split into pages", subtitle: "With many widgets, the Island stays short: swipe sideways with two fingers, or click the dots.") {
+                    MonoToggle("Split into pages", isOn: $island.splitsIntoPages)
+                }
             }
 
             Section {

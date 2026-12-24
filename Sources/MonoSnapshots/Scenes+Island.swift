@@ -61,6 +61,20 @@ extension SnapshotScenes {
             islandScene("island-expanded-notch", display: .notched, widgets: SnapshotIsland.fiveWidgets) { $0.controller.debugSend(.clicked) },
             islandScene("island-pinned-floating", widgets: SnapshotIsland.fiveWidgets) { $0.controller.toggleExpanded() },
             islandScene("island-pinned-notch", display: .notched, widgets: SnapshotIsland.fiveWidgets) { $0.controller.toggleExpanded() },
+            // More rows than one page holds: the first page, the second, and
+            // a swipe half way between them.
+            islandScene("island-pages-first-notch", display: .notched, widgets: SnapshotIsland.manyWidgets) { $0.controller.toggleExpanded() },
+            islandScene("island-pages-second-floating", widgets: SnapshotIsland.manyWidgets) {
+                $0.controller.toggleExpanded()
+                $0.controller.showPage(1)
+            },
+            islandScene("island-pages-swipe-notch", display: .notched, widgets: SnapshotIsland.manyWidgets) {
+                $0.controller.toggleExpanded()
+                $0.controller.debugSwipe(-200)
+            },
+            islandScene("island-pages-off", widgets: SnapshotIsland.manyWidgets, configure: { $0.splitsIntoPages = false }) {
+                $0.controller.toggleExpanded()
+            },
             // The two widgets that need nothing from anyone.
             islandScene("island-expanded-builtin-floating") { $0.controller.debugSend(.clicked) },
             islandScene("island-expanded-builtin-notch", display: .notched) { $0.controller.debugSend(.clicked) },
@@ -224,6 +238,7 @@ final class SnapshotIsland {
     ) {
         self.display = display
         let settings = IslandSettings(store: InMemoryPreferences())
+        for widget in extraWidgets where widget.isOffByDefault { settings.setWidget(widget.id, enabled: true) }
         configure(settings)
         let feed = IslandPowerFeed()
         let registry = IslandWidgetRegistry()
@@ -337,6 +352,10 @@ final class SnapshotIsland {
                 items: WidgetSamples.clipboardItems, itemCount: 48, showsPreview: showsClipboardPreview
             ),
         ]
+    }
+
+    static func manyWidgets() -> [any IslandWidget] {
+        fiveWidgets() + [YearWidget(), ClockWidget(), FlipCalendarWidget(), CoinWidget()]
     }
 
     /// The same widgets before the user has done anything.

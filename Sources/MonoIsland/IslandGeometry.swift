@@ -335,6 +335,10 @@ public enum IslandLayout {
     public static let detailBarHeight: CGFloat = 24
     public static let detailBarSpacing: CGFloat = 8
 
+    /// The row of dots under the pages, and the room above it.
+    public static let pageDotsHeight: CGFloat = 16
+    public static let pageDotsSpacing: CGFloat = 8
+
     // MARK: Placement
 
     /// Chooses the display and the way the Island attaches to it.
@@ -512,12 +516,33 @@ public enum IslandLayout {
 
     /// Height of the widget area: the composed rows, the detail of one
     /// widget, or the line that says no widget is enabled.
+    ///
+    /// With several pages, that of the tallest: turning a page never resizes
+    /// the Island.
     public static func boardHeight(
-        items: [IslandComposer.Item], density: IslandDensity, showsDetail: Bool
+        items: [IslandComposer.Item], density: IslandDensity, showsDetail: Bool, inPages: Bool = false
     ) -> CGFloat {
         if showsDetail { return detailBarHeight + detailBarSpacing + detailHeight(for: density) }
         guard !items.isEmpty else { return emptyBoardHeight }
-        return IslandComposer.height(of: IslandComposer.rows(for: items), spacing: rowSpacing(for: density))
+        let spacing = rowSpacing(for: density)
+        let pages = pages(items: items, density: density, inPages: inPages)
+        let tallest = pages.map { IslandComposer.height(of: $0, spacing: spacing) }.max() ?? 0
+        return tallest + (pages.count > 1 ? pageDotsSpacing + pageDotsHeight : 0)
+    }
+
+    /// Three rows of drawn tiles: past that the Island is split into pages.
+    public static func pageHeightLimit(for density: IslandDensity) -> CGFloat {
+        3 * IslandExpressiveTile.height(for: density) + 2 * rowSpacing(for: density)
+    }
+
+    /// The widgets as pages of rows: a single page unless `inPages`.
+    public static func pages(
+        items: [IslandComposer.Item], density: IslandDensity, inPages: Bool
+    ) -> [[[IslandComposer.Item]]] {
+        IslandComposer.pages(
+            of: IslandComposer.rows(for: items), spacing: rowSpacing(for: density),
+            limit: inPages ? pageHeightLimit(for: density) : .infinity
+        )
     }
 
     /// The time and the controls stand on either side of the housing when it

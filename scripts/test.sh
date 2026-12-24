@@ -113,6 +113,8 @@ for i in "${!NAMES[@]}"; do
     grep -E "✘|error:" "$LOGS/${NAMES[$i]}.txt" | head -40 || true
     if [[ -s "$LOGS/${NAMES[$i]}.sample.txt" ]]; then
       echo "processor time and load when stopped: $(cat "$LOGS/${NAMES[$i]}.stuck.txt" 2>/dev/null || true)"
+      # The main thread first: most tests of the interface wait for it.
+      awk '/Thread_/ { on = /main-thread/ } on' "$LOGS/${NAMES[$i]}.sample.txt" | sed -E 's/^[ +!:|]+//' | cut -c1-160 | tail -45 || true
       grep -E "Thread_|Mono[A-Za-z]*(Tests)?\)" "$LOGS/${NAMES[$i]}.sample.txt" | cut -c1-220 | head -60 || true
       sed -n '/Sort by top of stack/,/Binary Images/p' "$LOGS/${NAMES[$i]}.sample.txt" | head -25 || true
     fi
