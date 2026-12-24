@@ -13,7 +13,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 DMG="${1:?usage: smoke.sh path/to/MONO.dmg}"
 [[ -f "$DMG" ]] || die "no such file: $DMG"
 [[ "${CI:-}" == "true" ]] || die "for continuous integration only: it opens MONO under its real identifier"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/mono-smoke.XXXXXX")"; MOUNT="$WORK/image"; mkdir "$MOUNT"
+# The real path: a program opened by macOS is listed under it.
+WORK="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/mono-smoke.XXXXXX")" && pwd -P)"; MOUNT="$WORK/image"; mkdir "$MOUNT"
 trap 'pkill -f "^$WORK/MONO.app" || true; hdiutil detach -quiet "$MOUNT" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 # Not quiet: a refusal has to be read. Busy machines need a second try.
 for attempt in 1 2 3; do
@@ -27,7 +28,12 @@ swiftc -O "$ROOT/scripts/dev/winlist.swift" -o "$WORK/winlist"
 open -n "$WORK/MONO.app"
 sleep 15
 PID="$(pgrep -f "^$WORK/MONO.app/Contents/MacOS/MONO" | head -1 || true)"
-[[ -n "$PID" ]] || { ls -t "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | head -3; die "MONO does not run"; }
+if [[ -z "$PID" ]]; then
+  ps -axo pid,comm | grep -i "MONO" | grep -v grep || true
+  ls -t "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | grep -i "^MONO" | head -3 || true
+  log show --last 1m --style compact --predicate 'process == "MONO" OR (process == "launchservicesd" AND eventMessage CONTAINS "sedra")' 2>/dev/null | tail -15 || true
+  die "MONO does not run"
+fi
 "$WORK/winlist" "$PID" | tee "$WORK/windows"
 # What a person would see. Uploaded by the workflow.
 screencapture -x "$ROOT/screen.png" 2>/dev/null || warn "no picture of the screen"
