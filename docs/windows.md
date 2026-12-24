@@ -50,7 +50,7 @@ WindowsSettings ── gap, Island feedback switch, profiles (persisted at once)
 
 - `WindowGeometry.swift`, `WindowLayout.swift`, `WorkProfile.swift`: pure values. No AppKit call, exhaustively tested.
 - `WindowsPanelModels.swift`: the three view models (`WindowsPickerModel`, `WindowsProfileRunModel`, `WindowsPermissionModel`). All behaviour of the surfaces lives there; `WindowsPanelViews.swift` only draws.
-- `AXWindowSystem.swift` is the only file that imports the Accessibility API.
+- `AXWindowSystem.swift` is the only file that moves a window through the Accessibility API. `MenuBarMenus.swift` reads where the menu titles are, for the resting Island (D55); nothing else imports it.
 
 ### Geometry
 

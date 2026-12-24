@@ -288,14 +288,16 @@ struct ScreenReadingConfinementQATests {
 @Suite("QA · source rules: the Accessibility API is one file, and reads no content")
 struct AccessibilityConfinementQATests {
     private static let axFile = "Sources/MonoWindows/AXWindowSystem.swift"
+    /// Reads where the menus are, for the resting Island (decision D55).
+    private static let menusFile = "Sources/MonoWindows/MenuBarMenus.swift"
     private static let permissionFile = "Sources/MonoPermissions/PermissionCenter.swift"
 
-    @Test("AXUIElement is used by AXWindowSystem.swift and by nothing else")
+    @Test("AXUIElement is used by the two files of MonoWindows and by nothing else")
     func oneFile() {
         let users = SourceTree.files.filter { $0.code.contains("AXUIElement") || $0.code.contains("AXValue") }.map(\.path)
-        #expect(users == [Self.axFile])
+        #expect(users.sorted() == [Self.axFile, Self.menusFile])
         let importers = SourceTree.files.filter { $0.code.contains("import ApplicationServices") }.map(\.path).sorted()
-        #expect(importers == [Self.axFile, Self.permissionFile].sorted())
+        #expect(importers == [Self.axFile, Self.menusFile, Self.permissionFile].sorted())
     }
 
     @Test("the permission is read and asked in PermissionCenter.swift and nowhere else; the prompt has one call site")
@@ -334,12 +336,24 @@ struct AccessibilityConfinementQATests {
         let literals = Set(literal.matches(in: file.code, range: range).compactMap { Range($0.range, in: file.code).map { String(file.code[$0]) } })
         #expect(literals == ["\"AXFullScreen\""])
         // No other file names an attribute, by constant or by string.
-        for other in SourceTree.files where other.path != Self.axFile && other.path != Self.permissionFile {
+        for other in SourceTree.files where ![Self.axFile, Self.menusFile, Self.permissionFile].contains(other.path) {
             let otherRange = NSRange(other.code.startIndex..., in: other.code)
             #expect(pattern.firstMatch(in: other.code, range: otherRange) == nil, "\(other.path)")
         }
         let permission = try #require(SourceTree.files.first { $0.path == Self.permissionFile })
         #expect(!permission.code.contains("kAX"), "the prompt key is spelled out there, and tested against the SDK's")
+    }
+
+    @Test("the menu reader goes to the titles, reads a position and a size, and can neither write, ask nor name a menu")
+    func menus() throws {
+        let file = try #require(SourceTree.files.first { $0.path == Self.menusFile })
+        let pattern = try NSRegularExpression(pattern: #"\bkAX[A-Za-z]+\b"#)
+        let range = NSRange(file.code.startIndex..., in: file.code)
+        let used = Set(pattern.matches(in: file.code, range: range).compactMap { Range($0.range, in: file.code).map { String(file.code[$0]) } })
+        #expect(used == ["kAXMenuBarAttribute", "kAXChildrenAttribute", "kAXPositionAttribute", "kAXSizeAttribute"])
+        for forbidden in ["SetAttributeValue", "AXIsProcess", "request(", "\"AX", "Logger", "MonoLog"] {
+            #expect(!file.code.contains(forbidden), "\(forbidden)")
+        }
     }
 
     @Test("two things are written to another application: a position and a size")

@@ -289,7 +289,7 @@ struct WidgetsQATests {
         #expect(widget.next == nil)
         #expect(!widget.availability.isAvailable)
         #expect(scheduler.activeCount == 0)
-        #expect(widget.compactPresence == .standard, "the clock needs no permission")
+        #expect(widget.compactPresence == .none)
         widget.stop()
         #expect(widget.observerCount == 0)
     }

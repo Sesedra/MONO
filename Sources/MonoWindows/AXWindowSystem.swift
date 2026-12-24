@@ -5,7 +5,8 @@ import AppKit
 import ApplicationServices
 import CoreGraphics
 
-// The only file of MONO that talks to the Accessibility API.
+// The file of MONO that moves windows through the Accessibility API. One other,
+// MenuBarMenus.swift, reads where the menus are.
 //
 // NOT EXERCISED ON THE BUILD MACHINE. MONO has no Accessibility permission
 // there and none may be granted, so nothing below has been run against a

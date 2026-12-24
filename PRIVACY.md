@@ -46,7 +46,7 @@ macOS asks you, at the moment you use the feature, and MONO works without.
 | --- | --- | --- |
 | Calendar | Your next event on the Island | Anything that leaves the Mac |
 | Automation (Music, Spotify) | Play, pause, next, position, artwork, lyrics Music holds | Any other application |
-| Accessibility | Moving and resizing windows, in Windows | Reading titles or content, typing, pasting |
+| Accessibility | Moving and resizing windows, in Windows. If you granted it, the Island also reads where the menus are, so as not to hide them | Reading titles, menu names or content, typing, pasting |
 | Screen Recording | One still image, when you ask for a capture | Video, sound, anything you did not ask for |
 
 ## Erasing

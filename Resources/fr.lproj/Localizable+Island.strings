@@ -59,10 +59,16 @@
 /* MONO Control ▸ Island: widgets */
 "Move up" = "Monter";
 "Move down" = "Descendre";
-"The order here is the order in the open Island. At rest, the Island shows the two widgets that have the most to say." = "L’ordre défini ici est celui de l’Island ouverte. Au repos, l’Island affiche les deux widgets qui ont le plus à dire.";
 
 /* MONO Control ▸ Island: activities */
 "Duration" = "Durée";
 "How long an activity stays on the Island." = "Durée d’affichage d’une activité sur l’Island.";
 "Silent mode" = "Mode silencieux";
 "Show only critical activities, such as a very low battery." = "N’afficher que les activités critiques, comme une batterie très faible.";
+
+/* The Island at rest */
+"What is under way" = "Ce qui est en cours";
+"Nothing under way" = "Rien en cours";
+"Music is playing" = "Musique en lecture";
+"An event starts soon" = "Un événement commence bientôt";
+"Files are waiting on the Shelf" = "Des fichiers attendent sur le Shelf";

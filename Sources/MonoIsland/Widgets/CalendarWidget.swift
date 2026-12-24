@@ -120,10 +120,12 @@ public final class CalendarWidget: IslandWidget {
         }
     }
 
-    /// The clock is always worth a place at rest; an event about to start
-    /// takes the leading side.
     public var compactPresence: IslandCompactPresence {
-        next?.phase == .imminent ? .prominent : .standard
+        next?.phase == .imminent ? .prominent : .none
+    }
+
+    public var idleMark: IslandIdleMark? {
+        IslandIdleMark(symbolName: symbolName, hue: .network, label: "An event starts soon")
     }
 
     public var hue: MonoHue? { .neutral }
@@ -136,10 +138,6 @@ public final class CalendarWidget: IslandWidget {
         case .regular: 56
         case .comfortable: 64
         }
-    }
-
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(CalendarCompactView(widget: self, context: context))
     }
 
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {

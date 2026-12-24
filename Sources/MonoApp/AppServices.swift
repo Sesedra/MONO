@@ -301,12 +301,16 @@ public final class AppServices {
                 let settings = islandSettings
                 let handle = island
                 let appSettings = self.settings
+                let permissions = self.permissions
                 // The Island follows MONO Control ▸ Appearance like every
                 // other surface of the app.
                 let environment: @MainActor () -> IslandEnvironment = {
                     var environment = islandEnvironment()
                     environment.motionPreference = { appSettings.motion }
                     environment.transparencyPreference = { appSettings.transparency }
+                    if environment.observesSystemEvents {
+                        environment.menus = MenuBarMenus { permissions.currentStatus(of: .accessibility).isGranted }
+                    }
                     return environment
                 }
                 modules.register(descriptor) {

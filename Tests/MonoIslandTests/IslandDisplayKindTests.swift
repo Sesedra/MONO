@@ -56,7 +56,7 @@ private enum Attached {
         let screen = Attached.housing(width: width, height: height, notch: notch, top: top, menuBar: .unknown)
         let placement = try #require(IslandLayout.placement(screens: [screen], mode: .auto))
         #expect(placement.mode == .notch)
-        let size = IslandLayout.size(for: .compact, resting: .compact, placement: placement)
+        let size = IslandLayout.size(for: .compact, resting: .compact, placement: placement, idle: .beside)
         let frame = IslandLayout.frame(for: size, placement: placement)
         #expect(abs(frame.midX - placement.anchor.midX) <= 0.5)
         #expect(frame.height == top)
@@ -64,13 +64,10 @@ private enum Attached {
         #expect(sides.leading.maxX <= placement.anchor.minX && sides.trailing.minX >= placement.anchor.maxX)
     }
 
-    @Test func statusItemsInTheWayMakeTheIslandStepBack() throws {
-        let clear = try #require(IslandLayout.placement(screens: [Attached.housing()], mode: .auto))
-        #expect(clear.restingStyle == nil)
-        let crowded = Attached.housing(menuBar: .items(minX: 900))
-        #expect(IslandLayout.placement(screens: [crowded], mode: .auto)?.restingStyle == .minimal)
-        // The user's word wins over the guess.
-        #expect(IslandLayout.placement(screens: [crowded], mode: .auto, behaviors: [.housing: .compact])?.restingStyle == .compact)
+    @Test func eachDisplayKeepsTheUsersRestingStyle() throws {
+        #expect(IslandLayout.placement(screens: [Attached.housing()], mode: .auto)?.restingStyle == nil)
+        #expect(IslandLayout.placement(screens: [Attached.housing()], mode: .auto, behaviors: [.housing: .quiet])?.restingStyle == .minimal)
+        #expect(IslandLayout.placement(screens: [Attached.housing()], mode: .auto, behaviors: [.housing: .compact])?.restingStyle == .compact)
     }
 
     /// Measured: the frames of the display do not change in full screen.

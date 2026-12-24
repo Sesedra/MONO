@@ -19,6 +19,7 @@ The first version meant for the public.
 
 - MONO can now use the network, only for the features you turn on. Earlier versions made no connection.
 - [Sparkle](https://sparkle-project.org) 2.11.1 is the first third-party component.
+- The Island at rest shows one small mark for what is under way (charging, music, a timer, an event, the Shelf) instead of the time and percentages. It is much narrower, and never goes beside the camera unless the menus are known to leave room. For that, it reads their position if you already granted Accessibility for Windows; it never asks.
 
 ### Fixed
 

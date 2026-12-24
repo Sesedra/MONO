@@ -25,7 +25,6 @@ extension SnapshotScenes {
                         HStack(spacing: MonoSpacing.sm) {
                             IslandWidgetPreview(widget: widget, part: .tile, width: 189, density: .regular)
                             IslandWidgetPreview(widget: widget, part: .tile, width: 386, density: .regular)
-                            IslandWidgetPreview(widget: widget, part: .compact(height: 32), width: 74)
                         }
                     }
                 }

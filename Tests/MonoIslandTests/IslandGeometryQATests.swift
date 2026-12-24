@@ -197,7 +197,7 @@ struct IslandGeometryQATests {
             guard let placement = IslandLayout.placement(screens: arrangement.screens, mode: mode) else { continue }
             for resting in IslandRestingStyle.allCases {
                 for state in Self.states where state.isVisible {
-                    let size = IslandLayout.size(for: state, resting: resting, placement: placement)
+                    let size = IslandLayout.size(for: state, resting: resting, placement: placement, idle: .beside)
                     let surface = IslandLayout.frame(for: size, placement: placement)
                     let context = "\(mode) \(state.logDescription) \(resting)"
                     if state.showsOpenSurface {
@@ -217,7 +217,10 @@ struct IslandGeometryQATests {
                             }
                         }
                         #expect(sides.leading.maxX <= sides.trailing.minX + 0.001, "\(context): the two sides overlap")
-                        if state == .compact || state.logDescription.hasPrefix("activity") {
+                        if state == .compact {
+                            #expect(sides.leading.width >= 22 && sides.trailing.width >= 22, "\(context): no room for a glyph")
+                        }
+                        if state.logDescription.hasPrefix("activity") {
                             #expect(sides.leading.width >= 40 && sides.trailing.width >= 40, "\(context): no room beside the housing")
                         }
                         if placement.mode == .notch, state == .idle {

@@ -13,46 +13,6 @@ extension CalendarAccent {
     var color: Color { Color(.sRGB, red: red, green: green, blue: blue) }
 }
 
-// MARK: - Compact
-
-/// The time; or, when an event starts within fifteen minutes, how soon.
-struct CalendarCompactView: View {
-    let widget: CalendarWidget
-    let context: IslandWidgetContext
-    @Environment(\.monoTheme) private var theme
-
-    var body: some View {
-        let next = widget.next
-        TimelineView(.everyMinute) { timeline in
-            if let next, next.phase == .imminent,
-               let short = CalendarCountdown.make(for: next, now: timeline.date).shortText() {
-                HStack(spacing: IslandCompactStyle.glyphSpacing) {
-                    // The event's own colour, as a dot: never a fill, never text.
-                    Circle()
-                        .fill(next.event.accent?.color ?? theme.textSecondary)
-                        .frame(width: 6, height: 6)
-                    Text(verbatim: short)
-                        .font(IslandCompactStyle.valueFont)
-                        .monoTextColor(.primary)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(
-                    Text("Next event") + Text(verbatim: ": \(CalendarEventText.title(next.event)), "
-                        + CalendarCountdown.make(for: next, now: timeline.date).text())
-                )
-            } else {
-                Text(timeline.date, format: .dateTime.hour().minute())
-                    .font(IslandCompactStyle.valueFont)
-                    .monoTextColor(.primary)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-        }
-    }
-}
-
 // MARK: - Expanded
 
 /// The next event: its title, its time, and how near it is on a line that

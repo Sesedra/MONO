@@ -69,10 +69,6 @@ public final class SystemGlanceWidget: IslandWidget {
         }
     }
 
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(EmptyView())
-    }
-
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(SystemGlanceTileView(widget: self, context: context))
     }

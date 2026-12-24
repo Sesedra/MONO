@@ -118,7 +118,7 @@ Keychain: MONO stores no secret, so there is no Keychain code. It will be added 
 
 `PermissionCenter` reads Accessibility, Screen Recording, Input Monitoring and Calendar state through query-only APIs (`AXIsProcessTrusted`, `CGPreflightScreenCaptureAccess`, `IOHIDCheckAccess`, `EKEventStore.authorizationStatus`). Reading never prompts. It refreshes when the app becomes active and on demand; no polling. Since iteration 02 it can also **request** Calendar access (`request(_:)`), and only when the user presses the Calendar widget's "Allow" action. Automation consent for a music player is requested by the system itself the first time the user enables playback controls. Since iteration 03 it can request Accessibility as well, only from Windows' own explanation, at most once per launch.
 
-Permissions are independent of one another: Accessibility is used by Windows alone and enables nothing in Clipboard (which does not paste into other applications); Calendar is used by the Island's Calendar widget alone. `PermissionCopy` (`MonoApp`) is the one place that says who uses what, for MONO Control and the welcome tour.
+Permissions are independent of one another: Accessibility is asked for by Windows alone; once granted, the resting Island also learns where the menus are (D55). It enables nothing in Clipboard (which does not paste into other applications); Calendar is used by the Island's Calendar widget alone. `PermissionCopy` (`MonoApp`) is the one place that says who uses what, for MONO Control and the welcome tour.
 
 ## MonoShortcuts
 
@@ -170,7 +170,7 @@ Full description: [command.md](command.md).
 Full description: [windows.md](windows.md).
 
 - `WindowsModule` (lifecycle, twenty shortcuts, one action per layout plus the picker, restore, undo, the permission explanation and one per work profile) and `WindowsHandle` (long-lived: `place`, `showPicker`, `runProfile`, the permission's state, diagnostics, `designatedApplication`).
-- `WindowsEngine` is pure logic over the `WindowSystem` protocol; `AXWindowSystem` is the only file that touches the Accessibility API. It reads positions and sizes and writes positions and sizes: no title, no content, no event posted.
+- `WindowsEngine` is pure logic over the `WindowSystem` protocol; `AXWindowSystem` is the only file that moves windows through the Accessibility API. It reads positions and sizes and writes positions and sizes: no title, no content, no event posted.
 - The module starts and can be configured without the permission; the permission is read at every request and asked for only from Windows' own explanation.
 - Every request that reached a window publishes `WindowDidPlaceEvent` (the layout's localisation key and an outcome).
 

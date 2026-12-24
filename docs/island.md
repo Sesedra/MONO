@@ -20,8 +20,8 @@ IslandModule ─ start/stop ─▶ IslandController ─▶ IslandPanel (NSPanel)
 | --- | --- | --- |
 | `disabled` | nothing, no window | The module is off |
 | `hidden` | nothing | Hidden by the user, no display can host it, or an on-demand Island that nobody summoned |
-| `idle` | the housing, or a blank tab | At rest, "Nothing" style |
-| `compact` | two widgets, one each side | At rest, "Widgets" style |
+| `idle` | the housing, or a 5-point edge | At rest, "Nothing" style |
+| `compact` | one mark of what is under way (see "At rest") | At rest, "What is under way" style |
 | `hover` | rest, slightly larger | The pointer is over it and it has not opened |
 | `expanded` | header and widget tiles | Open because the pointer is there |
 | `pinned` | the same, pin lit | Open and staying open wherever the pointer is |
@@ -160,20 +160,16 @@ What a display is comes from what macOS reports about it, so a Mac that does not
 | Built-in, without a housing | `CGDisplayIsBuiltin`, no housing | Tab on the top edge |
 | External | Neither. Also the only display when the lid is closed | Tab on the top edge |
 
-The behaviour per kind (`IslandDisplayBehavior`) applies in `auto`. `off` removes that kind from the candidates; `quiet` keeps the housing alone, or a thin tab; `compact` insists even where `automatic` would step back.
+The behaviour per kind (`IslandDisplayBehavior`) applies in `auto`. `off` removes that kind from the candidates; `quiet` keeps the housing alone, or a thin edge; `compact` keeps the mark even where the user's style is "Nothing" or the menu bar is hidden.
 
-`automatic` steps back to `minimal` in two cases, both read from the positions of the status items' windows (`MenuBarReading`: positions only, no owner, no title, no permission):
+`automatic` steps back to `minimal` when the menu bar is hidden: there is no status item anywhere (`MenuBarReading`, from the positions of the status items' windows: no owner, no title, no permission). This is how full screen is seen.
 
-- **A crowded menu bar**: a status item would be under the trailing wing.
-- **A hidden menu bar**: there is no status item anywhere. This is how full screen is seen.
-
-The second replaces a rule that did not work. Until 0.3.0 full screen was inferred from `visibleFrame` reaching the top of the display. **Measured on a MacBook Pro with a housing (macOS 26.7.5): `visibleFrame` is identical in and out of full screen** (top at 949 of 982), and so is the menu bar's own window. The status items go from 8 to 0.
+It replaces a rule that did not work. Until 0.3.0 full screen was inferred from `visibleFrame` reaching the top of the display. **Measured on a MacBook Pro with a housing (macOS 26.7.5): `visibleFrame` is identical in and out of full screen** (top at 949 of 982), and so is the menu bar's own window. The status items go from 8 to 0.
 
 The window list is read when something changed (display, Space, application in front), never on a timer: 0.6 to 10 ms per read, measured.
 
 **Limits.**
 
-- The menus of the application in front cannot be measured without the Accessibility permission, which only Windows may use. A long menu can pass under the leading wing: "Discreet" is the answer.
 - With several displays, status items are listed only for one of them. When they are on another display nothing is concluded, so full screen on the display that does not have the keyboard is not seen.
 
 ### Screen matrix
@@ -190,6 +186,22 @@ The window list is read when something changed (display, Space, application in f
 
 Screen choice: `automatic`, or a display stored by its UUID (`CGDisplayCreateUUIDFromDisplayID`). While that display is absent the rule is `automatic`; the stored choice is kept and applies again when the display returns. In `notch` mode a chosen display without a housing means hidden.
 
+## At rest (decision D55, Figma page 08)
+
+The housing, and one mark for what is under way. No time, no percentage, nothing that moves. `IslandIdle.swift`.
+
+| Form | On a housing | Without one | When |
+| --- | --- | --- | --- |
+| `.edge` | the housing and 4 points below it, with a line of 2 points | 44 × 5 points at the very top | Nothing is under way, or room is not known |
+| `.beside` | an ear of 28 points on each side (84 before), the glyph in the right one | a tab of 64 points (184 before) | Something is under way **and** room is known |
+
+- **Which mark.** `IslandComposer.idleWidget`: the most prominent widget, the first in the user's order when two are equal. Prominent: battery nearly empty, focus timer, a rest for the eyes, an event about to start, music. Standard: charging, files on the Shelf. The colour is the widget's domain.
+- **Room.** `IslandLayout.hasRoom` wants both the status items (window positions) and the menus, 8 points clear on each side. An application with many menus continues them past the housing, so every title counts. Not known is never taken for free.
+- **Where the menus are.** `MenuBarMenus` (MonoWindows) reads the position and the size of the titles through the Accessibility API, **only if the user already granted it for Windows**. Never a title, never a request. Read when another application comes in front and when the Space changes, on a background thread, with a second look 0.9 s later; no timer. Until the answer comes the previous one stands. Without the permission: always `.edge`.
+- **Motion.** The shape leads (`.transition`), the glyph follows out of the housing. With Reduce Motion, a fade.
+- **Measured** (optimised copy, MacBook Pro M1 Pro, 2026-12-24): 0.0 % at rest over 12 s, 17 MB. With music under way, 5 s of samples found every thread waiting; short bursts up to 4.7 % when the player says something.
+- **Not verified without a human**: the ears themselves on a real menu bar, because the measurement copy holds no permission; menus that change while the same application stays in front are seen at the next switch only.
+
 ## Widgets
 
 Everything below the header is an `IslandWidget` (`IslandWidget.swift`, frozen contract). The controller:
@@ -202,7 +214,7 @@ The open Island is a header (time, date, pin, settings) and tiles laid out by `I
 
 Clicking a tile shows the widget's detail view in place of the tiles, in a fixed-height area per density, with the widget's `actions` in the bar. The detail belongs to one opening.
 
-The resting Island's two sides come from `IslandComposer.compactSlots`; only available widgets are candidates. Until a widget claims the trailing side, the Island shows the time there.
+The resting Island shows the mark of one widget (`idleMark`, `compactPresence`): see "At rest". Only available widgets are candidates.
 
 Built-in widgets (five more, off by default, are in [playful.md](playful.md)):
 

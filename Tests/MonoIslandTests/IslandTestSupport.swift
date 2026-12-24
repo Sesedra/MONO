@@ -111,6 +111,7 @@ final class ProbeWidget: IslandWidget {
     var availability: IslandWidgetAvailability = .available
     var span: IslandWidgetSpan
     var compactPresence: IslandCompactPresence
+    var idleMark: IslandIdleMark? { IslandIdleMark(symbolName: "circle", hue: .media, label: id.rawValue) }
     var height: CGFloat?
     var hasDetail = false
     var unlockAction: IslandWidgetAction?
@@ -139,7 +140,6 @@ final class ProbeWidget: IslandWidget {
         }
     }
 
-    func makeCompactView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
     func makeExpandedView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
     func makeDetailView(context: IslandWidgetContext) -> AnyView? { hasDetail ? AnyView(EmptyView()) : nil }
 
@@ -236,6 +236,22 @@ func activity(
     )
 }
 
+/// Menus a test can move.
+@MainActor
+final class FakeMenus: IslandMenuLocating {
+    var frames: [CGRect]?
+    private(set) var refreshes = 0
+    private var onChange: (@MainActor () -> Void)?
+    var isStarted: Bool { onChange != nil }
+    func start(onChange: @escaping @MainActor () -> Void) { self.onChange = onChange }
+    func stop() { onChange = nil }
+    func refresh() { refreshes += 1 }
+    func move(to frames: [CGRect]?) {
+        self.frames = frames
+        onChange?()
+    }
+}
+
 /// The displays a rig's Island sees. A class, so a test can change them.
 @MainActor
 final class ScreenBox {
@@ -256,6 +272,7 @@ struct IslandRig {
     let feed = IslandPowerFeed()
     let arbiter = ActivityArbiter()
     let latency = IslandLatencyRecorder()
+    let menus = FakeMenus()
     let display: ScreenBox
     let settings: IslandSettings
     let controller: IslandController
@@ -276,7 +293,7 @@ struct IslandRig {
             registry.register(BatteryWidget(feed: feed))
             registry.register(SystemGlanceWidget())
         }
-        let environment = IslandEnvironment(
+        var environment = IslandEnvironment(
             screens: { display.screens },
             power: power,
             sampler: sampler,
@@ -286,6 +303,7 @@ struct IslandRig {
             escapeMonitor: escape,
             attentionMonitor: attention
         )
+        environment.menus = menus
         controller = IslandController(
             settings: settings, environment: environment,
             widgets: registry, power: feed, activities: arbiter, focus: focus, latency: latency

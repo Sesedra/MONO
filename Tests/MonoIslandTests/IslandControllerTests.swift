@@ -392,7 +392,7 @@ struct IslandControllerTests {
         rig.controller.stop()
     }
 
-    @Test("a widget that cannot show anything keeps its tile, gives up its compact slot, and has no detail")
+    @Test("a widget that cannot show anything keeps its tile, gives up its mark, and has no detail")
     func unavailableWidget() async {
         let battery = ProbeWidget("battery", priority: 2, compact: .standard)
         let calendar = ProbeWidget("calendar", priority: 1, compact: .standard)
@@ -401,8 +401,8 @@ struct IslandControllerTests {
         rig.registry.register(battery)
         rig.registry.register(calendar)
         rig.controller.start()
-        #expect(rig.controller.model.compactSlots.leading == battery.id)
-        #expect(rig.controller.model.compactSlots.trailing == calendar.id)
+        battery.compactPresence = .none
+        #expect(rig.controller.model.idleMark?.label == calendar.id.rawValue)
 
         let openHeight: () -> CGFloat = { rig.controller.model.surfaceSize.height }
         rig.controller.toggleExpanded()
@@ -415,14 +415,14 @@ struct IslandControllerTests {
             .error(message: "x"), .empty(message: "x"), .loading,
         ] {
             calendar.availability = state
-            #expect(await eventually { rig.controller.model.compactSlots.trailing == nil })
+            #expect(await eventually { rig.controller.model.idleMark == nil })
             // Its detail closes, its tile stays: same composition, same height.
             #expect(await eventually { rig.controller.model.detailWidgetID == nil })
             #expect(rig.controller.model.widgets.count == 2)
             #expect(openHeight() == height)
             #expect(calendar.isStarted)
             calendar.availability = .available
-            #expect(await eventually { rig.controller.model.compactSlots.trailing == calendar.id })
+            #expect(await eventually { rig.controller.model.idleMark?.label == calendar.id.rawValue })
         }
         rig.controller.stop()
     }
@@ -434,16 +434,14 @@ struct IslandControllerTests {
         desktop.controller.start()
         #expect(desktop.batteryWidget?.availability == .unavailable(message: "This Mac has no battery"))
         #expect(desktop.batteryWidget?.compactPresence == IslandCompactPresence.none)
-        #expect(desktop.controller.model.compactSlots.leading == nil)
+        #expect(desktop.controller.model.idleMark == nil)
         desktop.controller.stop()
 
         let laptop = IslandRig()
         laptop.controller.start()
         #expect(laptop.batteryWidget?.availability == .available)
-        #expect(laptop.batteryWidget?.compactPresence == .standard)
-        #expect(laptop.controller.model.compactSlots.leading == .battery)
-        // Nothing claims the other side: the Island shows the time there itself.
-        #expect(laptop.controller.model.compactSlots.trailing == nil)
+        // On battery with plenty left there is nothing to say at rest.
+        #expect(laptop.controller.model.idleMark == nil)
         laptop.power.emit(.battery(59, pluggedIn: false))
         #expect(laptop.batteryWidget?.state.level == 59)
         laptop.controller.stop()
@@ -496,7 +494,7 @@ struct IslandControllerTests {
         let rig = IslandRig()
         rig.controller.start()
         let compact = rig.controller.model.surfaceSize
-        #expect(compact.width == IslandLayout.floatingCompactWidth)
+        #expect(compact == IslandLayout.floatingEdge)
 
         rig.controller.toggleExpanded()
         // Battery (half, alone on its row) above System (full).

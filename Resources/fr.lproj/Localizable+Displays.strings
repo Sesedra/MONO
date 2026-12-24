@@ -7,6 +7,6 @@
 "The Mac's own display when it has no notch." = "L’écran du Mac lorsqu’il n’a pas d’encoche.";
 "External" = "Externe";
 "Monitors, also when the lid is closed." = "Moniteurs, y compris capot fermé.";
-"Always show widgets" = "Toujours afficher les widgets";
+"Always show the mark" = "Toujours afficher l’indicateur";
 "Discreet" = "Discret";
-"Automatic shows the widgets at rest and steps back when the menu bar is full, hidden, or behind a full-screen app." = "Automatique affiche les widgets au repos et s’efface quand la barre des menus est pleine, masquée ou derrière une app en plein écran.";
+"Automatic shows a mark at rest, beside the camera only where the menus leave room, and nothing over a full-screen app." = "Automatique affiche un indicateur au repos, à côté de la caméra seulement si les menus laissent la place, et rien par-dessus une app en plein écran.";

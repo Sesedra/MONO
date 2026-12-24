@@ -74,10 +74,11 @@ public final class LookAwayWidget: IslandWidget {
     // MARK: Contract
 
     public var availability: IslandWidgetAvailability { .available }
-    /// The ring is beside the Island for the twenty seconds it lasts.
     public var compactPresence: IslandCompactPresence { restEnd == nil ? .none : .prominent }
     public func expandedHeight(for density: IslandDensity) -> CGFloat { IslandExpressiveTile.height(for: density) }
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView { AnyView(LookAwayCompactView(widget: self)) }
+    public var idleMark: IslandIdleMark? {
+        IslandIdleMark(symbolName: "eye", hue: .companion, label: "Look Away")
+    }
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(LookAwayTileView(widget: self, density: context.density))
     }
@@ -162,22 +163,6 @@ private struct LookAwayCountdown: View {
         }
         .monospacedDigit()
         .lineLimit(1)
-    }
-}
-
-private struct LookAwayCompactView: View {
-    let widget: LookAwayWidget
-
-    var body: some View {
-        if let end = widget.restEnd {
-            HStack(spacing: IslandCompactStyle.glyphSpacing) {
-                MonoCountdownRing(end: end, total: LookAwayWidget.rest, lineWidth: 2.5, color: PlayfulPalette.leaf)
-                    .frame(width: 13, height: 13)
-                LookAwayCountdown(end: end).font(IslandCompactStyle.valueFont)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text("Look Away"))
-        }
     }
 }
 

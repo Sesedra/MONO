@@ -56,8 +56,8 @@ extension IslandDensity {
     var mono: MonoDensity { MonoDensity(rawValue: rawValue) ?? .regular }
 }
 
-/// Type and sizes the resting Island's two sides share, so that whatever
-/// widgets sit there read as one line.
+/// Type and sizes the two sides of an activity share, so that they read as
+/// one line.
 enum IslandCompactStyle {
     /// Values: the time, a percentage, a countdown.
     static let valueFont = MonoFont.metric(size: 12, weight: .medium)
@@ -91,6 +91,8 @@ extension EnvironmentValues {
 /// inside the surface has its own, shorter tokens; see `docs/motion.md`.
 enum IslandChoreography {
     static func surfaceMotion(from old: IslandState, to new: IslandState) -> MonoMotion {
+        // At rest: the ears leave the housing, or return to it.
+        if old == .compact, new == .compact { return .transition }
         if old == new { return .layout }
         switch (old, new) {
         // Leaving first: the content fades while the shape stays.
@@ -217,11 +219,10 @@ struct IslandSurfaceView: View {
             let state = model.state
             ZStack(alignment: .top) {
                 if state == .compact || (state == .hover && model.restingStyle == .compact) {
-                    IslandCompactView(
-                        model: model, placement: placement,
-                        size: IslandLayout.size(for: .compact, resting: .compact, placement: placement)
+                    IslandIdleView(
+                        mark: model.idleMark, form: model.idleForm, placement: placement,
+                        size: IslandLayout.size(for: .compact, resting: .compact, placement: placement, idle: model.idleForm)
                     )
-                    .environment(\.islandIsLive, state == .hover)
                     .transition(.opacity)
                 }
                 if case .activity(let request) = state {
@@ -244,73 +245,6 @@ struct IslandSurfaceView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-    }
-}
-
-// MARK: - Compact
-
-/// The resting Island: one widget on each side of the housing. Which ones is
-/// decided by `IslandComposer.compactSlots`.
-struct IslandCompactView: View {
-    let model: IslandModel
-    let placement: IslandPlacement
-    /// The resting size. Under the pointer the surface is a little larger;
-    /// the content stays where it is.
-    let size: CGSize
-
-    var body: some View {
-        let _ = MonoProbe.hit("body.IslandCompactView")
-        let slots = model.compactSlots
-        let sides = IslandLayout.sideFrames(for: size, placement: placement)
-        HStack(spacing: 0) {
-            if let leading = model.widget(slots.leading) {
-                leading.makeCompactView(context: context(width: sides.leading.width - housingGap))
-                    .frame(maxWidth: .infinity)
-                    .padding(.trailing, housingGap)
-            } else if placement.mode == .notch {
-                Color.clear.frame(maxWidth: .infinity)
-            }
-
-            if placement.mode == .notch {
-                // Nothing is drawn behind the camera housing.
-                Color.clear.frame(width: placement.anchor.width)
-            }
-
-            Group {
-                if let trailing = model.widget(slots.trailing) {
-                    trailing.makeCompactView(context: context(width: sides.trailing.width - housingGap))
-                } else {
-                    // Until a widget claims this side, it tells the time.
-                    IslandCompactClock()
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.leading, housingGap)
-        }
-        .padding(.horizontal, IslandLayout.compactSidePadding)
-        .frame(width: size.width, height: placement.anchor.height)
-        .fixedSize()
-    }
-
-    /// A little air between the content and the housing.
-    private var housingGap: CGFloat { placement.mode == .notch ? IslandLayout.housingGap : 0 }
-
-    private func context(width: CGFloat) -> IslandWidgetContext {
-        IslandWidgetContext(density: model.density, width: width, isPinned: false)
-    }
-}
-
-struct IslandCompactClock: View {
-    var body: some View {
-        // A clock that changes once a minute is not an animation: nothing is
-        // scheduled between two minutes.
-        TimelineView(.everyMinute) { context in
-            Text(context.date, format: .dateTime.hour().minute())
-                .font(IslandCompactStyle.valueFont)
-                .monoTextColor(.primary)
-                .lineLimit(1)
-                .fixedSize()
         }
     }
 }

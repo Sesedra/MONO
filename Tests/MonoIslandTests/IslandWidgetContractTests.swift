@@ -21,7 +21,6 @@ final class StubWidget: IslandWidget {
         self.priority = priority
     }
 
-    func makeCompactView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
     func makeExpandedView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
     func start() { startCount += 1 }
     func stop() { stopCount += 1 }
@@ -99,20 +98,15 @@ struct IslandComposerTests {
         #expect(IslandComposer.height(of: [], spacing: 8) == 0)
     }
 
-    @Test("the most prominent widget takes the leading compact slot; ties keep the user's order")
-    func compactSlots() {
+    @Test("one mark at rest: the most prominent widget's; ties keep the user's order; nothing under way, none")
+    func idleWidget() {
         func candidate(_ id: String, _ presence: IslandCompactPresence) -> IslandComposer.CompactCandidate {
             .init(id: IslandWidgetID(rawValue: id), presence: presence)
         }
-        let resting = IslandComposer.compactSlots([candidate("battery", .standard), candidate("music", .none), candidate("calendar", .standard)])
-        #expect(resting.leading?.rawValue == "battery")
-        #expect(resting.trailing?.rawValue == "calendar")
-
-        let playing = IslandComposer.compactSlots([candidate("battery", .standard), candidate("music", .prominent), candidate("calendar", .standard)])
-        #expect(playing.leading?.rawValue == "music")
-        #expect(playing.trailing?.rawValue == "battery")
-
-        let nothing = IslandComposer.compactSlots([candidate("music", .none)])
-        #expect(nothing.leading == nil && nothing.trailing == nil)
+        let resting = [candidate("music", .none), candidate("battery", .standard), candidate("shelf", .standard)]
+        #expect(IslandComposer.idleWidget(resting)?.rawValue == "battery")
+        #expect(IslandComposer.idleWidget(resting + [candidate("timer", .prominent)])?.rawValue == "timer")
+        #expect(IslandComposer.idleWidget([candidate("music", .none)]) == nil)
+        #expect(IslandComposer.idleWidget([]) == nil)
     }
 }

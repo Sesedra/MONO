@@ -69,8 +69,6 @@ public final class MonitorIslandWidget: IslandWidget {
     public var hue: MonoHue? { metric.hue }
     public var drawsOwnTile: Bool { true }
 
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
-
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(LiveMonitorIslandTile(metric: metric, service: service, open: openDetail))
     }

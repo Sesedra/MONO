@@ -54,10 +54,7 @@ extension SnapshotScenes {
                 VStack(alignment: .leading, spacing: MonoSpacing.md) {
                     ForEach([true, false], id: \.self) { hasColors in
                         let widget = CreativeSamples.widget(hasColors: hasColors)
-                        HStack(spacing: MonoSpacing.md) {
-                            IslandWidgetPreview(widget: widget, width: 189)
-                            IslandWidgetPreview(widget: widget, part: .compact(height: 32), width: 40)
-                        }
+                        IslandWidgetPreview(widget: widget, width: 189)
                         IslandWidgetPreview(widget: widget, part: .detail, width: 390)
                     }
                 }

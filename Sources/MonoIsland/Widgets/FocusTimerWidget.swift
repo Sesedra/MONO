@@ -74,7 +74,9 @@ public final class FocusTimerWidget: IslandWidget {
     public var availability: IslandWidgetAvailability { .available }
     public var compactPresence: IslandCompactPresence { isRunning ? .prominent : .none }
     public func expandedHeight(for density: IslandDensity) -> CGFloat { IslandExpressiveTile.height(for: density) }
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView { AnyView(FocusTimerCompactView(widget: self)) }
+    public var idleMark: IslandIdleMark? {
+        IslandIdleMark(symbolName: symbolName, hue: .focus, label: "Focus Timer")
+    }
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(FocusTimerTileView(widget: self, context: context))
     }
@@ -137,19 +139,6 @@ public final class FocusTimerWidget: IslandWidget {
         ))
         // No Island to say it (menu bar only): one sound. Silent mode is silent.
         if answer == .dropped(.noPresenter) { ring() }
-    }
-}
-
-private struct FocusTimerCompactView: View {
-    let widget: FocusTimerWidget
-
-    var body: some View {
-        HStack(spacing: IslandCompactStyle.glyphSpacing) {
-            MonoIcon("timer", scale: .small).foregroundStyle(MonoHue.focus.accent)
-            FocusTimerFigure(widget: widget).font(IslandCompactStyle.valueFont)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Focus Timer"))
     }
 }
 

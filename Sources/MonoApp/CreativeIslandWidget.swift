@@ -60,10 +60,6 @@ public final class CreativeIslandWidget: IslandWidget {
         availability.isAvailable ? IslandExpressiveTile.height(for: density) : (density == .compact ? 44 : 64)
     }
 
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(CreativeCompactView(color: creative.library.latest))
-    }
-
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(CreativeTileView(color: creative.library.latest))
     }
@@ -74,23 +70,6 @@ public final class CreativeIslandWidget: IslandWidget {
 
     public func start() {}
     public func stop() {}
-}
-
-private struct CreativeCompactView: View {
-    let color: CreativeColor?
-
-    var body: some View {
-        Group {
-            if let color {
-                MonoColorSwatch(color: Color(creative: color), hex: color.hexDigits, size: 14, showsValue: false)
-            } else {
-                MonoIcon("paintpalette", scale: .small).foregroundStyle(MonoHue.creative.accent)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Creative"))
-        .accessibilityValue(Text(verbatim: color?.hexDigits ?? ""))
-    }
 }
 
 /// The tile is the last colour picked, written in the ink that reads on it.

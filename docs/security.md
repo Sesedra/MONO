@@ -25,7 +25,7 @@ Each is asked when the user uses the feature that needs it, after an explanation
 | --- | --- | --- |
 | Calendar | The next event on the Island | "Allow Calendar Access" on the tile |
 | Automation, for Music or Spotify | Controls, position, artwork, lyrics held by Music | "Enable Controls", one consent per player |
-| Accessibility | Windows only, in one file: it writes a position and a size, and never reads a title or a content (source test). Clipboard may not use it to paste (source test) | When the user places a window, after MONO's own explanation |
+| Accessibility | Windows, in one file: it writes a position and a size, and never reads a title or a content (source test). A second file reads the position of the menu titles for the resting Island, never their names, writes nothing and cannot ask (source test). Clipboard may not use it to paste (source test) | When the user places a window, after MONO's own explanation |
 | Screen Recording | Creative only: one still image, on the user's command. The file that captures cannot record video or sound (source test) | When the user asks for a capture |
 
 Global shortcuts need no permission: MONO receives only the combinations it registered. While the user drives the Island from the keyboard, and only then, Escape is registered too.

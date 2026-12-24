@@ -70,10 +70,6 @@ final class ClipboardIslandWidget: IslandWidget {
         ]
     }
 
-    func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(ClipboardCompactView(symbolName: symbolName))
-    }
-
     func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(ClipboardTileView(content: content))
     }
@@ -126,21 +122,6 @@ extension ClipboardContentKind {
         case .file: "File"
         case .color: "Colour"
         }
-    }
-}
-
-/// The resting Island's mark for Clipboard. `MonoIcon` hides itself from
-/// accessibility (it repeats adjacent text everywhere else), so the label
-/// is on a container that is an element of its own (QA3-18).
-private struct ClipboardCompactView: View {
-    let symbolName: String
-
-    var body: some View {
-        HStack(spacing: 0) {
-            MonoIcon(symbolName, scale: .small).monoTextColor(.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Clipboard"))
     }
 }
 
@@ -272,10 +253,6 @@ public final class ClipboardIslandPreviewWidget: IslandWidget {
                 symbolName: content.isPaused ? "play.fill" : "pause.fill"
             ) {},
         ]
-    }
-
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(ClipboardCompactView(symbolName: symbolName))
     }
 
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {

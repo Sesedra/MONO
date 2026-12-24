@@ -288,7 +288,6 @@ struct NowPlayingWidgetTests {
         let context = IslandWidgetContext(density: .regular, width: 380)
         for state in [NowPlayingState.nothing, playing(.granted), paused(.notDetermined), playing(.denied, track: Tracks.stream)] {
             source.emit(state)
-            _ = widget.makeCompactView(context: context)
             _ = widget.makeExpandedView(context: context)
         }
         #expect(source.commands.isEmpty)

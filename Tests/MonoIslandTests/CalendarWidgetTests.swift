@@ -78,7 +78,6 @@ struct CalendarWidgetTests {
         let harness = CalendarHarness(access: .notDetermined, events: [meeting])
         harness.widget.start()
         harness.widget.setVisible(true)
-        _ = harness.widget.makeCompactView(context: context)
 
         #expect(harness.widget.availability == .locked(message: "Calendar access needed"))
         #expect(harness.widget.unlockAction?.title == "Allow Calendar Access")
@@ -87,7 +86,7 @@ struct CalendarWidgetTests {
         #expect(harness.permissions.requests.isEmpty)
         #expect(harness.scheduler.activeCount == 0)
         // The clock needs no permission.
-        #expect(harness.widget.compactPresence == .standard)
+        #expect(harness.widget.compactPresence == .none)
     }
 
     @Test("pressing Allow Calendar Access asks once; when granted, the store is created and read")
@@ -165,7 +164,7 @@ struct CalendarWidgetTests {
         harness.widget.start()
         #expect(harness.widget.availability == .empty(message: "No upcoming events"))
         #expect(harness.widget.unlockAction == nil)
-        #expect(harness.widget.compactPresence == .standard)
+        #expect(harness.widget.compactPresence == .none)
         #expect(harness.counters.storesCreated == 1)
         #expect(harness.store.queries == [DateInterval(start: Day.at(0), end: Day.at(0, day: 2))])
         #expect(harness.scheduler.activeCount == 0)
@@ -177,7 +176,7 @@ struct CalendarWidgetTests {
         harness.widget.start()
         #expect(harness.widget.availability == .available)
         #expect(harness.widget.next == CalendarNextEvent(event: meeting, phase: .laterToday))
-        #expect(harness.widget.compactPresence == .standard)
+        #expect(harness.widget.compactPresence == .none)
         #expect(harness.widget.span == .half)
     }
 
@@ -215,7 +214,7 @@ struct CalendarWidgetTests {
 
         harness.scheduler.advance(to: Day.at(10, 30))
         #expect(harness.widget.next?.phase == .ongoing)
-        #expect(harness.widget.compactPresence == .standard)
+        #expect(harness.widget.compactPresence == .none)
         #expect(harness.scheduler.onceDates == [Day.at(11)])
 
         harness.scheduler.advance(to: Day.at(11))
@@ -420,7 +419,6 @@ struct CalendarWidgetTests {
         ] {
             let harness = CalendarHarness(access: access, events: events)
             harness.widget.start()
-            _ = harness.widget.makeCompactView(context: context)
             _ = harness.widget.makeExpandedView(context: context)
             #expect(harness.widget.makeDetailView(context: context) == nil)
             harness.widget.stop()

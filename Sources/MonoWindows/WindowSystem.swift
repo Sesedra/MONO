@@ -7,7 +7,7 @@ import Foundation
 // Everything MONO Windows asks of macOS goes through `WindowSystem`. The
 // engine, the picker and the profiles never see an `AXUIElement`; tests drive
 // them with a fake window system, and the real one (`AXWindowSystem`) is the
-// only file that talks to the Accessibility API.
+// only file that moves a window through the Accessibility API.
 //
 // What the protocol does not offer matters as much as what it does: there is
 // no way to read a window's title, its content or its document, no way to

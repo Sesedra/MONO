@@ -82,7 +82,6 @@ public final class WeatherWidget: IslandWidget {
     }
 
     public func expandedHeight(for density: IslandDensity) -> CGFloat { IslandExpressiveTile.height(for: density) }
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(WeatherTileView(widget: self, density: context.density))
     }

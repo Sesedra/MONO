@@ -47,12 +47,17 @@ public final class BatteryWidget: IslandWidget {
         }
     }
 
+    /// At rest the battery speaks when it needs something, or is getting it.
     public var compactPresence: IslandCompactPresence {
-        availability.isAvailable ? .standard : .none
+        guard availability.isAvailable else { return .none }
+        if !feed.state.isPluggedIn, feed.state.condition == .critical { return .prominent }
+        return feed.state.isCharging ? .standard : .none
     }
 
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(BatteryCompactView(feed: feed))
+    public var idleMark: IslandIdleMark? {
+        feed.state.isCharging
+            ? IslandIdleMark(symbolName: "bolt.fill", hue: .energy, label: "Charging")
+            : IslandIdleMark(symbolName: "battery.25percent", hue: .alert, label: "Battery low")
     }
 
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
@@ -133,27 +138,6 @@ extension BatteryState {
     var accessibilityDescription: Text {
         guard hasBattery else { return Text("Power adapter") }
         return Text("Battery \(levelText)") + Text(", ") + Text(statusText)
-    }
-}
-
-/// At rest: the drawn battery and its percentage.
-private struct BatteryCompactView: View {
-    let feed: IslandPowerFeed
-
-    var body: some View {
-        let battery = feed.state
-        HStack(spacing: IslandCompactStyle.glyphSpacing) {
-            MonoBatteryIndicator(
-                level: battery.fraction, condition: battery.condition, height: IslandCompactStyle.glyphHeight
-            )
-            Text(verbatim: battery.levelText)
-                .font(IslandCompactStyle.valueFont)
-                .monoTextColor(.primary)
-                .lineLimit(1)
-                .fixedSize()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(battery.accessibilityDescription)
     }
 }
 

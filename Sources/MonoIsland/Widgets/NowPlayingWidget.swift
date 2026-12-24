@@ -85,6 +85,10 @@ public final class NowPlayingWidget: IslandWidget {
 
     public var compactPresence: IslandCompactPresence { isPlaying ? .prominent : .none }
 
+    public var idleMark: IslandIdleMark? {
+        IslandIdleMark(symbolName: symbolName, hue: .media, label: "Music is playing")
+    }
+
     public var hue: MonoHue? { .media }
 
     public func expandedHeight(for density: IslandDensity) -> CGFloat {
@@ -97,10 +101,6 @@ public final class NowPlayingWidget: IslandWidget {
         case (.regular, false): 54
         case (.comfortable, false): 64
         }
-    }
-
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(NowPlayingCompactView(widget: self, context: context))
     }
 
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {

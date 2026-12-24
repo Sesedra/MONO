@@ -53,8 +53,8 @@ public final class ShelfIslandWidget: IslandWidget {
         [IslandWidgetAction(id: "shelf.open", title: "Open the Shelf", symbolName: "tray") { [shelf] in shelf.showPanel() }]
     }
 
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(ShelfCompactView(shelf: shelf))
+    public var idleMark: IslandIdleMark? {
+        IslandIdleMark(symbolName: "tray.and.arrow.down", hue: .shelf, label: "Files are waiting on the Shelf")
     }
 
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
@@ -68,22 +68,6 @@ public final class ShelfIslandWidget: IslandWidget {
     // Everything it shows comes from the handle as it changes.
     public func start() {}
     public func stop() {}
-}
-
-private struct ShelfCompactView: View {
-    let shelf: ShelfHandle
-
-    var body: some View {
-        HStack(spacing: MonoSpacing.xs) {
-            Image(systemName: "tray.fill").font(.system(size: MonoIconSize.small, weight: .semibold))
-            Text(verbatim: shelf.itemCount.formatted())
-                .font(MonoFont.metric(size: 12, weight: .semibold)).contentTransition(.identity)
-        }
-        .foregroundStyle(MonoHue.shelf.accent)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Shelf"))
-        .accessibilityValue(Text("\(shelf.itemCount) items"))
-    }
 }
 
 /// The caption under the count, shared by the tile and the detail.

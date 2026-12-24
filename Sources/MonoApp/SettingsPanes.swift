@@ -203,7 +203,7 @@ struct IslandPane: View {
                 } header: {
                     Text("Each kind of display")
                 } footer: {
-                    SettingsFootnote("Automatic shows the widgets at rest and steps back when the menu bar is full, hidden, or behind a full-screen app.")
+                    SettingsFootnote("Automatic shows a mark at rest, beside the camera only where the menus leave room, and nothing over a full-screen app.")
                 }
             }
 
@@ -229,7 +229,7 @@ struct IslandPane: View {
                 }
                 SettingsRow("At rest", subtitle: "What the Island shows when you are not using it.") {
                     MonoSegmentedControl("At rest", selection: $island.restingStyle, options: [
-                        (IslandRestingStyle.compact, "Widgets"),
+                        (IslandRestingStyle.compact, "What is under way"),
                         (IslandRestingStyle.minimal, "Nothing"),
                     ])
                 }
@@ -250,7 +250,7 @@ struct IslandPane: View {
             } header: {
                 Text("Widgets")
             } footer: {
-                SettingsFootnote("Drag a widget, or use its arrows, to change the order in the open Island. At rest, the Island shows the two widgets that have the most to say.")
+                SettingsFootnote("Drag a widget, or use its arrows, to change the order in the open Island. At rest, the Island shows a mark for what is under way: charging, music, a timer, an event, the Shelf.")
             }
 
             Section("Activities") {
@@ -606,7 +606,7 @@ enum IslandPaneSupport {
     static func title(of behavior: IslandDisplayBehavior) -> LocalizedStringKey {
         switch behavior {
         case .automatic: "Automatic"
-        case .compact: "Always show widgets"
+        case .compact: "Always show the mark"
         case .quiet: "Discreet"
         case .onDemand: "On demand"
         case .off: "Off"

@@ -30,6 +30,9 @@ public struct ScreenDescriptor: Equatable, Sendable {
     public var isActive: Bool
     /// What the menu bar shows on this display (see `MenuBarReading`).
     public var menuBar: MenuBarReading
+    /// The menu titles of the application in front, in AppKit coordinates.
+    /// `nil`: not known (see `IslandMenuLocating`).
+    public var menus: [CGRect]?
 
     public init(
         id: UInt32,
@@ -44,7 +47,8 @@ public struct ScreenDescriptor: Equatable, Sendable {
         uuid: String? = nil,
         name: String = "",
         isActive: Bool = false,
-        menuBar: MenuBarReading = .unknown
+        menuBar: MenuBarReading = .unknown,
+        menus: [CGRect]? = nil
     ) {
         self.id = id
         self.frame = frame
@@ -59,6 +63,7 @@ public struct ScreenDescriptor: Equatable, Sendable {
         self.name = name
         self.isActive = isActive
         self.menuBar = menuBar
+        self.menus = menus
     }
 
     /// What this display is, from what the system reports about it. Never
@@ -295,18 +300,30 @@ public struct IslandPlacement: Equatable, Sendable {
     public let presence: IslandPresence
     /// The resting style this display calls for. `nil`: the user's own.
     public var restingStyle: IslandRestingStyle?
+    /// The menus and the status items are known, and leave the room a resting
+    /// Island needs beside its anchor. Never a guess: not knowing is `false`.
+    public var hasRoomBeside = false
 }
 
 /// Pure layout rules for the Island.
 public enum IslandLayout {
     // Notch mode
-    /// Room for the widest resting content: the battery with its bolt and
-    /// three digits.
-    public static let wingWidth: CGFloat = 84
+    /// On each side of the housing at rest: one glyph.
+    public static let earWidth: CGFloat = 28
+    /// What the resting Island adds under the housing.
+    public static let idleEdgeHeight: CGFloat = 4
+    public static let idleLineHeight: CGFloat = 2
+    /// The open Island is at least this much wider than its housing.
+    static let openWidthBesideHousing: CGFloat = 208
     public static let activityWingWidth: CGFloat = 116
     // Floating mode
     public static let floatingIdleWidth: CGFloat = 116
-    public static let floatingCompactWidth: CGFloat = 184
+    public static let floatingTabWidth: CGFloat = 64
+    /// At the very top of a display without a housing: over the menu bar's
+    /// own margin, never over a title.
+    public static let floatingEdge = CGSize(width: 44, height: 5)
+    /// Kept clear between the resting Island and what stands in the menu bar.
+    public static let idleClearance: CGFloat = 8
     public static let floatingActivityWidth: CGFloat = 236
     public static let floatingExpandedTopInset: CGFloat = 12
     // Shared
@@ -403,14 +420,12 @@ public enum IslandLayout {
         let onDemand = mode == .onDemand || chosenBehavior == .onDemand
 
         if let notch = screen.notchRect {
-            let style = restingStyle(
-                for: chosenBehavior, menuBar: screen.menuBar, isMenuBarHidden: screen.isMenuBarHidden,
-                compactMaxX: notch.maxX + wingWidth
-            )
+            let style = restingStyle(for: chosenBehavior, isMenuBarHidden: screen.isMenuBarHidden)
             return IslandPlacement(
                 screenID: screen.id, mode: .notch, screenFrame: screen.frame,
                 anchor: notch, backingScale: screen.backingScale,
-                presence: onDemand ? .onDemand : .resting, restingStyle: style
+                presence: onDemand ? .onDemand : .resting, restingStyle: style,
+                hasRoomBeside: hasRoom(for: notch.insetBy(dx: -earWidth, dy: 0), on: screen)
             )
         }
         guard mode != .notch else { return nil }
@@ -426,28 +441,35 @@ public enum IslandLayout {
             screenID: screen.id, mode: .floating, screenFrame: screen.frame,
             anchor: anchor, backingScale: screen.backingScale,
             presence: (onDemand || screen.isMenuBarHidden) ? .onDemand : .resting,
-            restingStyle: restingStyle(
-                for: chosenBehavior, menuBar: screen.menuBar, isMenuBarHidden: false,
-                compactMaxX: screen.frame.midX + floatingCompactWidth / 2
+            restingStyle: restingStyle(for: chosenBehavior, isMenuBarHidden: false),
+            hasRoomBeside: hasRoom(
+                for: anchor.insetBy(dx: (floatingIdleWidth - floatingTabWidth) / 2, dy: 0), on: screen
             )
         )
     }
 
+    /// Whether `surface` hides nothing of the menu bar. Both kinds of thing
+    /// that stand there have to be known. An application with many menus
+    /// continues them on the other side of the housing, so every title counts,
+    /// whichever side it is on.
+    static func hasRoom(for surface: CGRect, on screen: ScreenDescriptor) -> Bool {
+        guard !screen.isMenuBarHidden, let menus = screen.menus, !menus.isEmpty,
+              let statusMinX = screen.menuBar.statusItemsMinX
+        else { return false }
+        let left = surface.minX - idleClearance, right = surface.maxX + idleClearance
+        return statusMinX >= right && !menus.contains { $0.maxX > left && $0.minX < right }
+    }
+
     /// What a display asks of the resting Island. `nil` leaves the choice to
     /// the user's "At rest" setting.
-    ///
-    /// The application menus on the other side of the bar cannot be measured
-    /// without the Accessibility permission: `quiet` is the answer for them.
     static func restingStyle(
-        for behavior: IslandDisplayBehavior, menuBar: MenuBarReading, isMenuBarHidden: Bool, compactMaxX: CGFloat
+        for behavior: IslandDisplayBehavior, isMenuBarHidden: Bool
     ) -> IslandRestingStyle? {
         switch behavior {
         case .compact: return .compact
         case .quiet: return .minimal
         case .automatic, .onDemand, .off:
-            if isMenuBarHidden { return .minimal }
-            if let minX = menuBar.statusItemsMinX, minX < compactMaxX + housingGap { return .minimal }
-            return nil
+            return isMenuBarHidden ? .minimal : nil
         }
     }
 
@@ -460,6 +482,7 @@ public enum IslandLayout {
         for state: IslandState,
         resting: IslandRestingStyle,
         placement: IslandPlacement,
+        idle: IslandIdleForm = .edge,
         expandedBodyHeight: CGFloat = IslandLayout.expandedBodyHeight
     ) -> CGSize {
         let anchor = placement.anchor
@@ -467,14 +490,18 @@ public enum IslandLayout {
         switch (state, placement.mode) {
         case (.disabled, _), (.hidden, _):
             return .zero
-        case (.idle, _):
+        case (.idle, .notch):
             raw = anchor.size
+        case (.idle, .floating):
+            raw = floatingEdge
         case (.compact, .notch):
-            raw = CGSize(width: anchor.width + 2 * wingWidth, height: anchor.height)
+            raw = idle == .beside
+                ? CGSize(width: anchor.width + 2 * earWidth, height: anchor.height)
+                : CGSize(width: anchor.width, height: anchor.height + idleEdgeHeight)
         case (.compact, .floating):
-            raw = CGSize(width: floatingCompactWidth, height: anchor.height)
+            raw = idle == .beside ? CGSize(width: floatingTabWidth, height: anchor.height) : floatingEdge
         case (.hover, _):
-            let base = size(for: resting == .compact ? .compact : .idle, resting: resting, placement: placement)
+            let base = size(for: resting == .compact ? .compact : .idle, resting: resting, placement: placement, idle: idle)
             raw = CGSize(width: base.width + hoverGrowth.width, height: base.height + hoverGrowth.height)
         case (.activity, .notch):
             raw = CGSize(width: anchor.width + 2 * activityWingWidth, height: anchor.height + 2)
@@ -555,7 +582,7 @@ public enum IslandLayout {
 
     static func expandedSurfaceWidth(for placement: IslandPlacement) -> CGFloat {
         guard placement.mode == .notch else { return expandedWidth }
-        return max(expandedWidth, placement.anchor.width + 2 * wingWidth + 40)
+        return max(expandedWidth, placement.anchor.width + openWidthBesideHousing)
     }
 
     /// Height of the open content below the top inset: header, widget area and padding.
@@ -623,8 +650,7 @@ public enum IslandLayout {
 
     // MARK: Where content goes
 
-    /// The two strips of a collapsed surface (compact, activity) that carry
-    /// content, in screen coordinates. In notch mode they lie on either side
+    /// The two strips of a collapsed surface that carry content, in screen coordinates. In notch mode they lie on either side
     /// of the housing and never under it; in floating mode they are the two
     /// halves of the tab.
     public static func sideFrames(

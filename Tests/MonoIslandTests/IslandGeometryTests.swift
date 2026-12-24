@@ -260,11 +260,11 @@ struct IslandGeometryTests {
         #expect(IslandLayout.expandedContentFrame(for: .zero, placement: notch) == .zero)
     }
 
-    @Test("states grow in order: idle < compact < activity < expanded", arguments: [IslandMode.notch, .floating])
+    @Test("states grow in order: resting < with ears < activity < expanded", arguments: [IslandMode.notch, .floating])
     func ordering(mode: IslandMode) {
         let placement = mode == .notch ? notch : floating
         let idle = IslandLayout.size(for: .idle, resting: .compact, placement: placement)
-        let compact = IslandLayout.size(for: .compact, resting: .compact, placement: placement)
+        let compact = IslandLayout.size(for: .compact, resting: .compact, placement: placement, idle: .beside)
         let activity = IslandLayout.size(for: .activity(sample), resting: .compact, placement: placement)
         let expanded = IslandLayout.size(for: .expanded, resting: .compact, placement: placement)
 
@@ -296,10 +296,14 @@ struct IslandGeometryTests {
         #expect(hoverIdle.width == idle.width + IslandLayout.hoverGrowth.width)
     }
 
-    @Test("compact wings leave the housing clear in notch mode")
-    func wings() {
-        let compact = IslandLayout.size(for: .compact, resting: .compact, placement: notch)
-        #expect(compact.width == 185 + 2 * IslandLayout.wingWidth)
+    @Test("at rest: as wide as the housing with a line under it, or a small ear on each side")
+    func resting() {
+        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: notch) == CGSize(width: 185, height: 36))
+        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: notch, idle: .beside) == CGSize(width: 241, height: 32))
+        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: floating) == IslandLayout.floatingEdge)
+        #expect(IslandLayout.size(for: .compact, resting: .compact, placement: floating, idle: .beside) == CGSize(width: 64, height: 24))
+        // "Nothing" on a display without a housing keeps only what a pointer can find.
+        #expect(IslandLayout.size(for: .idle, resting: .minimal, placement: floating) == IslandLayout.floatingEdge)
     }
 
     @Test("no surface is wider or taller than a small display")
@@ -455,9 +459,15 @@ struct IslandGeometryTests {
         #expect(closing.immediate == expanded)
         #expect(closing.settled == compact)
 
-        // Between two surfaces neither of which contains the other: room for both, then the target.
-        let activity = panel(.activity(sample))
-        let hover = panel(.hover)
+        // From the resting edge, taller than an activity on a housing: room for both, then the target.
+        func onNotch(_ state: IslandState) -> CGRect {
+            IslandLayout.panelFrame(
+                for: IslandLayout.size(for: state, resting: .compact, placement: notch),
+                margin: IslandLayout.panelMargin(for: state), placement: notch
+            )
+        }
+        let activity = onNotch(.activity(sample))
+        let hover = onNotch(.hover)
         let sideways = IslandLayout.panelTransition(from: hover, to: activity)
         #expect(sideways.immediate.contains(hover) && sideways.immediate.contains(activity))
         #expect(sideways.settled == activity)
@@ -497,7 +507,7 @@ struct IslandGeometryTests {
     func sidesClearOfNotch() throws {
         let housing = try #require(Screens.notched.notchRect)
         for state in [IslandState.compact, .hover, .activity(sample)] {
-            let size = IslandLayout.size(for: state, resting: .compact, placement: notch)
+            let size = IslandLayout.size(for: state, resting: .compact, placement: notch, idle: .beside)
             let surface = IslandLayout.frame(for: size, placement: notch)
             let sides = IslandLayout.sideFrames(for: size, placement: notch)
             #expect(!sides.leading.intersects(housing))
@@ -505,7 +515,7 @@ struct IslandGeometryTests {
             #expect(sides.leading.maxX <= housing.minX)
             #expect(sides.trailing.minX >= housing.maxX)
             #expect(surface.contains(sides.leading) && surface.contains(sides.trailing))
-            #expect(sides.leading.width > 30 && sides.trailing.width > 30)
+            #expect(sides.leading.width >= 22 && sides.trailing.width >= 22)
         }
     }
 

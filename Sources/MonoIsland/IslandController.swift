@@ -20,6 +20,8 @@ public final class IslandModel {
     /// What another part of MONO shows in place of everything, for a moment:
     /// a drop target while files are dragged over the Island.
     public internal(set) var overlay: IslandOverlay?
+    /// Where the resting Island shows its mark.
+    public internal(set) var idleForm: IslandIdleForm = .edge
     /// The widget whose detail is shown in place of the tiles, if any.
     public internal(set) var detailWidgetID: IslandWidgetID?
     /// The page of widgets on screen, when there are several.
@@ -51,14 +53,14 @@ public final class IslandModel {
     public func debugSelectDetail(_ id: IslandWidgetID?) { onSelectDetail?(id) }
     #endif
 
-    /// What sits on each side of the resting Island. Only widgets that have
-    /// something to show are candidates.
-    public var compactSlots: (leading: IslandWidgetID?, trailing: IslandWidgetID?) {
-        IslandComposer.compactSlots(widgets.map {
+    /// The mark of what is under way, for the resting Island. Only widgets
+    /// that have something to show are candidates.
+    public var idleMark: IslandIdleMark? {
+        widget(IslandComposer.idleWidget(widgets.map {
             IslandComposer.CompactCandidate(
                 id: $0.id, presence: $0.availability.isAvailable ? $0.compactPresence : .none
             )
-        })
+        }))?.idleMark
     }
 
     public func widget(_ id: IslandWidgetID?) -> (any IslandWidget)? {
@@ -95,6 +97,8 @@ public struct IslandEnvironment {
     public var escapeMonitor: any IslandEscapeKeyMonitoring
     /// Says when the user turned to something else, while Escape is held.
     public var attentionMonitor: any IslandAttentionMonitoring
+    /// Where the menus are, so that the resting Island never hides one.
+    public var menus: any IslandMenuLocating = UnknownMenus()
     /// The app's in-app motion and transparency preferences (MONO Control ▸
     /// Appearance). The system accessibility settings apply in any case.
     public var motionPreference: @MainActor () -> MonoMotionPreference = { .system }
@@ -277,6 +281,8 @@ public final class IslandController {
             observeContinuously { [registry, settings] in
                 for widget in registry.widgets {
                     _ = widget.span
+                    _ = widget.compactPresence
+                    _ = widget.idleMark
                     _ = widget.availability
                     _ = widget.expandedHeight(for: settings.density)
                 }
@@ -296,6 +302,7 @@ public final class IslandController {
         ]
 
         if environment.observesSystemEvents { installSystemObservers() }
+        environment.menus.start { [weak self] in self?.refreshPlacement() }
 
         syncWidgets()
         model.placement = currentPlacement()
@@ -331,6 +338,7 @@ public final class IslandController {
         powerListener = nil
         syncPowerHold()
         power.unbind()
+        environment.menus.stop()
 
         for observation in observations { observation.cancel() }
         observations = []
@@ -539,6 +547,7 @@ public final class IslandController {
         }
 
         let items = composedItems
+        let idleForm: IslandIdleForm = placement?.hasRoomBeside == true && model.idleMark != nil ? .beside : .edge
         let inPages = settings.splitsIntoPages
         let pageCount = IslandLayout.pages(items: items, density: density, inPages: inPages).count
         let body = model.overlay.map { IslandLayout.expandedHeaderSpacing + $0.height + IslandLayout.expandedBottomPadding }
@@ -547,11 +556,12 @@ public final class IslandController {
                 placement: placement
             )
         let size = placement.map {
-            IslandLayout.size(for: state, resting: restingStyle, placement: $0, expandedBodyHeight: body)
+            IslandLayout.size(for: state, resting: restingStyle, placement: $0, idle: idleForm, expandedBodyHeight: body)
         } ?? .zero
 
         func commit() {
             if model.restingStyle != restingStyle { model.restingStyle = restingStyle }
+            if model.idleForm != idleForm { model.idleForm = idleForm }
             if model.density != density { model.density = density }
             if model.splitsIntoPages != inPages { model.splitsIntoPages = inPages }
             if model.pager.count != pageCount { model.pager.count = pageCount }
@@ -750,7 +760,13 @@ public final class IslandController {
 
     private func currentPlacement() -> IslandPlacement? {
         IslandLayout.placement(
-            screens: environment.screens(),
+            screens: environment.screens().map { screen in
+                var screen = screen
+                // Menus are only known where they were read: another display
+                // has its own copy of them, elsewhere.
+                screen.menus = environment.menus.frames?.filter { screen.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+                return screen
+            },
             mode: settings.displayMode,
             preference: settings.screenPreference,
             behaviors: settings.displayBehaviors
@@ -1019,7 +1035,10 @@ public final class IslandController {
         observe(workspace, NSWorkspace.activeSpaceDidChangeNotification) { $0.activeSpaceDidChange() }
         // Another application in front: its menus can push status items
         // aside, and the display the user works on may have changed.
-        observe(workspace, NSWorkspace.didActivateApplicationNotification) { $0.refreshPlacement() }
+        observe(workspace, NSWorkspace.didActivateApplicationNotification) {
+            $0.refreshPlacement()
+            $0.environment.menus.refresh()
+        }
     }
 
     /// Sleep: back to rest, no timer left, and nothing queued to flood the
@@ -1063,6 +1082,7 @@ public final class IslandController {
             guard !Task.isCancelled, let self else { return }
             self.spaceRecheckTask = nil
             self.refreshPlacement()
+            self.environment.menus.refresh()
             self.reconcilePointer()
         }
     }

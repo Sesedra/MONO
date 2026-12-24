@@ -82,7 +82,7 @@ public struct WindowsPane<Header: View>: View {
         return Section {
             PermissionStateRow(
                 title: "Accessibility",
-                rationale: "macOS requires it to move and resize the windows of other applications. MONO uses it for that only: it does not read what is in your windows or their titles, and does not type or click for you.",
+                rationale: "macOS requires it to move and resize the windows of other applications. With it, the Island also sees where the menus are, so as not to hide them. MONO does not read what is in your windows or their titles, and does not type or click for you.",
                 symbol: "accessibility",
                 state: windows.permission.displayState,
                 action: { windows.openAccessibilitySettings() }

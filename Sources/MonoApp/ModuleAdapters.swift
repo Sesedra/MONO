@@ -6,6 +6,7 @@ import Foundation
 import MonoCommand
 import MonoCore
 import MonoCreative
+import MonoIsland
 import MonoWindows
 
 // Adapters between two features. A feature module never imports another one;
@@ -39,12 +40,18 @@ enum PaletteWindowTarget {
     }
 }
 
+// MARK: - Island → where the menus are
+
+/// The resting Island asks where the menus are; Windows holds the permission
+/// that answers. Read only if it is already granted, never asked for here.
+extension MenuBarMenus: IslandMenuLocating {}
+
 // MARK: - Command → the module that uses a permission
 
 /// What the palette offers when a command is blocked by a missing
 /// permission.
 ///
-/// Accessibility is used by Windows alone, and Windows has its own
+/// Accessibility is asked for by Windows alone, and Windows has its own
 /// explanation, with the permission's real state and the system's request
 /// (the same panel as its `windows.allowAccess` action). While Windows runs,
 /// the palette leads there instead of dropping the user in System Settings.

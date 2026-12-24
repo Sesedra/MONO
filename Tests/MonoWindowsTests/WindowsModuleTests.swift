@@ -334,7 +334,8 @@ struct WindowsModuleActionTests {
                 .split(separator: "\n", omittingEmptySubsequences: false)
                 .map { line in line.range(of: "//").map { String(line[..<$0.lowerBound]) } ?? String(line) }
                 .joined(separator: "\n")
-            for word in forbidden {
+            // The menu reader goes from a menu bar to its titles: their places, not their names.
+            for word in forbidden where !(word == "kAXChildrenAttribute" && file.lastPathComponent == "MenuBarMenus.swift") {
                 #expect(!code.contains(word), "\(file.lastPathComponent) uses \(word)")
             }
         }

@@ -9,40 +9,6 @@ import SwiftUI
 // right on the Island's black and in the menu bar popover alike; the Island
 // provides the tile around them.
 
-// MARK: - Compact
-
-/// The level mark, and the title when the Island gives it room.
-struct NowPlayingCompactView: View {
-    let widget: NowPlayingWidget
-    let context: IslandWidgetContext
-    @Environment(\.islandIsLive) private var isLive
-    @Environment(\.monoReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let state = widget.state
-        HStack(spacing: IslandCompactStyle.glyphSpacing) {
-            // At rest the mark is a still image (uneven bars: something is
-            // playing). It moves only under the pointer.
-            MonoLevelIndicator(isPlaying: state.isPlaying, height: IslandCompactStyle.glyphHeight)
-                .environment(\.monoReduceMotion, reduceMotion || !isLive)
-            if context.width >= 96, let title = state.track?.title {
-                Text(verbatim: title)
-                    .font(IslandCompactStyle.labelFont)
-                    .monoTextColor(.primary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel(state))
-    }
-
-    private func accessibilityLabel(_ state: NowPlayingState) -> Text {
-        guard let title = state.track?.title else { return Text("Now Playing") }
-        return state.isPlaying ? Text("Now playing: \(title)") : Text("Paused: \(title)")
-    }
-}
-
 // MARK: - Expanded
 
 /// Artwork, title and artist, the position in the track, and the transport

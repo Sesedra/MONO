@@ -485,8 +485,6 @@ public struct IslandWidgetPreview: View {
         case tile
         /// The detail that replaces the tiles, with its bar.
         case detail
-        /// One side of the resting Island, `height` tall.
-        case compact(height: CGFloat)
     }
 
     private let widget: any IslandWidget
@@ -494,7 +492,7 @@ public struct IslandWidgetPreview: View {
     private let width: CGFloat
     private let density: IslandDensity
 
-    /// `width` is the outer width of the tile, the detail or the side.
+    /// `width` is the outer width of the tile or the detail.
     public init(widget: any IslandWidget, part: Part = .tile, width: CGFloat, density: IslandDensity = .regular) {
         self.widget = widget
         self.part = part
@@ -520,9 +518,6 @@ public struct IslandWidgetPreview: View {
                     IslandWidgetDetailView(widget: widget, content: view, density: density, onBack: {})
                         .frame(width: width)
                 }
-            case .compact(let height):
-                widget.makeCompactView(context: IslandWidgetContext(density: density, width: width))
-                    .frame(width: width, height: height)
             }
         }
         .monoDensity(density.mono)

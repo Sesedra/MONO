@@ -64,7 +64,6 @@ public final class FlipCalendarWidget: IslandWidget {
 
     public var availability: IslandWidgetAvailability { .available }
     public func expandedHeight(for density: IslandDensity) -> CGFloat { IslandExpressiveTile.height(for: density) }
-    public func makeCompactView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
     public func makeExpandedView(context: IslandWidgetContext) -> AnyView {
         AnyView(FlipCalendarTileView(widget: self, density: context.density))
     }

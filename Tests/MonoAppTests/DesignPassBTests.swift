@@ -248,8 +248,9 @@ struct DesignPassBPaneTests {
         #expect(Set([off.symbol, granted.symbol, refused.symbol, pending.symbol]).count == 4, "a glyph per state, not a colour")
         #expect(pending.detail.contains("no window is moved"))
         #expect(refused.detail.contains("moves nothing"))
-        // Accessibility is Windows' alone, and nothing else is named as using it.
-        #expect(PermissionCopy.users(of: .accessibility) == [.windows])
+        // Windows asks for it; once granted, the Island reads where the menus are (D55).
+        #expect(PermissionCopy.users(of: .accessibility) == [.windows, .island])
+        #expect(PermissionCopy.rationale(for: .accessibility).contains("never their names"))
         for note in [off, granted, refused, pending] {
             #expect(!note.detail.contains("Clipboard") && !note.title.contains("Clipboard"))
         }

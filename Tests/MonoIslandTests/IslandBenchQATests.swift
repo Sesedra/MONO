@@ -87,7 +87,7 @@ struct IslandBenchQATests {
                     let resolved = registry.resolved(order: order, disabled: [])
                     let items = resolved.map { IslandComposer.Item(id: $0.id, span: $0.span, height: $0.expandedHeight(for: .regular)) }
                     let board = IslandLayout.boardHeight(items: items, density: .regular, showsDetail: false)
-                    let slots = IslandComposer.compactSlots(resolved.map {
+                    let mark = IslandComposer.idleWidget(resolved.map {
                         IslandComposer.CompactCandidate(id: $0.id, presence: $0.compactPresence)
                     })
                     let size = IslandLayout.size(
@@ -95,7 +95,7 @@ struct IslandBenchQATests {
                         expandedBodyHeight: IslandLayout.expandedBodyHeight(boardHeight: board)
                     )
                     let frame = IslandLayout.panelFrame(for: size, margin: IslandLayout.expandedPanelMargin, placement: placement)
-                    checksum += frame.height + (slots.leading == nil ? 0 : 1)
+                    checksum += frame.height + (mark == nil ? 0 : 1)
                 }
             } / 1_000)
         }

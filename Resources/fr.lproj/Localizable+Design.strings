@@ -23,7 +23,7 @@
 "No Island on screen. Its widgets are in the menu bar panel." = "Pas d’Island à l’écran. Ses widgets sont dans la barre des menus.";
 "A display with a notch is connected: the Island wraps around its camera housing." = "Un écran à encoche est connecté : l’Island entoure le logement de sa caméra.";
 "No connected display has a notch: the Island is a tab on the top edge of the screen." = "Aucun écran connecté n’a d’encoche : l’Island est un onglet sur le bord supérieur de l’écran.";
-"Drag a widget, or use its arrows, to change the order in the open Island. At rest, the Island shows the two widgets that have the most to say." = "Faites glisser un widget, ou utilisez ses flèches, pour changer l’ordre dans l’Island ouverte. Au repos, l’Island montre les deux widgets qui ont le plus à dire.";
+"Drag a widget, or use its arrows, to change the order in the open Island. At rest, the Island shows a mark for what is under way: charging, music, a timer, an event, the Shelf." = "Faites glisser un widget, ou utilisez ses flèches, pour changer l’ordre dans l’Island ouverte. Au repos, l’Island montre un indicateur de ce qui est en cours : recharge, musique, minuteur, événement, Shelf.";
 "Level, charging and time estimate" = "Niveau, charge et autonomie estimée";
 "Music or Spotify, with controls once allowed" = "Musique ou Spotify, avec les commandes une fois autorisées";
 "Your next event, once Calendar access is allowed" = "Votre prochain événement, une fois l’accès au calendrier autorisé";

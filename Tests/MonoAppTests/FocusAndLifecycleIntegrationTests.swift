@@ -409,7 +409,7 @@ struct PermissionIndependenceIntegrationTests {
 
     @Test("what MONO says about each permission matches who uses it in this version")
     func copy() {
-        #expect(PermissionCopy.users(of: .accessibility) == [.windows])
+        #expect(PermissionCopy.users(of: .accessibility) == [.windows, .island])
         #expect(PermissionCopy.users(of: .calendar) == [.island])
         #expect(PermissionCopy.users(of: .screenRecording) == [.creative] && PermissionCopy.users(of: .inputMonitoring).isEmpty)
         #expect(PermissionCopy.rationale(for: .screenRecording).contains("Used by Creative only"))

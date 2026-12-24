@@ -57,13 +57,13 @@ public enum IslandWidgetSpan: Sendable, Equatable {
     case full
 }
 
-/// Whether a widget wants a place in the resting (compact) Island.
+/// Whether a widget has something to say on the resting Island.
 public enum IslandCompactPresence: Int, Sendable, Comparable {
     /// Nothing to say at rest.
     case none = 0
-    /// Glanceable, shown if there is room (battery, time).
+    /// Worth a glance: charging, files waiting.
     case standard = 1
-    /// Something is happening now (music playing, event imminent).
+    /// Something is happening now (music playing, an event about to start).
     case prominent = 2
 
     public static func < (lhs: IslandCompactPresence, rhs: IslandCompactPresence) -> Bool { lhs.rawValue < rhs.rawValue }
@@ -121,7 +121,7 @@ public struct IslandWidgetAction: Identifiable {
 /// A unit of Island content with its own data source and lifetime.
 ///
 /// Implementations are `@Observable` classes: the Island's views read
-/// `availability`, `span` and `compactPresence` and update when they change.
+/// `availability`, `span`, `compactPresence` and `idleMark` and update when they change.
 ///
 /// Lifetime, driven by the Island:
 /// - `start()` when the widget is enabled and the Island is running. Begin
@@ -142,6 +142,9 @@ public protocol IslandWidget: AnyObject {
     var availability: IslandWidgetAvailability { get }
     var span: IslandWidgetSpan { get }
     var compactPresence: IslandCompactPresence { get }
+    /// The mark of what is under way. Shown while `compactPresence` is not
+    /// `.none` and no other widget is more pressing.
+    var idleMark: IslandIdleMark? { get }
     /// The hue of the widget's tile when it has something to show (decision
     /// D36). `nil`: the sober monochrome tile. The other states are always sober.
     var hue: MonoHue? { get }
@@ -157,8 +160,6 @@ public protocol IslandWidget: AnyObject {
     /// Height of the expanded tile for a density, in points.
     func expandedHeight(for density: IslandDensity) -> CGFloat
 
-    /// A small view for one side of the resting Island: a glyph and a few characters.
-    func makeCompactView(context: IslandWidgetContext) -> AnyView
     /// The tile shown in the expanded Island. Called only when `availability`
     /// is `.available`; the Island draws the other states.
     func makeExpandedView(context: IslandWidgetContext) -> AnyView
@@ -177,6 +178,7 @@ public protocol IslandWidget: AnyObject {
 public extension IslandWidget {
     var span: IslandWidgetSpan { .half }
     var compactPresence: IslandCompactPresence { .none }
+    var idleMark: IslandIdleMark? { nil }
     var hue: MonoHue? { nil }
     var tileFill: Color? { nil }
     var drawsOwnTile: Bool { false }
@@ -351,20 +353,11 @@ public enum IslandComposer {
         return fewest
     }
 
-    /// Chooses what sits left and right in the resting Island. Candidates are
-    /// in the user's order. The most prominent takes the leading side, the
-    /// next the trailing side; ties keep the user's order.
-    public static func compactSlots(
-        _ candidates: [CompactCandidate]
-    ) -> (leading: IslandWidgetID?, trailing: IslandWidgetID?) {
-        let ranked = candidates.enumerated()
-            .filter { $0.element.presence > .none }
-            .sorted {
-                $0.element.presence != $1.element.presence
-                    ? $0.element.presence > $1.element.presence
-                    : $0.offset < $1.offset
-            }
-            .map(\.element.id)
-        return (ranked.first, ranked.dropFirst().first)
+    /// The one widget whose mark the resting Island shows: the most prominent,
+    /// the first in the user's order when two are equal.
+    public static func idleWidget(_ candidates: [CompactCandidate]) -> IslandWidgetID? {
+        var best: CompactCandidate?
+        for candidate in candidates where candidate.presence > (best?.presence ?? .none) { best = candidate }
+        return best?.id
     }
 }

@@ -136,7 +136,7 @@
 "Use Current Position" = "Utiliser la position actuelle";
 
 /* Settings pane */
-"macOS requires it to move and resize the windows of other applications. MONO uses it for that only: it does not read what is in your windows or their titles, and does not type or click for you." = "macOS l’exige pour déplacer et redimensionner les fenêtres des autres applications. MONO ne s’en sert que pour cela : il ne lit ni le contenu de vos fenêtres ni leurs titres, et ne tape ni ne clique à votre place.";
+"macOS requires it to move and resize the windows of other applications. With it, the Island also sees where the menus are, so as not to hide them. MONO does not read what is in your windows or their titles, and does not type or click for you." = "macOS l’exige pour déplacer et redimensionner les fenêtres des autres applications. Avec elle, l’Island voit aussi où sont les menus, pour ne pas les masquer. MONO ne lit ni le contenu de vos fenêtres ni leurs titres, et ne tape ni ne clique à votre place.";
 "MONO is not in the list?" = "MONO n’est pas dans la liste ?";
 "macOS adds it the first time MONO asks. Nothing is granted until you switch it on there." = "macOS l’ajoute la première fois que MONO le demande. Rien n’est accordé tant que vous ne l’activez pas dans cette liste.";
 "Ask macOS…" = "Demander à macOS…";

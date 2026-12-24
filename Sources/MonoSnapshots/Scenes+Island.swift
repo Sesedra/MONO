@@ -31,6 +31,7 @@ extension SnapshotScenes {
 
     private static var rest: [SnapshotScene] {
         [
+            SnapshotScene("island-idle-board", schemes: [.dark], backdrop: Color(red: 0.42, green: 0.45, blue: 0.5), settle: 1.1) { IdleBoard() },
             islandScene("island-compact-floating") { _ in },
             islandScene("island-compact-notch", display: .notched) { _ in },
             // Music playing: the level mark takes the leading side.
@@ -184,6 +185,55 @@ extension SnapshotScenes {
     }
 }
 
+/// Menus that leave room beside the housing.
+private final class SnapshotMenus: IslandMenuLocating {
+    let frames: [CGRect]?
+    init(frame: CGRect) { frames = [frame] }
+    func refresh() {}
+    func start(onChange: @escaping @MainActor () -> Void) {}
+    func stop() {}
+}
+
+/// Every mark, in the four places it can stand (Figma, page 08).
+private struct IdleBoard: View {
+    static let marks: [(String, IslandIdleMark?)] = [
+        ("presence", nil),
+        ("charging", IslandIdleMark(symbolName: "bolt.fill", hue: .energy, label: "")),
+        ("low", IslandIdleMark(symbolName: "battery.25percent", hue: .alert, label: "")),
+        ("music", IslandIdleMark(symbolName: "music.note", hue: .media, label: "")),
+        ("timer", IslandIdleMark(symbolName: "timer", hue: .focus, label: "")),
+        ("event", IslandIdleMark(symbolName: "calendar", hue: .network, label: "")),
+        ("shelf", IslandIdleMark(symbolName: "tray.and.arrow.down", hue: .shelf, label: "")),
+    ]
+    private let islands: [[SnapshotIsland]]
+
+    init() {
+        islands = Self.marks.map { name, mark in
+            [(SnapshotIsland.Display.notched, false), (.notched, true), (.notchless, false), (.notchless, true)].map { display, room in
+                SnapshotIsland(
+                    display: display, battery: SnapshotIsland.onBattery,
+                    extraWidgets: [SnapshotWidget(name, title: name, symbol: "circle", priority: 99, compact: mark == nil ? .none : .prominent, mark: mark)],
+                    roomBeside: room
+                ) { _ in }
+            }
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: MonoSpacing.md) {
+            ForEach(islands.indices, id: \.self) { row in
+                HStack(alignment: .top, spacing: MonoSpacing.lg) {
+                    ForEach(islands[row].indices, id: \.self) { column in
+                        IslandSurface(model: islands[row][column].controller.model)
+                            .frame(width: column < 2 ? 250 : 80, height: 40, alignment: .top)
+                    }
+                }
+            }
+        }
+        .padding(MonoSpacing.lg)
+    }
+}
+
 /// A running Island with no window, for renders.
 @MainActor
 final class SnapshotIsland {
@@ -233,7 +283,7 @@ final class SnapshotIsland {
     private let display: Display
 
     init(
-        display: Display, battery: BatteryState, extraWidgets: [any IslandWidget],
+        display: Display, battery: BatteryState, extraWidgets: [any IslandWidget], roomBeside: Bool = false,
         configure: (IslandSettings) -> Void
     ) {
         self.display = display
@@ -245,13 +295,15 @@ final class SnapshotIsland {
         registry.register(BatteryWidget(feed: feed))
         registry.register(SystemGlanceWidget())
         for widget in extraWidgets { registry.register(widget) }
-        let screen = display.descriptor
+        var screen = display.descriptor
+        screen.menuBar = .items(minX: 1200)
+        var environment = IslandEnvironment(
+            screens: { [screen] }, power: SnapshotPower(battery), sampler: SystemSampler(),
+            presentsPanel: false, observesSystemEvents: false
+        )
+        if roomBeside { environment.menus = SnapshotMenus(frame: CGRect(x: 10, y: screen.frame.maxY - 24, width: 300, height: 22)) }
         controller = IslandController(
-            settings: settings,
-            environment: IslandEnvironment(
-                screens: { [screen] }, power: SnapshotPower(battery), sampler: SystemSampler(),
-                presentsPanel: false, observesSystemEvents: false
-            ),
+            settings: settings, environment: environment,
             widgets: registry, power: feed
         )
         controller.start()
@@ -409,13 +461,14 @@ private final class SnapshotWidget: IslandWidget {
     let span: IslandWidgetSpan
     let availability: IslandWidgetAvailability
     let compactPresence: IslandCompactPresence
+    let idleMark: IslandIdleMark?
     let unlockAction: IslandWidgetAction?
     private let sample: (String, String)?
 
     init(
         _ id: String, title: String, symbol: String, priority: Int,
         span: IslandWidgetSpan = .half, availability: IslandWidgetAvailability = .available,
-        compact: IslandCompactPresence = .none, unlock: IslandWidgetAction? = nil,
+        compact: IslandCompactPresence = .none, mark: IslandIdleMark? = nil, unlock: IslandWidgetAction? = nil,
         sample: (String, String)? = nil
     ) {
         self.id = IslandWidgetID(rawValue: id)
@@ -425,16 +478,9 @@ private final class SnapshotWidget: IslandWidget {
         self.span = span
         self.availability = availability
         compactPresence = compact
+        idleMark = mark
         unlockAction = unlock
         self.sample = sample
-    }
-
-    func makeCompactView(context: IslandWidgetContext) -> AnyView {
-        AnyView(HStack(spacing: 5) {
-            Image(systemName: symbolName).font(.system(size: 11, weight: .medium))
-            Text(verbatim: sample?.0 ?? title).font(MonoFont.metric(size: 12)).lineLimit(1)
-        }
-        .foregroundStyle(MonoColor.islandTextPrimary))
     }
 
     func makeExpandedView(context: IslandWidgetContext) -> AnyView {

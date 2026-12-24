@@ -130,7 +130,6 @@ extension SnapshotScenes {
                 return HStack(spacing: 0) {
                     WidgetTilePreview(widget: resting, width: 193)
                     WidgetTilePreview(widget: calendar(18), width: 193)
-                    IslandWidgetPreview(widget: resting, part: .compact(height: 32), width: 80)
                 }
                 .padding(MonoSpacing.sm)
                 .environment(\.monoReduceMotion, true)
@@ -232,8 +231,6 @@ extension SnapshotScenes {
                         HStack(spacing: MonoSpacing.sm) {
                             WidgetTilePreview(widget: widget, width: 189)
                             WidgetTilePreview(widget: widget, width: 386)
-                            IslandWidgetPreview(widget: widget, part: .compact(height: 32), width: 74)
-                                .background(MonoColor.islandFill, in: MonoRadius.shape(MonoRadius.sm))
                             Text(verbatim: name).font(MonoFont.caption).foregroundStyle(MonoColor.islandTextSecondary)
                                 .frame(width: 130, alignment: .leading)
                         }
@@ -315,15 +312,6 @@ extension SnapshotScenes {
                 }
             }
         })
-        scenes.append(SnapshotScene("widget-nowplaying-compact", schemes: [.dark], backdrop: .black) {
-            VStack(alignment: .leading, spacing: MonoSpacing.md) {
-                WidgetCompactPreview(label: "playing, wide", widget: WidgetSamples.nowPlaying(state(.playing, access: .granted)), width: 150)
-                WidgetCompactPreview(label: "playing, notch wing", widget: WidgetSamples.nowPlaying(state(.playing, access: .granted)), width: 62)
-                WidgetCompactPreview(label: "paused", widget: WidgetSamples.nowPlaying(state(.paused, access: .granted)), width: 150)
-                WidgetCompactPreview(label: "nothing playing", widget: WidgetSamples.nowPlaying(.nothing), width: 62)
-            }
-            .padding(MonoSpacing.lg)
-        })
         return scenes
     }
 
@@ -377,15 +365,6 @@ extension SnapshotScenes {
                     )
                 }
             }
-        })
-        scenes.append(SnapshotScene("widget-calendar-compact", schemes: [.dark], backdrop: .black) {
-            VStack(alignment: .leading, spacing: MonoSpacing.md) {
-                WidgetCompactPreview(label: "clock (locked)", widget: WidgetSamples.calendar(.notDetermined, []), width: 62)
-                WidgetCompactPreview(label: "clock (event later)", widget: WidgetSamples.calendar(.granted, [event("Design review", in: 130)]), width: 62)
-                WidgetCompactPreview(label: "imminent", widget: WidgetSamples.calendar(.granted, [event("Design review", in: 12)]), width: 62)
-                WidgetCompactPreview(label: "next minute", widget: WidgetSamples.calendar(.granted, [event("Design review", in: 1)]), width: 62)
-            }
-            .padding(MonoSpacing.lg)
         })
         // Both widgets as they would sit in the expanded Island: music on a
         // full row, calendar on half of the next.
@@ -443,23 +422,6 @@ private struct PlayfulStates: View {
             }
         }
         .padding(MonoSpacing.sm)
-    }
-}
-
-/// One side of the resting Island, at a given width, with a caption beside it.
-private struct WidgetCompactPreview: View {
-    let label: String
-    let widget: any IslandWidget
-    let width: CGFloat
-
-    var body: some View {
-        HStack(spacing: MonoSpacing.md) {
-            IslandWidgetPreview(widget: widget, part: .compact(height: 32), width: width)
-                .background(MonoColor.islandFill, in: MonoRadius.shape(MonoRadius.sm))
-            Text(verbatim: "\(label) · presence \(widget.compactPresence)")
-                .font(MonoFont.caption)
-                .foregroundStyle(MonoColor.islandTextSecondary)
-        }
     }
 }
 
