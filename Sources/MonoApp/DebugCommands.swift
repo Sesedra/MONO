@@ -15,6 +15,8 @@ import MonoIsland
 //   mono://debug/burst            three activities at once, to watch arbitration
 //   mono://debug/mode/<auto|notch|floating|onDemand|menuBarOnly>
 //   mono://debug/page/<1, 2…>     turn the pages of the open Island
+//   mono://debug/quickpanel/<open|close>   the menu bar panel
+//   mono://debug/module/<id>/<on|off>      a module's switch
 //   mono://debug/silent/<on|off>
 //   mono://debug/density/<compact|regular|comfortable>
 
@@ -49,6 +51,12 @@ extension AppController {
         case ("page", let raw?):
             guard let page = Int(raw) else { return false }
             services.island.debugShowPage(page - 1)
+        case ("quickpanel", let value?):
+            if value == "open" { _ = debugShowQuickPanel() } else { debugCloseQuickPanel() }
+        case ("module", let raw?):
+            // Exactly what the switch in the quick panel does.
+            guard let on = parts.dropFirst(2).first else { return false }
+            Task { await services.modules.setEnabled(ModuleID(rawValue: raw), on == "on") }
         case ("silent", let value?):
             services.islandSettings.isSilent = value == "on"
         case ("density", let raw?):

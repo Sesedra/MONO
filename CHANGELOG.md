@@ -20,6 +20,10 @@ The first version meant for the public.
 - MONO can now use the network, only for the features you turn on. Earlier versions made no connection.
 - [Sparkle](https://sparkle-project.org) 2.11.1 is the first third-party component.
 
+### Fixed
+
+- The menu bar panel could open with its top above the display. It now opens whole, and scrolls on a display too short for it.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

@@ -36,6 +36,14 @@ check "Command"  command.toggle   command.toggle   400 100
 check "Monitor"  monitor.toggle   monitor.toggle   400 300
 check "Shelf"    shelf.toggle     shelf.toggle     300 200
 check "Creative" creative.open    creative.open    300 200
+# The menu bar panel, in a debug copy only: whole, its top not above the display.
+if [[ "${MONO_BENCH_VARIANT:-release}" == debug ]]; then
+  "$BENCH" url mono://debug/quickpanel/open >/dev/null; sleep 1
+  seen="$("$WORK/winlist" "$PID" | grep '^layer=25 ' | head -1 || true)"
+  "$BENCH" url mono://debug/quickpanel/close >/dev/null; sleep 0.6
+  top="$(sed -nE 's/.* y=(-?[0-9]+) .*/\1/p' <<<"$seen")"; height="$(sed -nE 's/.* h=([0-9]+).*/\1/p' <<<"$seen")"
+  if (( ${top:--1} >= 0 && ${height:-0} >= 300 )); then echo "ok    Menu bar panel: $seen"; else echo "FAIL  Menu bar panel: ${seen:-no window}"; failed=1; fi
+fi
 # The picker needs a window in front and the permission; the explanation needs neither.
 check "Windows explanation" windows.allowAccess windows.allowAccess 300 150
 [[ "$("$BENCH" state)" != hidden* ]] || { echo "FAIL  Island is hidden"; failed=1; }

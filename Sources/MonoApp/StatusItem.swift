@@ -80,13 +80,22 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             // Closed at once, without its animation: the quick panel is a
             // key window, and it must be gone before a MONO panel takes the
             // keyboard.
-            surfaces: QuickPanelSurfaces(services: services) { [weak self] in self?.popover?.close() }
+            surfaces: QuickPanelSurfaces(services: services) { [weak self] in self?.popover?.close() },
+            maxHeight: QuickPanelView.maxHeight(on: button.window?.screen ?? NSScreen.main)
         )
         // "Materials: Reduced" and Reduce Transparency: the panel's body is
         // solid. The popover's frame and arrow are the system's (QA-D8).
         .monoSolidWhenReduced()
         .monoEnvironment(motion: services.settings.motion, transparency: services.settings.transparency)
-        popover.contentViewController = NSHostingController(rootView: view)
+        let host = NSHostingController(rootView: view)
+        // The panel follows its content when a switch adds or removes a row.
+        host.sizingOptions = .preferredContentSize
+        popover.contentViewController = host
+        // Its size before it is placed: a popover shown without one is placed
+        // for a guess, then grows upwards from there, its top above the
+        // display (measured on macOS 26.7: 286 points with every module on).
+        host.view.layoutSubtreeIfNeeded()
+        popover.contentSize = host.view.fittingSize
         self.popover = popover
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
@@ -111,31 +120,48 @@ struct QuickPanelView: View {
     let quit: () -> Void
     /// Opens the palette and the layout picker. `nil` in renders.
     var surfaces: QuickPanelSurfaces?
+    /// The panel never needs more than its display: past this its modules scroll.
+    var maxHeight: CGFloat = .infinity
     /// Why the layout picker did not open, when it did not.
     @ViewState private var layoutNotice: String?
 
     static let width: CGFloat = 320
 
+    /// What a display leaves under its menu bar, less the popover's arrow and
+    /// a margin at the bottom.
+    static func maxHeight(on screen: NSScreen?) -> CGFloat {
+        guard let visible = screen?.visibleFrame else { return .infinity }
+        return max(240, visible.height - 32)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
             MonoSeparator()
-            VStack(alignment: .leading, spacing: MonoSpacing.md) {
-                islandGroup
-                clipboardGroup
-                commandGroup
-                windowsGroup
-                monitorGroup
-                shelfGroup
-                creativeGroup
+            ViewThatFits(in: .vertical) {
+                groups
+                ScrollView { groups }
             }
-            .padding(MonoSpacing.md)
             MonoSeparator()
             planned
             MonoSeparator()
             footer
         }
         .frame(width: Self.width)
+        .frame(maxHeight: maxHeight)
+    }
+
+    private var groups: some View {
+        VStack(alignment: .leading, spacing: MonoSpacing.md) {
+            islandGroup
+            clipboardGroup
+            commandGroup
+            windowsGroup
+            monitorGroup
+            shelfGroup
+            creativeGroup
+        }
+        .padding(MonoSpacing.md)
     }
 
     private var header: some View {
