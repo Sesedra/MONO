@@ -114,6 +114,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         services.updates.checkIfDue()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        // A frame remembered from another display may not fit this one.
+        WindowFit.keepOnScreen(window)
     }
 
     private func makeWindow() -> NSWindow {
@@ -289,7 +291,7 @@ struct SettingsDetailView: View {
                     info: services.info, updates: services.updates,
                     setAllowed: { services.setConnected(ConnectedCatalog.updates, $0) }
                 )
-            case .about: AboutPane(info: services.info)
+            case .about: AboutPane(info: services.info, details: { TechnicalDetails.text(info: services.info, island: services.island, mode: services.islandSettings.displayMode) })
             }
         }
         .navigationTitle(Text(LocalizedStringKey(section.title)))

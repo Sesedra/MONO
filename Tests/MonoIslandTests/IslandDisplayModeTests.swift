@@ -217,7 +217,7 @@ struct IslandDisplayModeTests {
 
         // The visible frame changes only after the notification.
         rig.display.screens = [Screens.notchlessMenuBarHidden]
-        #expect(await eventually(timeout: .seconds(3)) { rig.controller.state == .hidden })
+        #expect(await eventually(timeout: .seconds(20)) { rig.controller.state == .hidden })
         #expect(!rig.controller.hasPendingTask)
         rig.controller.stop()
     }

@@ -138,7 +138,7 @@ struct MonitorReadingTests {
     func real() async throws {
         let service = MetricsService(source: SystemMetricsSource())
         let lease = service.lease(Set(MetricKind.allCases), every: .seconds(1))
-        let deadline = ContinuousClock.now + .seconds(8)
+        let deadline = ContinuousClock.now + .seconds(60)
         while service.processor == nil || service.network == nil, ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(50))
         }

@@ -169,7 +169,7 @@ struct ShelfServiceTests {
 
     @Test("a promise that fails, and one that is never kept, end by themselves and leave no folder")
     func brokenPromises() async throws {
-        rig.promiseTimeout = .milliseconds(120)
+        rig.promiseTimeout = .seconds(3)
         try await rig.start()
         let good = FakePromise(["ok.txt"], .delivers(["ok.txt": "1"]))
         let report = await rig.service.accept(ShelfDropPayload(promises: [

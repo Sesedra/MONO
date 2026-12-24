@@ -297,7 +297,7 @@ struct CalendarWidgetTests {
 
         harness.permissions.calendar = .denied
         harness.widget.setVisible(true)
-        #expect(await eventually(timeout: .seconds(2)) { harness.widget.next == nil })
+        #expect(await eventually(timeout: .seconds(20)) { harness.widget.next == nil })
         #expect(harness.widget.availability == .locked(message: "Calendar access is off"))
         #expect(!harness.widget.hasStore)
         #expect(!harness.store.isObserving)

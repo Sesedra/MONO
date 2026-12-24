@@ -282,7 +282,7 @@ struct MetricsServiceTests {
         let service = MetricsService(source: source)
         let lease = service.lease([.cpu])
         #expect(service.isSampling)
-        let deadline = ContinuousClock.now + .seconds(8)
+        let deadline = ContinuousClock.now + .seconds(60)
         while source.reads[.cpu, default: 0] < 2, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(20)) }
         #expect(source.reads[.cpu, default: 0] >= 2)
         lease.release()

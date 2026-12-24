@@ -834,6 +834,9 @@ private extension URL {
 
 struct AboutPane: View {
     let info: AppInfo
+    /// Read when the button is pressed, never before.
+    let details: @MainActor () -> String
+    @ViewState private var isCopied = false
 
     private static let studied = [
         "boring.notch", "Maccy", "Rectangle", "Stats", "Ice", "DockDoor", "Pika", "Hammerspoon", "Pearcleaner",
@@ -858,6 +861,17 @@ struct AboutPane: View {
                 SettingsValueRow("Version", value: info.version, technical: true)
                 SettingsValueRow("Build", value: info.build, technical: true)
                 SettingsValueRow("Identifier", value: info.bundleIdentifier, technical: true)
+                SettingsRow(
+                    "Technical details",
+                    subtitle: "To report a problem: versions, shapes of the displays, places of MONO's windows. Nothing personal, and nothing is sent.",
+                    symbol: "stethoscope"
+                ) {
+                    Button(isCopied ? "Copied" : "Copy") {
+                        NSPasteboard.general.clearContents()
+                        isCopied = NSPasteboard.general.setString(details(), forType: .string)
+                    }
+                    .buttonStyle(.mono(.secondary))
+                }
             }
 
             Section("Licence") {

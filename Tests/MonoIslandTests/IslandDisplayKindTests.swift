@@ -131,6 +131,19 @@ private enum Attached {
         #expect(MenuBarReading.reading(items: nil, displayFrame: display, primaryTop: 982) == .unknown)
     }
 
+    /// A system that never shows a status item is not in full screen for ever.
+    @Test func noItemIsEvidenceOnlyWhereOneWasSeen() throws {
+        var seen = false
+        #expect(MenuBarReading.trusted([], hasSeenItems: &seen) == nil && !seen)
+        let reading = MenuBarReading.reading(items: MenuBarReading.trusted([], hasSeenItems: &seen), displayFrame: display, primaryTop: 982)
+        let placement = try #require(IslandLayout.placement(screens: [Attached.builtIn(menuBar: reading)], mode: .auto))
+        #expect(placement.presence == .resting, "the Island is there")
+        let item = CGRect(x: 1300, y: 0, width: 30, height: 33)
+        #expect(MenuBarReading.trusted([item], hasSeenItems: &seen) == [item] && seen)
+        #expect(MenuBarReading.trusted([], hasSeenItems: &seen) == [], "seen before, gone now: hidden")
+        #expect(MenuBarReading.trusted(nil, hasSeenItems: &seen) == nil)
+    }
+
     /// Items elsewhere prove nothing about this display.
     @Test func itemsOnAnotherDisplayAreNotEvidence() {
         let external = CGRect(x: 1512, y: 200, width: 1920, height: 1080)

@@ -140,19 +140,27 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         self.session = session
         let window = self.window ?? makeWindow()
         self.window = window
-        window.contentViewController = NSHostingController(rootView: OnboardingView(
+        let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? CGRect(origin: .zero, size: OnboardingView.size)
+        let frame = WindowFit.centred(OnboardingView.size, in: visible)
+        let hosting = NSHostingController(rootView: OnboardingView(
             services: services,
             initialStep: step,
+            height: frame.height,
             onStepChange: { session.didShow($0) },
             finish: { [weak self] in
                 session.userFinished()
                 self?.window?.close()
             }
         ))
-        window.setContentSize(OnboardingView.size)
+        // This controller owns the frame: SwiftUI must not resize the window.
+        hosting.sizingOptions = []
+        window.contentViewController = hosting
+        // Placed once it has its size, and not before.
+        window.setFrame(frame, display: false)
         session.didShow(step)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        WindowFit.keepOnScreen(window)
     }
 
     /// The tour is already on screen: show it again as it is.
@@ -181,7 +189,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
-        window.center()
         window.delegate = self
         return window
     }
@@ -229,6 +236,8 @@ struct OnboardingView: View {
     /// Told each step the user arrives at, so an interrupted tour can resume there.
     var onStepChange: (OnboardingStep) -> Void = { _ in }
     let finish: () -> Void
+    /// That of the window: less than `size` on a small display.
+    private let height: CGFloat
     @ViewState private var step: OnboardingStep
     @ViewState private var isMovingForward = true
     @Environment(\.monoReduceMotion) private var reduceMotion
@@ -236,10 +245,12 @@ struct OnboardingView: View {
     init(
         services: AppServices,
         initialStep: OnboardingStep = .welcome,
+        height: CGFloat = OnboardingView.size.height,
         onStepChange: @escaping (OnboardingStep) -> Void = { _ in },
         finish: @escaping () -> Void
     ) {
         self.services = services
+        self.height = height
         self.onStepChange = onStepChange
         self.finish = finish
         _step = ViewState(initialValue: initialStep)
@@ -251,7 +262,7 @@ struct OnboardingView: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                content
+                fitted
                     .id(step)
                     .transition(transition)
             }
@@ -262,9 +273,22 @@ struct OnboardingView: View {
 
             footer
         }
-        .frame(width: Self.size.width, height: Self.size.height)
+        .frame(width: Self.size.width, height: height)
         .background(MonoColor.windowBackground)
+        // The window has no visible title bar: its strip belongs to the tour.
+        .ignoresSafeArea()
         .monoEnvironment(motion: services.settings.motion, transparency: services.settings.transparency)
+    }
+
+    /// On a display too small for the window the step scrolls, at the size it
+    /// was drawn for. The buttons below stay in place.
+    @ViewBuilder
+    private var fitted: some View {
+        if height < Self.size.height {
+            ScrollView { content.frame(height: Self.size.height - 110) }
+        } else {
+            content
+        }
     }
 
     @ViewBuilder

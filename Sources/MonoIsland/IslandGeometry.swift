@@ -108,7 +108,7 @@ public extension ScreenDescriptor {
         // Window server coordinates have their origin at the top left of the
         // primary display.
         let primaryTop = screens.first?.frame.maxY ?? 0
-        let items = MenuBarReading.statusItemFrames()
+        let items = MenuBarReading.trusted(MenuBarReading.statusItemFrames())
         let active = NSScreen.main
         return screens.enumerated().map { index, screen in
             let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
@@ -164,6 +164,24 @@ public enum MenuBarReading: Equatable, Sendable {
         }
         guard let minX = here.map(\.minX).min() else { return .unknown }
         return .items(minX: minX)
+    }
+
+    /// "No status item anywhere" says that the menu bar is hidden only on a
+    /// system where MONO has seen one before. A macOS that keeps them
+    /// elsewhere would otherwise look like full screen for ever, and the
+    /// Island would never rest on a display without a housing (reported on a
+    /// second Mac, 2026-12-24).
+    @MainActor private static var hasSeenItems = false
+
+    @MainActor
+    static func trusted(_ items: [CGRect]?) -> [CGRect]? {
+        trusted(items, hasSeenItems: &hasSeenItems)
+    }
+
+    static func trusted(_ items: [CGRect]?, hasSeenItems: inout Bool) -> [CGRect]? {
+        guard let items else { return nil }
+        if !items.isEmpty { hasSeenItems = true }
+        return items.isEmpty && !hasSeenItems ? nil : items
     }
 
     /// One read of the window list, a few milliseconds at the most. Called

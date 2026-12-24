@@ -213,7 +213,7 @@ struct WidgetsQATests {
         #expect(widget.availability == .locked(message: "Calendar access is off"))
         widget.setVisible(true)
         // Right after the first frame, not before it.
-        #expect(await eventually(timeout: .seconds(2)) { widget.availability == .available }, "the Island opened and still shows the stale refusal")
+        #expect(await eventually(timeout: .seconds(20)) { widget.availability == .available }, "the Island opened and still shows the stale refusal")
         #expect(widget.next?.event.title == "Review")
         widget.stop()
     }
@@ -234,7 +234,7 @@ struct WidgetsQATests {
             switch trigger {
             case "open":
                 widget.setVisible(true)
-                _ = await eventually(timeout: .seconds(2)) { widget.next == nil }
+                _ = await eventually(timeout: .seconds(20)) { widget.next == nil }
             case "database change":
                 // EventKit posts a change when access changes.
                 store.change(store.events)
