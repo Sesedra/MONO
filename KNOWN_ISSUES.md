@@ -50,7 +50,7 @@ This page lists what we know. For each: what happens, who it concerns, what to d
 
 **If you move inside a song in Spotify itself, the Island and the lyrics can stay at the old place** until you pause, play or change song. Allow the controls of Spotify on the Island (macOS asks for the Automation permission): MONO then reads the position every two seconds while you look at it.
 
-**The memory MONO uses rises very slowly** when the Island is opened and closed a great many times: a few kilobytes each time at most. Quitting MONO frees it.
+**The memory MONO uses rises very slowly** when the Island is used a great deal: about 4 MB after a thousand long uses, measured by a program over 600 of them. We have not found why yet. Quitting MONO frees it.
 
 **With several displays, full screen is not always noticed** on the display you are not typing on. Choose another display for the Island, or hide it from the menu bar panel.
 
