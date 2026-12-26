@@ -30,6 +30,10 @@ This page lists what we know. For each: what happens, who it concerns, what to d
 
 ## Installation and updates
 
+**This version has been installed by hand on one Mac only**, the maintainer's. Downloading it, answering macOS and opening it on a second Mac has not been tried yet. If something stops you, tell us at which step, with the words macOS used.
+
+**Updates from inside MONO are not open yet.** They worked in a rehearsal on one Mac, not yet over the Internet on a second one. Until then MONO answers that the list of versions could not be read: that is expected. Install a new version by hand from the Releases page; your settings and data stay.
+
 **macOS says that it cannot verify MONO.** Everyone who downloads it, once per download. MONO is not notarised, so this is expected: [how to open it](README.md#install). If macOS says that MONO *is damaged*, that is not expected: do not open it.
 
 **MONO opened from the disk image cannot update itself.** The same goes for a folder you may not write to, or an account that is not an administrator. Copy MONO to Applications and open that copy.
