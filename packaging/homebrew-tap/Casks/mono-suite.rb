@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Filled in by scripts/release/cask.sh in MONO's repository. While the checksum
-# is all zeros, no version has been released and this cask cannot install.
+# The version and the checksum are written by scripts/release/cask.sh in MONO's
+# repository. A checksum of zeros means that no version is released yet.
 cask "mono-suite" do
   version "0.5.0-beta.2,501"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
@@ -12,7 +12,8 @@ cask "mono-suite" do
   desc "Menu bar utility suite with an Island, clipboard history and window layouts"
   homepage "https://github.com/Sesedra/MONO"
 
-  # MONO updates itself (Sparkle), when the user has allowed it.
+  # MONO holds an updater (Sparkle), off until the user turns it on. Homebrew
+  # then compares the version really installed, and never puts an older one back.
   auto_updates true
   depends_on macos: :sonoma
 
@@ -31,13 +32,20 @@ cask "mono-suite" do
     "~/Library/Application Support/MONO",
     "~/Library/Caches/studio.sedra.mono",
     "~/Library/HTTPStorages/studio.sedra.mono",
+    "~/Library/HTTPStorages/studio.sedra.mono.binarycookies",
     "~/Library/Preferences/app.mono.MONO.plist",
     "~/Library/Preferences/studio.sedra.mono.plist",
+    "~/Library/Saved Application State/studio.sedra.mono.savedState",
   ]
 
   caveats <<~EOS
-    MONO is not notarised by Apple. The first time, macOS will not open it:
-    open it once, click Done, then System Settings > Privacy & Security >
-    Open Anyway. Nothing else needs to be turned off.
+    MONO is a beta and is not notarised by Apple: Apple has not checked it.
+    The first time, macOS says that it cannot verify it and does not open it.
+      1. Open MONO once from Applications, and click Done (not Move to Trash).
+      2. Within the hour: System Settings > Privacy & Security > Security >
+         Open Anyway, then confirm with your password.
+    Nothing needs to be turned off. If macOS says "damaged" instead, do not
+    open it, and report it:
+      https://github.com/Sesedra/MONO/issues/new/choose
   EOS
 end

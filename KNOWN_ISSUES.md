@@ -1,19 +1,31 @@
 # Known issues
 
-**MONO is a beta. It is not a stable version.** It is not notarised by Apple. Version 0.5.0-beta.2 has been tried by hand by one person on one Mac: a MacBook Pro M1 Pro with a notch, on macOS 26.7. Everywhere else, expect surprises, and keep what matters to you in another place too.
+**MONO is a beta. It is not a stable version.** It is not notarised by Apple. One person uses it by hand, on one Mac: a MacBook Pro M1 Pro with a notch, on macOS 26.7. Everywhere else, expect surprises, and keep what matters to you in another place too.
 
 This page lists what we know. For each: what happens, who it concerns, what to do meanwhile. If yours is not here, use MONO Control ▸ About ▸ **Report a Problem**, or [the form](https://github.com/Sesedra/MONO/issues/new/choose).
 
-## Not tried by a person yet
+## Who has tried what
+
+"Automatically" means that a program did it, on a computer nobody was looking at. It finds crashes and wrong results, not what a person would notice.
+
+| | |
+| --- | --- |
+| **By a person** | One MacBook Pro M1 Pro, its own display, macOS 26.7 |
+| **Automatically only** | Macs with an Intel processor, and macOS 15: MONO starts on GitHub's machines. The tests also pass on GitHub's machines with macOS 26, both processors |
+| **Never** | macOS 14: MONO is built for it and has never been started on it |
+
+### Not tried by a person yet
 
 | Where | What we know | What helps |
 | --- | --- | --- |
 | Macs with an Intel processor | MONO starts and its tests pass on GitHub's machines, except one that is skipped there. Nobody has used it by hand; the question asked by "Clear History" has not been seen | Tell us, with the form "It works (or not) on my Mac" |
-| macOS 15 | MONO starts on GitHub's machines, no more | Same |
-| macOS 14 | Never started. MONO is built for it | Same |
+| macOS 15 | MONO starts on GitHub's machines (15.8, both processors), no more | Same |
+| macOS 14 | Never started | Same |
 | Several displays, an external display, the lid closed | Simulated only | Choose the display in MONO Control ▸ Island. If the Island goes to the wrong place, attach the technical details to your report |
-| Macs without a notch | On one of them the Island was missing and MONO's window opened under the menu bar. Corrected, not confirmed on that Mac | Same |
-| Sleep and wake, launch at login | Simulated only | Quit MONO and open it again |
+| Macs without a notch | An earlier version was opened on one of them: the Island was missing and MONO's window opened under the menu bar. Corrected, not confirmed on that Mac | Same |
+| Spotify | Never tried with the real application: tested with imitations of its messages | Tell us what works and what does not: title, position, play and pause |
+| Lyrics files (LRC, TXT) and their timing | Tested automatically. Nobody has told us yet how well the words follow the voice | Shift them with the small clock, and tell us if that is not enough |
+| Sleep and wake, launch at login | Simulated, and one real sleep that nobody watched | Quit MONO and open it again |
 | VoiceOver | Labels and announcements are written. Nobody has listened to them | Tell us what you hear |
 
 ## Installation and updates
@@ -31,6 +43,14 @@ This page lists what we know. For each: what happens, who it concerns, what to d
 **Without a notch, the thin line at the top can be over a menu** when an application has menus as far as the middle of the display: resting the pointer there opens the Island. With the Accessibility permission, MONO sees it and takes the line away. Without it, choose *On click* or *On demand* in MONO Control ▸ Island.
 
 **Music: only Music and Spotify appear.** macOS offers no public way to read browsers, Podcasts, TV or other players. Nothing to do.
+
+**Apple Music shows the lyrics of a song, and MONO does not.** Music gives other applications only the text stored with a song, not the words Apple Music streams. Import an LRC or TXT file for that song; it stays on your Mac.
+
+**No lyrics with Spotify.** Spotify gives none to other applications. A file you import works there too.
+
+**If you move inside a song in Spotify itself, the Island and the lyrics can stay at the old place** until you pause, play or change song. Allow the controls of Spotify on the Island (macOS asks for the Automation permission): MONO then reads the position every two seconds while you look at it.
+
+**The memory MONO uses rises very slowly** when the Island is opened and closed a great many times: a few kilobytes each time at most. Quitting MONO frees it.
 
 **With several displays, full screen is not always noticed** on the display you are not typing on. Choose another display for the Island, or hide it from the menu bar panel.
 

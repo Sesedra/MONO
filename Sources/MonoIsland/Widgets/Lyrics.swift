@@ -44,7 +44,8 @@ public struct LyricsDocument: Equatable, Sendable {
                 if let time = Self.time(tag) {
                     times.append(time)
                 } else if tag.lowercased().hasPrefix("offset:"), let value = Double(tag.dropFirst(7).trimmingCharacters(in: .whitespaces)) {
-                    offset = value / 1000
+                    // "inf" is a number too, and no clock can wait for it.
+                    if abs(value) < 86_400_000 { offset = value / 1000 }
                 } else if !Self.isMetadata(tag) {
                     break // "[Chorus]" is part of the words.
                 }

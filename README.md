@@ -4,7 +4,7 @@
 
 MONO Suite, MONO for short, is a menu bar application for the Mac. It gathers small tools that people usually install one by one: a panel around the notch, a clipboard history, a launcher, window placement, a system monitor, a shelf for files, colours and screenshots. You turn on what you want; what is off does not run.
 
-MONO is an independent, open source project created by **Sedra Rabe**, in Madagascar. It is written in Swift with SwiftUI and AppKit. No web view, no account, no telemetry, no advertising, no subscription.
+It is an independent, free and open source project, created by **Sedra Rabe** in Madagascar. It is written in Swift with SwiftUI and AppKit. No web view, no account, no telemetry, no advertising, no subscription.
 
 > **Status: public beta (0.5.0-beta.2).** It is not a stable version. It has been tried by hand on one Mac and is tested automatically; several things have not been checked by enough people on enough machines: see [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 

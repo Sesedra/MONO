@@ -98,6 +98,10 @@ private final class Source: NowPlayingSource {
         )
         onChange?(state, .trackStarted)
     }
+    func quit() {
+        state = .nothing
+        onChange?(state, .updated)
+    }
 }
 
 @MainActor
@@ -128,6 +132,22 @@ struct LyricsImportTests {
         widget.removeImportedLyrics()
         #expect(await eventually { isReady(widget) && widget.shownLyrics.origin == .player })
         widget.stop()
+    }
+
+    @Test("the player's words are not kept once the song is gone, nor once the widget stops")
+    func dropped() async {
+        let source = Source()
+        source.words = "Words of the player"
+        for stops in [false, true] {
+            let widget = NowPlayingWidget(source: source)
+            widget.start()
+            source.play("a")
+            if !widget.showsLyrics { widget.toggleLyrics() }
+            #expect(await eventually { isReady(widget) })
+            if stops { widget.stop() } else { source.quit() }
+            #expect(widget.lyrics == .none)
+            widget.stop()
+        }
     }
 
     @Test("a file chosen while the song changes goes to the song that was on screen")
@@ -287,11 +307,15 @@ struct LyricsStageTests {
             view.layoutSubtreeIfNeeded()
         }
 
-        func play(at seconds: TimeInterval, isPlaying: Bool = true) {
-            view.show(document, state: NowPlayingState(
-                player: .music, status: isPlaying ? .playing : .paused, track: NowPlayingTrack(identity: "a", title: "a", duration: 200),
+        func state(at seconds: TimeInterval, isPlaying: Bool = true, duration: TimeInterval = 200) -> NowPlayingState {
+            NowPlayingState(
+                player: .music, status: isPlaying ? .playing : .paused, track: NowPlayingTrack(identity: "a", title: "a", duration: duration),
                 position: PlaybackPosition(seconds: seconds, measuredAt: time), controlAccess: .granted
-            ))
+            )
+        }
+
+        func play(at seconds: TimeInterval, isPlaying: Bool = true) {
+            view.show(document, state: state(at: seconds, isPlaying: isPlaying))
         }
     }
 
@@ -405,6 +429,58 @@ struct LyricsStageTests {
             windowNumber: rig.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0
         )))
         #expect(sought == [2], "the first line, written at 1, is sung at 2")
+    }
+
+    @Test("shorter words take the place of longer ones already far along, playing or paused", arguments: [true, false])
+    func shorterWords(isPlaying: Bool) throws {
+        let rig = try Rig()
+        defer { rig.window.close() }
+        // The last of five lines, then a file of two: the next song, or the
+        // same one with the user's file, at the same place.
+        rig.play(at: 120, isPlaying: isPlaying)
+        #expect(rig.view.current == 4)
+        let short = try #require(LyricsDocument("[00:01.00]One\n[00:03.00]Two"))
+        for (seconds, line) in [(120.0, 1), (0, -1)] {
+            rig.view.show(rig.document, state: rig.state(at: 120, isPlaying: isPlaying))
+            rig.view.show(short, state: rig.state(at: seconds, isPlaying: isPlaying))
+            #expect(rig.view.current == line)
+        }
+        // One line less: the line before the old one is now the last.
+        let four = try #require(LyricsDocument("[00:01.00]One\n[00:03.00]Two\n[00:05.00]Three\n[00:07.00]Four"))
+        rig.view.show(rig.document, state: rig.state(at: 120, isPlaying: isPlaying))
+        rig.view.show(four, state: rig.state(at: 120, isPlaying: isPlaying))
+        #expect(rig.view.current == 3)
+    }
+
+    @Test("a shift no song has is not obeyed", arguments: ["-inf", "inf", "nan", "-1e300", "1e300"])
+    func impossibleOffset(offset: String) throws {
+        let document = try #require(LyricsDocument("[offset:\(offset)]\n[00:01.00]One\n[00:03.00]Two"))
+        #expect(document.lines.map(\.time) == [1, 3])
+        let rig = try Rig()
+        defer { rig.window.close() }
+        rig.view.show(document, state: rig.state(at: 1.5))
+        #expect(rig.view.current == 0 && rig.view.alarms == 1)
+    }
+
+    @Test("a song at its end rings no more: a line written after it never comes")
+    func pastTheEnd() async throws {
+        let rig = try Rig()
+        defer { rig.window.close() }
+        let document = try #require(LyricsDocument("[00:01.00]One\n[03:20.16]Never"))
+        rig.view.show(document, state: rig.state(at: 200))
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(rig.view.current == 0 && rig.view.alarms == 0)
+    }
+
+    @Test("a move far in the song does not lay out the lines in between")
+    func farMove() throws {
+        let rig = try Rig()
+        defer { rig.window.close() }
+        let long = try #require(LyricsDocument((0..<1_000).map { "[\($0 / 60):\($0 % 60)]Line \($0)" }.joined(separator: "\n")))
+        rig.view.show(long, state: rig.state(at: 1, duration: 2_000))
+        rig.view.show(long, state: rig.state(at: 900, duration: 2_000))
+        #expect(rig.view.current == 900)
+        #expect(rig.view.measuredLines < 40)
     }
 
     @Test("VoiceOver reads the line being sung")

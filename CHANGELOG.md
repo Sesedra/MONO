@@ -4,7 +4,7 @@ Notable changes to MONO. The format follows [Keep a Changelog](https://keepachan
 
 Versions 0.1.0 to 0.4.0 were never published: they are listed so that the history of the software is known. Their detailed history is in a private archive.
 
-## [0.5.0-beta.2] - Unreleased
+## [0.5.0-beta.2] - 2026-12-26
 
 The first public version. (0.5.0-beta.1 was used on one Mac and never published.)
 

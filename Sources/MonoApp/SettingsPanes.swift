@@ -859,7 +859,7 @@ struct AboutPane: View {
                         Text(verbatim: "Less apps. More possibilities.")
                             .font(MonoFont.body)
                             .foregroundStyle(MonoColor.textSecondary)
-                        Text("An independent, open source project by Sedra Rabe.")
+                        Text("An independent, free and open source project, created by Sedra Rabe in Madagascar.")
                             .font(MonoFont.caption)
                             .foregroundStyle(MonoColor.textSecondary)
                     }

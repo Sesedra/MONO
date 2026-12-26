@@ -68,6 +68,8 @@ final class LyricsStageView: MonoLoopingView {
     private var shift: TimeInterval = 0
     private var lines: [Int: Line] = [:]
     private var heights: [Int: CGFloat] = [:]
+    /// Lines whose height was asked of the text system, for tests.
+    var measuredLines: Int { heights.count }
     /// The line being sung; -1 before the first.
     private(set) var current = -1
     private var drawnWidth: CGFloat = 0
@@ -111,7 +113,11 @@ final class LyricsStageView: MonoLoopingView {
         self.document = document
         self.state = state
         self.shift = shift
-        if isNew { clear() }
+        if isNew {
+            clear()
+            // The old line may lie beyond the last of these words.
+            current = -1
+        }
         follow(animated: !isNew, holdsLine: !isShifted)
     }
 
@@ -159,6 +165,9 @@ final class LyricsStageView: MonoLoopingView {
         if holdsLine, state.isPlaying, index == current - 1, let start = document.lines[current].time, start - elapsed < 0.6 { index = current }
         place(index, animated: animated && isSeen)
         guard isSeen, state.isPlaying, let next = document.nextChange(after: elapsed) else { return }
+        // At its end the song waits for the player: a line written after it
+        // would ring again and again.
+        if let end = state.track?.duration, let reached = state.elapsed(at: now()), reached >= end { return }
         alarms += 1
         alarm = Task { [weak self] in
             try? await Task.sleep(for: .seconds(next - elapsed + 0.005), tolerance: .milliseconds(8))
@@ -192,7 +201,8 @@ final class LyricsStageView: MonoLoopingView {
             let line = lines[key] ?? make(key)
             let layer = line.layer
             let top = top(of: key, from: anchor)
-            let distance = self.top(of: key, from: oldAnchor) - top
+            // Every line in between is measured: only for a short way.
+            let distance = glides ? self.top(of: key, from: oldAnchor) - top : 0
             let opacity = LyricsStageLayout.opacity(of: key, current: index)
             let scale = key == index ? 1 : LyricsStageLayout.restingScale
             let shown = isNew ? nil : layer.presentation()

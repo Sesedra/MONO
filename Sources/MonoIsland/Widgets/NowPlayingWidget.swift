@@ -283,7 +283,8 @@ public final class NowPlayingWidget: IslandWidget {
     /// the online source; and only while the lyrics are open.
     private func syncLyrics() {
         let wanted = showsLyrics && canShowLyrics ? state.track?.identity : nil
-        guard wanted != lyricsTrack else { return }
+        // Without a track, words still held (the player quit) leave too.
+        guard wanted != lyricsTrack || (wanted == nil && lyrics != .none) else { return }
         lyricsTrack = wanted
         lyricsTask?.cancel()
         lyricsTask = nil

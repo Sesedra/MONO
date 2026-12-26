@@ -71,7 +71,7 @@ offer() { # version, build: makes the image and puts it in the tap
       -e "s|^  version .*|  version \"$1,$2\"|" -e "s|^  sha256 .*|  sha256 \"$sha\"|" \
       -e "s|^  url .*|  url \"file://$WORK/MONO-rehearsal-#{version.csv.first}.dmg\"|" \
       -e "s|app \"MONO.app\"|app \"$NAME.app\"|" \
-      -e "s|studio\\.sedra\\.mono|$ID|g" \
+      -e "s|studio\\.sedra\\.mono|$ID|g" -e "s|app\\.mono\\.MONO|$ID.old|g" \
       -e "s|Application Support/MONO\"|Application Support/$ID\"|" \
       -e '/login_item:/d' -e "s|^\\(  uninstall quit:.*\\),\$|\\1|" \
       "$ROOT/packaging/homebrew-tap/Casks/mono-suite.rb" > "$WORK/tap/Casks/$TOKEN.rb"
@@ -84,6 +84,11 @@ git -C "$WORK/tap" init -q
 offer 0.5.0-beta.1 500
 sed -n '/^cask/,$p' "$WORK/tap/Casks/$TOKEN.rb"
 brew tap "$TAP" "$WORK/tap"
+
+echo "--- what Homebrew thinks of the cask, without the network"
+brew style "$ROOT/packaging/homebrew-tap/Casks/mono-suite.rb"
+brew trust --cask "$CASK" >/dev/null
+brew audit --cask "$CASK" && echo "ok: brew audit"
 
 echo "--- install"
 brew install --cask --appdir="$WORK/apps" "$CASK"

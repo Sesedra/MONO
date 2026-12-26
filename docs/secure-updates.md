@@ -42,7 +42,7 @@ One module imports Sparkle, and `SourceRulesQATests` checks it.
 
 **One list, two channels.** The list of versions (appcast) is one file. An entry marked `beta` is seen only by copies on the beta channel. A test version starts on the beta channel, a final version on the stable one, and the user can change it.
 
-**Addresses.** The list is at `https://mono.sedra.studio/appcast.xml`. It answers 404 until the first release. The files are under `https://github.com/Sesedra/MONO/releases/download/`; GitHub hands the download over to its own file servers. Both are in `MonoProject` and in `Resources/Info.plist`, and a test compares them.
+**Addresses.** The list is at `https://mono.sedra.studio/appcast.xml`. It answers 404 until the owner signs and publishes the first list, which can come after the first release. MONO then says "The list of versions could not be read" to whoever turned the check on, and offers the Releases page. Nothing else happens. The files are under `https://github.com/Sesedra/MONO/releases/download/`; GitHub hands the download over to its own file servers. Both are in `MonoProject` and in `Resources/Info.plist`, and a test compares them.
 
 ## What is locked
 
@@ -115,8 +115,10 @@ Sparkle can also accept a new EdDSA key when the update is a disk image (not a z
 
    ```sh
    scripts/release/appcast.sh --archive dist/release/<version>-<build>/MONO-<version>.zip \
-       --notes notes.md --channel beta --feed site/public/appcast.xml
+       --notes packaging/update-notes.md --channel beta --feed site/public/appcast.xml
    ```
+
+   `packaging/update-notes.md` is the text MONO shows: short, no HTML. macOS asks whether `sign_update` may use the key; that question is for the owner.
 
    The script opens the archive and reads the application in it: identifier, version, build, macOS 14.0, code signature. It refuses a build or a version that does not go up, and a test version on the stable channel. It then signs the file and the list, and verifies both with the public key found in the application, without Sparkle's tools. It publishes nothing.
 4. Publish the file on GitHub first, download it and compare its SHA-256. Publish the list last: that is the moment users see the version.
@@ -137,14 +139,20 @@ To take a version back, publish a list without it. Copies that already installed
 | Folder that cannot be written to | Said before downloading |
 | Quitting while an update waits | Nothing installed, no installer left |
 | Cancel and withdrawal during a download | Stopped; after a withdrawal nothing is left in the preferences |
+| No list at the address (404) | Said; nothing installed |
+| File without a signature, in a list that is signed | Refused as "not the one that was signed" |
 | Install | B replaces A, is identical to the file that was signed, and opens by itself; A's preferences are intact, the agreement included |
+
+**From one real version to the next, 2026-12-26** (macOS 26.7.5, Apple silicon, Release builds, hardened runtime, one throwaway certificate): `update-e2e.sh --pair`, with A built from the commit of 0.5.0-beta.1 (build 500) and B from 0.5.0-beta.2 (build 501). 53 checks of 53. The test copy had an invented history of 60 items, a Shelf and lyrics: every row, every file and every preference was the same after the update. Then the way back: A put by hand over B opened the same data, with a preference changed under B, and was offered B again.
+
+The same day the trial copy, signed with MONO's real certificate, was asked to check over the Internet from a Mac in Low Data Mode: it said so and sent nothing. The update over the Internet was therefore not seen.
 
 Not proven:
 
 - **Signatures of the community edition: proven** (`MONO_E2E_FROM`, `MONO_E2E_TO`). From our own certificate to the same one: macOS takes B for the same application, so permissions are kept. From ad hoc to a certificate, and from one certificate to another (the day of a Developer ID): the update works, and macOS sees a new application, so it asks for the permissions once. Whether a permission really survives was not seen: it takes a person to grant one.
 - **Anything of Apple's.** There is no Developer ID: a notarised update and Gatekeeper on a second Mac remain to be tried. The hardened runtime loads Sparkle with the exception of the community edition (library validation off), as the copies with a certificate show.
 - The real addresses: no version is published, so neither the list nor a file is there yet.
-- Low Data Mode and a full disk, in the application. Both are covered by unit tests only.
+- A full disk, in the application: unit tests only.
 - Another user's MONO in `/Applications`, and a Mac with an Intel processor.
 - The pressing of the buttons by a person: the script presses them with `mono://diagnostics/update`, which only a copy launched with `-mono.automation.trusted YES` obeys.
 

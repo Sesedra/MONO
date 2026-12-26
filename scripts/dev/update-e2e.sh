@@ -7,6 +7,9 @@
 #
 #   scripts/dev/update-e2e.sh                 build a Debug copy, then everything
 #   scripts/dev/update-e2e.sh --app <path>    use this copy, made with the test identifier
+#   scripts/dev/update-e2e.sh --pair <A> <B>  two copies really built from two commits,
+#       with the test identifier; each keeps its own version and build. Then the
+#       way back: A put by hand over B, on the same data
 #   MONO_E2E_FROM=<kind> MONO_E2E_TO=<kind>   how A and B are signed: adhoc (default),
 #       own (a certificate made for this run, as a community release) or
 #       other (a second one: the day MONO changes certificate)
@@ -21,13 +24,23 @@
 # They also differ from a shipped MONO by three lines of Info.plist: the
 # address of the feed, the address of the files, and the right to use HTTP,
 # because the server has no certificate.
+#
+# The data of the test copy are invented ones, written before A starts: a
+# clipboard history (made by MonoClipboardBench), a Shelf, lyrics. The recording
+# of the clipboard is paused, so what is copied on this Mac is never read.
 
 source "$(dirname "$0")/../lib.sh"
 
 OWNER_ID="$BUNDLE_ID"
 TEST_ID="$OWNER_ID.updatetest"
 SOURCE_APP=""
-[[ "${1:-}" == "--app" ]] && SOURCE_APP="${2:?--app needs a path}"
+PAIR_A="" PAIR_B=""
+case "${1:-}" in
+  "") ;;
+  --app) SOURCE_APP="${2:?--app needs a path}" ;;
+  --pair) PAIR_A="${2:?--pair needs two paths}"; PAIR_B="${3:?--pair needs two paths}" ;;
+  *) die "unknown option '$1' (see the top of this file)" ;;
+esac
 
 WORK="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/mono-update.XXXXXX")" && pwd -P)"
 HOME_FOLDER="$WORK/Applications"
@@ -84,7 +97,16 @@ check() { local text="$1"; shift; if "$@"; then ok "$text"; else bad "$text"; fi
 
 # ------------------------------------------------------------------ copies
 
-if [[ -z "$SOURCE_APP" ]]; then
+fact() { plutil -extract "$2" raw "$1/Contents/Info.plist"; }
+A_VERSION=0.5.0-beta.1 A_BUILD=1001 B_VERSION=0.5.0-beta.2 B_BUILD=1002
+if [[ -n "$PAIR_A" ]]; then
+  [[ "$(fact "$PAIR_B" CFBundleIdentifier)" == "$TEST_ID" ]] || die "$PAIR_B does not have the identifier $TEST_ID"
+  ditto "$PAIR_A" "$WORK/base.app"; ditto "$PAIR_B" "$WORK/base-b.app"
+  A_VERSION="$(fact "$PAIR_A" CFBundleShortVersionString)" A_BUILD="$(fact "$PAIR_A" CFBundleVersion)"
+  B_VERSION="$(fact "$PAIR_B" CFBundleShortVersionString)" B_BUILD="$(fact "$PAIR_B" CFBundleVersion)"
+  (( B_BUILD > A_BUILD )) || die "B (build $B_BUILD) is not newer than A (build $A_BUILD)"
+  log "A is $A_VERSION ($A_BUILD), B is $B_VERSION ($B_BUILD), as they were built"
+elif [[ -z "$SOURCE_APP" ]]; then
   log "Building the test copy"
   MONO_BUNDLE_ID="$TEST_ID" "$ROOT/scripts/build.sh" debug >"$WORK/build.log" 2>&1 || { tail -20 "$WORK/build.log" >&2; die "the build failed"; }
   mv "$BUILD_DIR/Debug/$APP_NAME.app" "$WORK/base.app"
@@ -180,9 +202,10 @@ sign_copy() { # kind, application
 # make <name> <version> <build>: an application and its archive, a zip as
 # scripts/release/release.sh makes.
 make() {
-  local app="$WORK/apps/$1/$APP_NAME.app" plist
+  local app="$WORK/apps/$1/$APP_NAME.app" plist base="$WORK/base.app"
+  [[ "$1" != "b" || -z "$PAIR_B" ]] || base="$WORK/base-b.app"
   mkdir -p "$WORK/apps/$1"
-  ditto "$WORK/base.app" "$app"
+  ditto "$base" "$app"
   plist="$app/Contents/Info.plist"
   plutil -replace CFBundleShortVersionString -string "$2" "$plist"
   plutil -replace CFBundleVersion -string "$3" "$plist"
@@ -197,9 +220,9 @@ make() {
   ditto -c -k --sequesterRsrc --keepParent "$app" "$FILES/$1.zip"
 }
 log "Making three versions"
-make old 0.4.0 1000
-make a 0.5.0-beta.1 1001
-make b 0.5.0-beta.2 1002
+make old 0.4.0 $((A_BUILD - 1))
+make a "$A_VERSION" "$A_BUILD"
+make b "$B_VERSION" "$B_BUILD"
 printf -- '- The second version.\n' > "$WORK/notes.md"
 
 # list <feed> <name> <channel>: through the release script itself.
@@ -233,6 +256,7 @@ WRONG_SIGNATURE="$("$SIGN" --ed-key-file "$WORK/keys/wrong" -p "$FILES/b.zip")"
 variant "$WORK/wrong-signature.xml" "s.replace('$RIGHT_SIGNATURE', '$WRONG_SIGNATURE')"
 variant "$WORK/elsewhere.xml" "s.replace('/files/b.zip', '/elsewhere/b.zip')"
 variant "$WORK/other-product.xml" "s.replace('$TEST_ID', 'com.example.other')"
+variant "$WORK/no-signature.xml" "s.replace('sparkle:edSignature=\"$RIGHT_SIGNATURE\"', '')"
 sed 's/The second version/The second Version/' "$WORK/good.xml" > "$WORK/altered.xml"
 python3 -I -c "import sys; s=open(sys.argv[1]).read(); open(sys.argv[2],'w').write(s.split('<!-- sparkle-signatures:')[0])" "$WORK/good.xml" "$WORK/unsigned.xml"
 cp "$FILES/b.zip" "$WORK/b.good"
@@ -280,10 +304,48 @@ wait_for() {
   return 1
 }
 build_on_disk() { plutil -extract CFBundleVersion raw "$APP/Contents/Info.plist"; }
-is_a() { [[ "$(build_on_disk)" == "1001" ]] && codesign --verify --deep --strict "$APP" 2>/dev/null; }
+is_a() { [[ "$(build_on_disk)" == "$A_BUILD" ]] && codesign --verify --deep --strict "$APP" 2>/dev/null; }
 no_installer() { ! pgrep -f "$TEST_ID" >/dev/null 2>&1; }
 serve() { cp "$WORK/$1" "$WWW/appcast.xml"; }
 requests() { grep -c . "$REQUESTS" || true; }
+
+# ------------------------------------------------------------------ data
+
+DATA="$HOME/Library/Application Support/$TEST_ID"
+BOX=7B0E7F64-1A0B-4B8B-9C9A-0D6C0D8A2A11 ORPHAN=8B0E7F64-1A0B-4B8B-9C9A-0D6C0D8A2A11
+SONG=0000000000000000000000000000000000000000000000000000000000000000
+seed_data() {
+  rm -rf "$DATA"; mkdir -p "$DATA/Shelf/Files/$BOX" "$DATA/Lyrics"
+  ditto "$WORK/seed/items-60" "$DATA/Clipboard"
+  printf 'made for the test' > "$DATA/Shelf/Files/$BOX/a.txt"
+  printf '{"version":1,"items":[{"id":"%s","name":"a.txt","kind":"document","byteCount":17,"source":{"owned":{"box":"%s","fileName":"a.txt"}},"addedAt":780000000}]}' "$BOX" "$BOX" > "$DATA/Shelf/index.json"
+  printf '[00:01.00]One\n[00:02.00]Two\n' > "$DATA/Lyrics/$SONG.lrc"; printf -- '-250' > "$DATA/Lyrics/$SONG.shift"
+  prefer mono.module.clipboard.enabled -bool true
+  prefer mono.clipboard.paused -bool true
+  prefer mono.clipboard.maxAgeDays -int 0
+  prefer mono.module.shelf.enabled -bool true
+  # No shortcut taken from whoever uses this Mac.
+  prefer mono.shortcut.clipboard.showHistory -string none
+  prefer mono.shortcut.shelf.toggle -string none
+}
+# A box the list does not name: a Shelf that was really opened sweeps it.
+drop_orphan() { mkdir -p "$DATA/Shelf/Files/$ORPHAN"; touch "$DATA/Shelf/Files/$ORPHAN/orphan.txt"; }
+# Every row, every file, by content. SQLite's own files change by being opened.
+digest_data() {
+  sqlite3 -readonly "$DATA/Clipboard/clipboard.sqlite" "SELECT * FROM items ORDER BY id; SELECT item_id, hex(rtf), hex(html) FROM rich ORDER BY item_id;" | shasum -a 256
+  sqlite3 -readonly "$DATA/Clipboard/clipboard.sqlite" "SELECT count(*) || ' items, ' || (SELECT count(*) FROM rich) || ' with rich text' FROM items; PRAGMA integrity_check; PRAGMA user_version;"
+  ( cd "$DATA" && find . -type f ! -name 'clipboard.sqlite*' ! -name .DS_Store -exec shasum -a 256 {} + | LC_ALL=C sort -k 2 )
+}
+preferences() { defaults read "$TEST_ID" | grep -vE 'mono\.updates\.|"?SU|NS'; }
+opened_data() { # the running copy holds the history open, and swept the Shelf
+  for _ in $(seq 1 50); do
+    lsof -a -p "$(pid)" -Fn 2>/dev/null | grep -qF "$TEST_ID/Clipboard/clipboard.sqlite" && [[ ! -e "$DATA/Shelf/Files/$ORPHAN" ]] && return 0
+    sleep 0.2
+  done
+  return 1
+}
+log "Inventing a clipboard history, a Shelf and lyrics"
+swift run --package-path "$ROOT" MonoClipboardBench "$WORK/seed" --counts 60 >"$WORK/seed.log" 2>&1 || { tail -5 "$WORK/seed.log" >&2; die "the invented history was not made"; }
 
 # ------------------------------------------------------------------ refusals
 
@@ -298,6 +360,8 @@ log "The list of versions"
 stop_server
 state check; check "server absent: said, nothing installed" wait_for "failed feedUnreadable"
 start_server
+rm -f "$WWW/appcast.xml"
+state check; check "no list at the address (404, as before the first one is published): said, nothing installed" wait_for "failed feedUnreadable"
 for case in "altered.xml:altered after signing" "unsigned.xml:not signed" "other-product.xml:signed, for another product" "elsewhere.xml:signed, file at an undeclared place"; do
   serve "${case%%:*}"
   state check; check "${case#*:}: refused" wait_for "failed feedUnreadable"
@@ -307,26 +371,29 @@ state check; check "an older version is not offered" wait_for "upToDate"
 
 log "The file"
 serve good.xml
-state check; check "the next version is offered, not downloaded" wait_for "available 1002"
+state check; check "the next version is offered, not downloaded" wait_for "available $B_BUILD"
 check "no file was asked for" test "$(grep -c '\.zip' "$REQUESTS" || true)" = 0
 python3 -I - "$FILES/b.zip" <<'S'
 import sys
 with open(sys.argv[1], "r+b") as f:
     f.seek(100000); byte = f.read(1); f.seek(100000); f.write(bytes([byte[0] ^ 1]))
 S
-state download; check "one bit changed: refused" wait_for "failed badSignature 1002" 60
+state download; check "one bit changed: refused" wait_for "failed badSignature $B_BUILD" 60
 cp "$WORK/b.good" "$FILES/b.zip"
 serve wrong-signature.xml
-state download; check "signed with another key: refused" wait_for "failed badSignature 1002" 60
+state download; check "signed with another key: refused" wait_for "failed badSignature $B_BUILD" 60
+serve no-signature.xml
+state download; check "a file without a signature, in a list that is signed: refused" wait_for "failed badSignature $B_BUILD" 60
 serve good.xml
+state check; wait_for "available $B_BUILD" >/dev/null || true
 touch "$WWW/cut"
-state download; check "download cut halfway: said" wait_for "failed downloadFailed 1002" 60
+state download; check "download cut halfway: said" wait_for "failed downloadFailed $B_BUILD" 60
 rm "$WWW/cut"
 chmod 555 "$HOME_FOLDER"
-state download; check "a folder it may not write to: said before downloading" wait_for "failed notInstallable 1002"
+state download; check "a folder it may not write to: said before downloading" wait_for "failed notInstallable $B_BUILD"
 chmod 755 "$HOME_FOLDER"
 check "after all this, version A is intact" is_a
-state download; check "asked again, the whole file is verified and waits" wait_for "ready 1002" 80
+state download; check "asked again, the whole file is verified and waits" wait_for "ready $B_BUILD" 80
 check "version A still runs, nothing was installed" is_a
 
 log "Leaving without installing"
@@ -337,11 +404,11 @@ sleep 4
 check "quitting while it waits installs nothing" is_a
 check "and leaves no installer behind" no_installer
 launch
-check "the offer is remembered" wait_for "available 1002"
+check "the offer is remembered" wait_for "available $B_BUILD"
 touch "$WWW/slow"
-state download; check "download running" wait_for "downloading 1002"
-state cancel; check "cancelled: back to the offer" wait_for "available 1002"
-state download; check "download running again" wait_for "downloading 1002"
+state download; check "download running" wait_for "downloading $B_BUILD"
+state cancel; check "cancelled: back to the offer" wait_for "available $B_BUILD"
+state download; check "download running again" wait_for "downloading $B_BUILD"
 state withdraw; check "agreement withdrawn: stopped and forgotten" wait_for "idle, allowed false, configured true, checked false, exchanges []"
 sleep 1
 rm "$WWW/slow"
@@ -356,15 +423,19 @@ log "From A to B"
 settings; consent
 prefer mono.app.appearance -string dark
 prefer mono.test.marker -string "written by A"
+seed_data; drop_orphan
 launch
-state check; check "offered" wait_for "available 1002"
-state download; check "ready" wait_for "ready 1002" 80
+check "A opens the history and the Shelf" opened_data
+digest_data > "$WORK/data-before.txt"
+state check; check "offered" wait_for "available $B_BUILD"
+state download; check "ready" wait_for "ready $B_BUILD" 80
 OLD_PID="$(pid)"
-defaults read "$TEST_ID" | grep -vE 'mono\.updates\.|"?SU|NS' > "$WORK/before.txt"
+preferences > "$WORK/before.txt"
+drop_orphan
 press install
-for _ in $(seq 1 300); do [[ "$(build_on_disk 2>/dev/null || true)" == "1002" && -n "$(pid)" && "$(pid)" != "$OLD_PID" ]] && break; sleep 0.1; done
-check "version B is in the place of A" test "$(build_on_disk)" = 1002
-check "its code signature is valid (ad hoc)" codesign --verify --deep --strict "$APP"
+for _ in $(seq 1 300); do [[ "$(build_on_disk 2>/dev/null || true)" == "$B_BUILD" && -n "$(pid)" && "$(pid)" != "$OLD_PID" ]] && break; sleep 0.1; done
+check "version B is in the place of A" test "$(build_on_disk)" = "$B_BUILD"
+check "its code signature is valid (${MONO_E2E_TO:-adhoc})" codesign --verify --deep --strict "$APP"
 # What macOS keeps a permission by: does B satisfy the requirement of A?
 REQUIREMENT="$(codesign -d -r- "$WORK/apps/a/$APP_NAME.app" 2>/dev/null | sed 's/^.*=> //')"
 if codesign --verify -R="$REQUIREMENT" "$APP" 2>/dev/null; then SAME=yes; else SAME=no; fi
@@ -375,7 +446,10 @@ note "quarantine mark on the installed B: $(xattr -p com.apple.quarantine "$APP"
 check "it is the one that was signed, file for file" diff -r --no-dereference "$WORK/apps/b/$APP_NAME.app" "$APP"
 check "MONO opened again by itself" test -n "$(pid)" -a "$(pid)" != "$OLD_PID"
 sleep 3
-defaults read "$TEST_ID" | grep -vE 'mono\.updates\.|"?SU|NS' > "$WORK/after.txt"
+preferences > "$WORK/after.txt"
+check "B opens the history and the Shelf" opened_data
+digest_data > "$WORK/data-after.txt"
+check "every row and every file of the data is the same ($(grep ' items, ' "$WORK/data-after.txt"), $(grep -c '  \./' "$WORK/data-after.txt") files)" diff "$WORK/data-before.txt" "$WORK/data-after.txt"
 check "the preferences of A are intact in B" diff "$WORK/before.txt" "$WORK/after.txt"
 check "including the marker" test "$(defaults read "$TEST_ID" mono.test.marker)" = "written by A"
 BEFORE="$(requests)"
@@ -383,16 +457,33 @@ BEFORE="$(requests)"
 press check; sleep 4
 check "a copy not launched for automation ignores the test commands: the server saw nothing" test "$(requests)" = "$BEFORE"
 stop_app; launch
-state check; check "B is up to date, and the agreement still holds" wait_for "build 1002, upToDate, allowed true"
+state check; check "B is up to date, and the agreement still holds" wait_for "build $B_BUILD, upToDate, allowed true"
+
+# ------------------------------------------------------------------ the way back
+
+log "The way back: A put by hand over B, on the data B used"
+# B writes a preference of its own, as a person would have.
+open -g -a "$APP" "mono://module/monitor/on"; sleep 1
+check "B kept a change of its own" test "$(defaults read "$TEST_ID" mono.module.monitor.enabled)" = 1
+preferences > "$WORK/before.txt"; digest_data > "$WORK/data-before.txt"
+stop_app; install_a; drop_orphan; launch
+check "version A is in the place of B" is_a
+check "A opens the history and the Shelf again" opened_data
+sleep 1; preferences > "$WORK/after.txt"; digest_data > "$WORK/data-after.txt"
+check "the preferences are the same, the change made in B included" diff "$WORK/before.txt" "$WORK/after.txt"
+check "every row and every file of the data is the same" diff "$WORK/data-before.txt" "$WORK/data-after.txt"
+check "nothing was put aside as unreadable" test -z "$(find "$DATA" -name '*aside*' -o -name '*corrupt*'; defaults read "$TEST_ID" | grep -i aside || true)"
+state check; check "and A is offered B again" wait_for "available $B_BUILD"
+stop_app
 
 # ------------------------------------------------------------------ for the record
 
 log "Killed while an update waits"
 install_a; launch
-state check; wait_for "available 1002" >/dev/null || true
-state download; wait_for "ready 1002" 80 || true
+state check; wait_for "available $B_BUILD" >/dev/null || true
+state download; wait_for "ready $B_BUILD" 80 || true
 kill -KILL "$(pid)"; sleep 5
-if [[ "$(build_on_disk)" == "1002" ]]; then
+if [[ "$(build_on_disk)" == "$B_BUILD" ]]; then
   note "a MONO killed by force while the verified update waits: Sparkle installs it, without opening it"
 else
   note "a MONO killed by force while the verified update waits: nothing is installed"

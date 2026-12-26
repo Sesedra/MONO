@@ -31,8 +31,8 @@
 
 1. Once: the update key ([secure-updates.md](secure-updates.md)) and `scripts/release/community-identity.sh <backup folder>`. Commit the two public files in `packaging/`.
 2. `VERSION`, `BUILD_NUMBER` (one more), `CHANGELOG.md`; commit; tag `v<version>`.
-3. *Actions ▸ Release draft* on the tag, or on this Mac: `MONO_COMMUNITY_IDENTITY=<sha> scripts/release/release.sh --community`. Prefer Actions: only files built there can be attested.
-4. Download the draft's `.zip` **and** `manifest.json` into one folder, then `scripts/release/appcast.sh --archive … --notes … --channel beta --feed site/public/appcast.xml`. It refuses anything the manifest does not name.
+3. *Actions ▸ Release draft* on the tag, or on this Mac: `MONO_COMMUNITY_IDENTITY=<sha> scripts/release/release.sh --community`. Only files built by Actions can be attested, and Actions needs the certificate as a secret, which is the owner's decision. **0.5.0-beta.2 is built on a Mac and has no attestation.** On a Mac, build in a fresh clone of the *public* repository: `manifest.json` then names a commit that everybody can read. `packaging/release-notes.md` says where the files were built: keep it true.
+4. Download the draft's `.zip` **and** `manifest.json` into one folder, then `scripts/release/appcast.sh --archive … --notes packaging/update-notes.md --channel beta --feed site/public/appcast.xml`. It refuses anything the manifest does not name.
 5. Install the disk image on another Mac, downloaded with a browser. Update from the previous version.
 6. Publish the release, then the site with the list of versions (last), then the tap (`scripts/release/cask.sh`).
 
