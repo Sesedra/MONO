@@ -93,6 +93,7 @@ import Testing
 
     @Test func theRingRunsOnlyInAWindowAndOnlyWithAnEnd() {
         let ring = CountdownRingView(frame: NSRect(x: 0, y: 0, width: 40, height: 40))
+        ring.seesWindow = { _ in true }
         ring.configure(end: Date(timeIntervalSinceNow: 20), total: 20, lineWidth: 3, color: .red)
         #expect(!ring.isAnimating)
         let window = NSWindow(contentRect: ring.frame, styleMask: .borderless, backing: .buffered, defer: true)

@@ -73,6 +73,18 @@ extension SnapshotScenes {
                 $0.controller.toggleExpanded()
                 $0.controller.debugSwipe(-200)
             },
+            // Lyrics opened in place: the player stays on its page, which grows
+            // alone. The words first, then none, then the page beside.
+            islandScene("island-pages-lyrics-notch", display: .notched, widgets: { SnapshotIsland.withLyrics("First line\nSecond line\nThird line") }) {
+                $0.controller.toggleExpanded()
+            },
+            islandScene("island-pages-lyrics-none-notch", display: .notched, widgets: { SnapshotIsland.withLyrics(nil) }) {
+                $0.controller.toggleExpanded()
+            },
+            islandScene("island-pages-lyrics-beside-notch", display: .notched, widgets: { SnapshotIsland.withLyrics("First line\nSecond line\nThird line") }) {
+                $0.controller.toggleExpanded()
+                $0.controller.showPage(1)
+            },
             islandScene("island-pages-off", widgets: SnapshotIsland.manyWidgets, configure: { $0.splitsIntoPages = false }) {
                 $0.controller.toggleExpanded()
             },
@@ -417,6 +429,16 @@ final class SnapshotIsland {
 
     static func manyWidgets() -> [any IslandWidget] {
         fiveWidgets() + [YearWidget(), ClockWidget(), FlipCalendarWidget(), CoinWidget()]
+    }
+
+    /// The same with the lyrics open; `nil`: the player gives none.
+    static func withLyrics(_ words: String?) -> [any IslandWidget] {
+        let player = NowPlayingWidget(
+            source: FixedNowPlayingSource(state: WidgetSamples.playing(), words: words), openAutomationSettings: {}
+        )
+        player.start()
+        player.toggleLyrics()
+        return manyWidgets().map { $0 is NowPlayingWidget ? player : $0 }
     }
 
     /// The same widgets before the user has done anything.

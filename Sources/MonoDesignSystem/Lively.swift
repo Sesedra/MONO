@@ -98,20 +98,17 @@ final class PointerLightView: NSView {
 }
 
 public extension View {
-    /// The control swells a little under the pointer and gives under a press.
-    func monoSpringy(hover: CGFloat = 1.08) -> some View { modifier(SpringyModifier(hover: hover)) }
-}
-
-private struct SpringyModifier: ViewModifier {
-    @Environment(\.monoReduceMotion) private var reduceMotion
-    @ViewState private var isHovered = false
-    let hover: CGFloat
-
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(isHovered && !reduceMotion ? hover : 1)
-            .animation(MonoMotion.activity.animation(reduceMotion: reduceMotion), value: isHovered)
-            .onHover { isHovered = $0 }
+    /// The control swells a little under the pointer. Core Animation carries
+    /// the spring: scaled by SwiftUI, it updated the whole tree of the Island
+    /// at each frame. The control lives in a tree of its own, at its own size:
+    /// set its accessibility traits before this, not after.
+    func monoSpringy(hover: CGFloat = 1.08) -> some View {
+        // The place is laid out here, by an invisible copy that draws nothing
+        // and that nobody reaches: a hosting view that gives its own size adds
+        // constraints to the window, 15 to 40 ms for one button at each opening.
+        hidden().overlay {
+            GeometryReader { proxy in MonoSpringBox(hover: hover, size: proxy.size, content: self) }
+        }
     }
 }
 
@@ -244,15 +241,17 @@ struct MonoLiquid: NSViewRepresentable {
 
     func makeNSView(context: Context) -> LiquidView { LiquidView() }
     func updateNSView(_ view: LiquidView, context: Context) {
+        view.isLive = context.environment.monoIsLive
         view.configure(level: level, color: color, cornerRadius: cornerRadius, isMoving: isMoving)
     }
 }
 
 /// Two waves, twice as wide as the view, sliding by one period for ever.
-final class LiquidView: NSView {
+final class LiquidView: MonoLoopingView {
     private let back = CAShapeLayer()
     private let front = CAShapeLayer()
     private let line = CAShapeLayer()
+    private(set) lazy var loops = [back, front, line].map { MonoLoop($0, key: "mono.slide") }
     private var level = 0.0
     private var isMoving = true
     private var drawnWidth: CGFloat = 0
@@ -299,14 +298,12 @@ final class LiquidView: NSView {
         line.path = wave(swell: swell, phase: 0, closed: false)
         back.path = wave(swell: swell * 1.5, phase: .pi * 0.8, closed: true)
         place(animated: false)
+        // Another width is another way to slide.
+        for loop in loops { loop.stop() }
         slide()
     }
 
-    /// Animations are removed from a layer that leaves its window.
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        slide()
-    }
+    override func visibilityDidChange() { slide() }
 
     private func wave(swell: CGFloat, phase: CGFloat, closed: Bool) -> CGPath {
         let path = CGMutablePath()
@@ -334,15 +331,14 @@ final class LiquidView: NSView {
     }
 
     private func slide() {
-        for (wave, seconds) in [(back, 9.0), (front, 6.0), (line, 6.0)] {
-            wave.removeAnimation(forKey: "mono.slide")
-            guard isMoving, window != nil, drawnWidth > 0 else { continue }
+        for (loop, seconds) in zip(loops, [9.0, 6, 6]) {
+            guard isMoving, isSeen, drawnWidth > 0 else { loop.stop(); continue }
             let slide = CABasicAnimation(keyPath: "position.x")
             slide.fromValue = 0
             slide.toValue = -drawnWidth
             slide.duration = seconds
-            slide.repeatCount = .infinity
-            wave.add(slide, forKey: "mono.slide")
+            slide.monoFrameRate(.loop)
+            loop.run(slide)
         }
     }
 }
@@ -366,11 +362,12 @@ public struct MonoCountdownBars: NSViewRepresentable {
 
     public func makeNSView(context: Context) -> CountdownBarsView { CountdownBarsView() }
     public func updateNSView(_ view: CountdownBarsView, context: Context) {
+        view.isLive = context.environment.monoIsLive
         view.configure(remaining: remaining, total: total, isRunning: isRunning, color: NSColor(hue.accent))
     }
 }
 
-public final class CountdownBarsView: NSView {
+public final class CountdownBarsView: MonoLoopingView {
     private struct Setting: Equatable {
         var remaining: TimeInterval
         var total: TimeInterval
@@ -380,7 +377,8 @@ public final class CountdownBarsView: NSView {
     private let track = CAShapeLayer()
     private let bars = CAShapeLayer()
     private var setting = Setting(remaining: 0, total: 1, isRunning: false)
-    private var setAt = CACurrentMediaTime()
+    /// By the time of day: the layers' own clock stops while the Mac sleeps.
+    private var setAt = Date()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -404,7 +402,7 @@ public final class CountdownBarsView: NSView {
         let new = Setting(remaining: remaining, total: total, isRunning: isRunning)
         guard new != setting else { return }
         setting = new
-        setAt = CACurrentMediaTime()
+        setAt = Date()
         run()
     }
 
@@ -420,24 +418,27 @@ public final class CountdownBarsView: NSView {
         run()
     }
 
-    public override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        run()
-    }
+    public override func visibilityDidChange() { run() }
+    public override func clockDidJump() { run() }
+
+    var isAnimating: Bool { bars.animation(forKey: "mono.countdown") != nil }
+    var shownShare: CGFloat { bars.strokeEnd }
 
     private func run() {
         bars.removeAnimation(forKey: "mono.countdown")
-        let elapsed = setting.isRunning ? CACurrentMediaTime() - setAt : 0
+        let elapsed = setting.isRunning ? Date().timeIntervalSince(setAt) : 0
         let left = max(0, setting.remaining - elapsed)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        bars.strokeEnd = setting.isRunning ? 0 : left / setting.total
+        // Unseen, it stands where it is.
+        bars.strokeEnd = setting.isRunning && isSeen ? 0 : left / setting.total
         CATransaction.commit()
-        guard setting.isRunning, left > 0, window != nil else { return }
+        guard setting.isRunning, left > 0, isSeen else { return }
         let countdown = CABasicAnimation(keyPath: "strokeEnd")
         countdown.fromValue = left / setting.total
         countdown.toValue = 0
         countdown.duration = left
+        countdown.monoFrameRate(.countdown(points: bounds.width * left / setting.total, over: left))
         bars.add(countdown, forKey: "mono.countdown")
     }
 }
@@ -478,12 +479,15 @@ public struct MonoPixelSprite: NSViewRepresentable {
     public func makeNSView(context: Context) -> PixelSpriteView { PixelSpriteView() }
     public func updateNSView(_ view: PixelSpriteView, context: Context) {
         let playing = isPlaying && !context.environment.monoReduceMotion
+        view.isLive = context.environment.monoIsLive
         view.configure(frames: frames, palette: palette, isPlaying: playing, hop: hop)
     }
 }
 
-public final class PixelSpriteView: NSView {
+public final class PixelSpriteView: MonoLoopingView {
     private let sprite = CALayer()
+    private(set) lazy var film = MonoLoop(sprite, key: "mono.film")
+    private(set) lazy var jump = MonoLoop(sprite, key: "mono.hop")
     private var frames: [MonoPixelFrame] = []
     private var images: [CGImage] = []
     private var isPlaying = false
@@ -505,10 +509,12 @@ public final class PixelSpriteView: NSView {
 
     func configure(frames: [MonoPixelFrame], palette: [Character: Color], isPlaying: Bool, hop: CGFloat) {
         guard frames != self.frames || isPlaying != self.isPlaying || hop != self.hop else { return }
+        let isAnother = frames != self.frames || hop != self.hop
         if frames != self.frames { images = frames.compactMap { Self.image($0, palette: palette) } }
         self.frames = frames
         self.isPlaying = isPlaying
         self.hop = hop
+        if isAnother { rewind() }
         play()
     }
 
@@ -516,25 +522,33 @@ public final class PixelSpriteView: NSView {
         super.layout()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        sprite.frame = bounds
+        // Not `frame`: a hop moves the layer by its transform.
+        sprite.bounds = CGRect(origin: .zero, size: bounds.size)
+        sprite.position = CGPoint(x: bounds.midX, y: bounds.midY)
         CATransaction.commit()
         play()
     }
 
-    public override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        play()
-    }
+    public override func visibilityDidChange() { play() }
 
-    private func play() {
-        sprite.removeAllAnimations()
+    /// The first picture of these frames, standing.
+    private func rewind() {
+        film.rewind()
+        jump.rewind()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         sprite.contents = images.first
+        sprite.transform = CATransform3DIdentity
         CATransaction.commit()
-        guard isPlaying, window != nil, images.count == frames.count, images.count > 1 else { return }
+    }
+
+    private func play() {
         let total = frames.reduce(0) { $0 + $1.duration }
-        guard total > 0 else { return }
+        guard isPlaying, isSeen, images.count == frames.count, images.count > 1, total > 0 else {
+            film.stop()
+            jump.stop()
+            return
+        }
         var elapsed = 0.0
         var times: [NSNumber] = []
         for frame in frames {
@@ -542,20 +556,19 @@ public final class PixelSpriteView: NSView {
             elapsed += frame.duration
         }
         times.append(1)
-        let film = CAKeyframeAnimation(keyPath: "contents")
-        film.values = images
-        film.keyTimes = times
-        film.calculationMode = .discrete
-        film.duration = total
-        film.repeatCount = .infinity
-        sprite.add(film, forKey: "mono.film")
+        let pictures = CAKeyframeAnimation(keyPath: "contents")
+        pictures.values = images
+        pictures.keyTimes = times
+        pictures.calculationMode = .discrete
+        pictures.duration = total
+        film.run(pictures)
         guard hop > 0 else { return }
-        let jump = CAKeyframeAnimation(keyPath: "transform.translation.y")
-        jump.values = [0, hop, 0]
-        jump.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .easeIn)]
-        jump.duration = total / 2
-        jump.repeatCount = .infinity
-        sprite.add(jump, forKey: "mono.hop")
+        let leap = CAKeyframeAnimation(keyPath: "transform.translation.y")
+        leap.values = [0, hop, 0]
+        leap.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .easeIn)]
+        leap.duration = total / 2
+        leap.monoFrameRate(.loop)
+        jump.run(leap)
     }
 
     private static func image(_ frame: MonoPixelFrame, palette: [Character: Color]) -> CGImage? {
@@ -596,12 +609,14 @@ public struct MonoFalling: NSViewRepresentable {
 
     public func makeNSView(context: Context) -> FallingView { FallingView() }
     public func updateNSView(_ view: FallingView, context: Context) {
+        view.isLive = context.environment.monoIsLive
         view.configure(mark, color: NSColor(color), isMoving: isMoving && !context.environment.monoReduceMotion)
     }
 }
 
-public final class FallingView: NSView {
+public final class FallingView: MonoLoopingView {
     private let marks = CAShapeLayer()
+    private(set) lazy var fall = MonoLoop(marks, key: "mono.falling")
     private var mark = MonoFalling.Mark.rain
     private var isMoving = false
     private var drawn = CGSize.zero
@@ -625,9 +640,12 @@ public final class FallingView: NSView {
         CATransaction.setDisableActions(true)
         marks.strokeColor = color.cgColor
         CATransaction.commit()
-        guard mark != self.mark || isMoving != self.isMoving else { return }
+        if isMoving != self.isMoving {
+            self.isMoving = isMoving
+            run()
+        }
+        guard mark != self.mark else { return }
         self.mark = mark
-        self.isMoving = isMoving
         drawn = .zero
         needsLayout = true
     }
@@ -641,13 +659,11 @@ public final class FallingView: NSView {
         marks.path = Self.path(mark, in: bounds.size)
         marks.lineWidth = mark == .rain ? 2 : 3.5
         CATransaction.commit()
+        fall.stop()
         run()
     }
 
-    public override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        run()
-    }
+    public override func visibilityDidChange() { run() }
 
     /// Where the marks are, as shares of the view. Drawn twice, one view
     /// apart, so that the end of a slide is its beginning.
@@ -669,13 +685,13 @@ public final class FallingView: NSView {
     }
 
     private func run() {
-        marks.removeAnimation(forKey: "mono.falling")
-        guard isMoving, window != nil, bounds.height > 0 else { return }
+        guard isMoving, isSeen, bounds.height > 0 else { return fall.stop() }
         let slide = CABasicAnimation(keyPath: "transform.translation.y")
         slide.fromValue = 0
         slide.toValue = -bounds.height
         slide.duration = mark == .rain ? 1.1 : 6
-        slide.repeatCount = .infinity
-        marks.add(slide, forKey: "mono.falling")
+        // Rain is a hard mark at a hundred points a second.
+        slide.monoFrameRate(mark == .rain ? .glide : .loop)
+        fall.run(slide)
     }
 }

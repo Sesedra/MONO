@@ -13,6 +13,8 @@ import SwiftUI
 //
 //   swift run MonoSnapshots <output-folder> [name-filter]
 //   swift run MonoSnapshots --motion-cost     (see MotionCost.swift)
+//   swift run MonoSnapshots --surface-cost    (see SurfaceCost.swift; also --idle-cost)
+//   swift run MonoSnapshots --bench [filter]  (see InteractionBench.swift, scripts/dev/motion.sh)
 //
 // Each scene is rendered in dark and light unless it says otherwise.
 // Limits: translucent materials, vibrancy and window shadows are not
@@ -57,7 +59,14 @@ func render(_ scene: SnapshotScene, scheme: ColorScheme, to folder: URL) {
 }
 
 let arguments = Array(CommandLine.arguments.dropFirst())
-if arguments.first == "--motion-cost" { MotionCost.run() }
+if arguments.first == "--motion-cost" {
+    MotionCost.run(filter: arguments.dropFirst().first, changes: arguments.dropFirst(2).first.flatMap(Int.init) ?? 6)
+}
+if arguments.first == "--motion-hands" { MotionCost.hands() }
+if arguments.first == "--surface-cost" { SurfaceCost.run(Array(arguments.dropFirst())) }
+if arguments.first == "--idle-cost" { SurfaceCost.runIdle(arguments.dropFirst().first) }
+if arguments.first == "--endure" { InteractionBench.endure(Array(arguments.dropFirst())) }
+if arguments.first == "--bench" { InteractionBench.run(Array(arguments.dropFirst())) }
 guard let outputPath = arguments.first else {
     print("usage: MonoSnapshots <output-folder> [name-filter]")
     print("scenes:")

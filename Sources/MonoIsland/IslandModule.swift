@@ -14,7 +14,7 @@ import Observation
 public final class IslandHandle {
     /// The running controller's model, `nil` when the module is stopped.
     public private(set) var model: IslandModel?
-    @ObservationIgnored private weak var controller: IslandController?
+    @ObservationIgnored private(set) weak var controller: IslandController?
     /// Called when the Island asks for MONO Control (its gear button).
     @ObservationIgnored public var onOpenSettings: (@MainActor () -> Void)?
 
@@ -116,7 +116,7 @@ public final class IslandModule: MonoModule {
     private let settings: IslandSettings
     private let handle: IslandHandle
     private let makeEnvironment: @MainActor () -> IslandEnvironment
-    private var controller: IslandController?
+    private(set) var controller: IslandController?
 
     public static let toggleShortcut = ShortcutDefinition(
         id: .toggleIsland,

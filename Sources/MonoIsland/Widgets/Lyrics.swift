@@ -5,10 +5,12 @@ import Foundation
 import MonoDesignSystem
 import SwiftUI
 
-// Lyrics of the track that is playing, as the player itself holds them: Music
-// answers with the text stored in the library. Nothing is kept after the
-// track, written to disk or logged. Nothing is looked up online either, but in
-// an experimental build where the user agreed to it (`OnlineLyrics`).
+// Lyrics of the track that is playing. A file the user gave for the song comes
+// first: it is their choice. Then what the player holds: Music answers with
+// the text stored in the library, never with the words Apple Music streams.
+// The player's words are not kept, written to disk or logged. Nothing is
+// looked up online, but in an experimental build where the user agreed to it
+// (`OnlineLyrics`).
 
 public struct LyricsLine: Equatable, Sendable {
     /// Seconds from the start of the track. `nil` when the text has no times.
@@ -49,7 +51,9 @@ public struct LyricsDocument: Equatable, Sendable {
                 hadTag = true
                 rest = rest[rest.index(after: end)...].drop(while: \.isWhitespace)
             }
-            let words = rest.trimmingCharacters(in: .whitespaces)
+            // "Enhanced" files also time each word, between angle brackets.
+            let words = String(rest).replacing(/<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/, with: "")
+                .split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ").trimmingCharacters(in: .whitespaces)
             if times.isEmpty {
                 if !hadTag || !words.isEmpty { plain.append(LyricsLine(time: nil, text: words)) }
             } else {
@@ -84,6 +88,13 @@ public struct LyricsDocument: Equatable, Sendable {
         return low == 0 ? nil : low - 1
     }
 
+    /// When the line after the one of `time` begins; `nil` after the last.
+    public func nextChange(after time: TimeInterval) -> TimeInterval? {
+        guard isTimed else { return nil }
+        let next = (index(at: time) ?? -1) + 1
+        return next < lines.count ? lines[next].time : nil
+    }
+
     private static func time(_ tag: Substring) -> TimeInterval? {
         let parts = tag.split(separator: ":", omittingEmptySubsequences: false)
         guard parts.count == 2 || parts.count == 3,
@@ -100,6 +111,15 @@ public struct LyricsDocument: Equatable, Sendable {
     }
 }
 
+/// Whose words are on screen.
+public enum LyricsOrigin: Equatable, Sendable {
+    case player
+    /// A file the user gave for this song.
+    case file
+    /// Found online, and by whom.
+    case online(String)
+}
+
 /// What the lyrics area shows.
 public enum LyricsState: Equatable, Sendable {
     case loading
@@ -110,97 +130,174 @@ public enum LyricsState: Equatable, Sendable {
 // MARK: - Views
 
 struct LyricsView: View {
-    let lyrics: LyricsState
-    let state: NowPlayingState
-    var credit: String?
-    var looksOnline = false
+    let widget: NowPlayingWidget
 
-    static let height: CGFloat = 148
+    /// Room for the words; what is said when there are none needs less.
+    static func height(for lyrics: LyricsState) -> CGFloat {
+        if case .ready = lyrics { 148 } else { 84 }
+    }
 
     var body: some View {
+        let shown = widget.shownLyrics
         Group {
-            switch lyrics {
+            switch shown.state {
             case .loading:
-                message(looksOnline ? "Looking for the words…" : "Looking in Music…")
-            case .none where looksOnline:
-                message("No lyrics were found for this song.")
+                Text(widget.looksOnline ? "Looking for the words…" : "Looking in Music…")
+                    .monoTextStyle(.callout).foregroundStyle(MonoHue.media.label)
             case .none:
-                message(state.player == .spotify
-                    ? "Spotify does not share its lyrics."
-                    : "Music has no lyrics stored for this song.")
+                LyricsAbsence(widget: widget)
             case .ready(let document):
-                if document.isTimed, state.position != nil {
-                    TimedLyrics(document: document, state: state)
-                } else {
-                    PlainLyrics(document: document)
+                let state = widget.state
+                Group {
+                    // A song that begins has no position for an instant: the
+                    // words wait for it at their place.
+                    if document.isTimed, state.position != nil || state.canControl {
+                        LyricsStage(
+                            document: document, state: state, shift: widget.lyricsShift,
+                            onSeek: state.canSeek ? { widget.perform(.seek(to: $0)) } : nil
+                        )
+                    } else {
+                        PlainLyrics(document: document)
+                    }
                 }
+                .overlay(alignment: .bottomTrailing) { LyricsFootnote(widget: widget, origin: shown.origin) }
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: Self.height)
-        .overlay(alignment: .bottomTrailing) {
-            if let credit {
-                Text("Words: \(credit)").monoTextStyle(.caption).foregroundStyle(MonoHue.media.label)
-            }
-        }
-    }
-
-    private func message(_ text: LocalizedStringKey) -> some View {
-        Text(text).monoTextStyle(.callout).foregroundStyle(MonoHue.media.label)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(height: Self.height(for: shown.state))
     }
 }
 
-/// The words follow the song: the current line in full light, its neighbours
-/// dimmed, the whole column gliding by one line. The view is evaluated when a
-/// line starts, not in between.
-private struct TimedLyrics: View {
-    let document: LyricsDocument
-    let state: NowPlayingState
-    @Environment(\.monoReduceMotion) private var reduceMotion
-    @Environment(\.islandIsLive) private var isLive
+/// No words: why, and the two things that can be done about it.
+private struct LyricsAbsence: View {
+    let widget: NowPlayingWidget
 
-    private static let step: CGFloat = 27
-    private static let reach = 2
+    private var reason: LocalizedStringKey {
+        if widget.importProblem == .notLyrics { return "This file holds no lyrics MONO can read." }
+        if widget.importProblem == .notSaved { return "The lyrics could not be saved." }
+        if widget.looksOnline { return "No lyrics were found for this song." }
+        if widget.state.player == .spotify { return "Spotify does not share its lyrics." }
+        // Music answers the same for words it streams and for none at all.
+        return widget.mayAskPlayer
+            ? "Music does not pass the lyrics of this song on to MONO."
+            : "Enable the controls to read the lyrics kept in Music."
+    }
 
     var body: some View {
-        if state.isPlaying && isLive {
-            TimelineView(.explicit(changes)) { timeline in column(at: timeline.date) }
-        } else {
-            column(at: .now)
-        }
-    }
-
-    /// The moments the next lines start, from the position known now.
-    private var changes: [Date] {
-        guard let position = state.position else { return [.now] }
-        let now = Date.now
-        let elapsed = position.seconds(at: now, isPlaying: true, duration: state.track?.duration)
-        return [now] + document.lines.compactMap(\.time).filter { $0 > elapsed }
-            .map { now.addingTimeInterval($0 - elapsed + 0.02) }
-    }
-
-    private func column(at date: Date) -> some View {
-        let current = document.index(at: state.elapsed(at: date) ?? 0) ?? -1
-        let shown = max(0, current - Self.reach)...max(0, min(document.lines.count - 1, current + Self.reach))
-        return ZStack {
-            ForEach(Array(shown), id: \.self) { index in
-                let distance = abs(index - current)
-                Text(verbatim: document.lines[index].text.isEmpty ? "♪" : document.lines[index].text)
-                    .monoTextStyle(.title)
-                    .foregroundStyle(distance == 0 ? MonoPalette.snow : MonoHue.media.label)
-                    .opacity(distance == 0 ? 1 : (distance == 1 ? 0.5 : 0.18))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .offset(y: CGFloat(index - current) * Self.step)
-                    .transition(.opacity)
+        VStack(spacing: MonoSpacing.sm) {
+            Text(reason).monoTextStyle(.callout).foregroundStyle(MonoHue.media.label)
+            HStack(spacing: MonoSpacing.sm) {
+                if let player = widget.state.player {
+                    LyricsButton(symbol: "arrow.up.forward.app", action: widget.openPlayer) {
+                        player == .spotify ? Text("Open Spotify") : Text("Open Music")
+                    }
+                }
+                if widget.canImportLyrics {
+                    LyricsButton(symbol: "square.and.arrow.down", action: widget.importLyrics) { Text("Import a File…") }
+                        .help("An LRC or TXT file, kept on this Mac for this song")
+                }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(MonoMotion.transition.animation(reduceMotion: reduceMotion), value: current)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Lyrics"))
-        .accessibilityValue(Text(verbatim: document.lines.indices.contains(current) ? document.lines[current].text : ""))
+    }
+}
+
+/// The capsule of the Lyrics button, for what goes with it.
+private struct LyricsButton<Label: View>: View {
+    let symbol: String
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: MonoSpacing.xs) {
+                MonoIcon(symbol, scale: .micro)
+                label.monoTextStyle(.captionEmphasised)
+            }
+            .foregroundStyle(MonoHue.media.label)
+            .padding(.horizontal, MonoSpacing.md)
+            .frame(height: 24)
+            .background(MonoHue.media.track, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .monoSpringy(hover: 1.05)
+    }
+}
+
+private struct LyricsShiftIsOpenKey: EnvironmentKey { static let defaultValue = false }
+
+public extension EnvironmentValues {
+    /// Shows the setting of the timing at once: galleries only.
+    var lyricsShiftIsOpen: Bool {
+        get { self[LyricsShiftIsOpenKey.self] }
+        set { self[LyricsShiftIsOpenKey.self] = newValue }
+    }
+}
+
+/// Whose words these are, and the way to change them.
+private struct LyricsFootnote: View {
+    let widget: NowPlayingWidget
+    let origin: LyricsOrigin
+    @ViewState private var isShifting = false
+    @Environment(\.lyricsShiftIsOpen) private var isHeldOpen
+
+    var body: some View {
+        HStack(spacing: MonoSpacing.xs) {
+            if isShifting || isHeldOpen, widget.canShiftLyrics {
+                shifting
+            } else {
+                source
+            }
+        }
+    }
+
+    /// Words earlier, by how much, words later.
+    @ViewBuilder
+    private var shifting: some View {
+        MonoIconButton(symbol: "minus", label: "Words earlier", size: .small) { widget.shiftLyrics(by: -NowPlayingWidget.lyricsShiftStep) }
+            .buttonRepeatBehavior(.enabled)
+        Button(action: widget.resetLyricsShift) {
+            Text(verbatim: LyricsShiftText.string(widget.lyricsShift))
+                .monoTextStyle(.captionEmphasised).monospacedDigit().foregroundStyle(MonoHue.media.label)
+                .frame(width: 52, height: 22)
+        }
+        .buttonStyle(.plain)
+        .help("Back to the times of the file")
+        .accessibilityLabel(Text("Shift of the lyrics"))
+        .accessibilityValue(Text(verbatim: LyricsShiftText.string(widget.lyricsShift)))
+        MonoIconButton(symbol: "plus", label: "Words later", size: .small) { widget.shiftLyrics(by: NowPlayingWidget.lyricsShiftStep) }
+            .buttonRepeatBehavior(.enabled)
+        MonoIconButton(symbol: "checkmark", label: "Done", size: .small) { isShifting = false }
+    }
+
+    @ViewBuilder
+    private var source: some View {
+        Group {
+            switch origin {
+            case _ where widget.importProblem != nil:
+                Text("This file could not be used").monoTextStyle(.caption).foregroundStyle(MonoHue.media.label)
+            case .player: EmptyView()
+            case .file: Text("Your file").monoTextStyle(.caption).foregroundStyle(MonoHue.media.label)
+            case .online(let credit): Text("Words: \(credit)").monoTextStyle(.caption).foregroundStyle(MonoHue.media.label)
+            }
+            if widget.canShiftLyrics {
+                MonoIconButton(
+                    symbol: "timer", label: "Adjust the timing for this song", size: .small, isActive: widget.lyricsShift != 0
+                ) { isShifting = true }
+            }
+            if origin == .file {
+                MonoIconButton(symbol: "xmark", label: "Remove your lyrics file", size: .small, action: widget.removeImportedLyrics)
+            } else if widget.canImportLyrics {
+                MonoIconButton(symbol: "square.and.arrow.down", label: "Import a lyrics file", size: .small, action: widget.importLyrics)
+            }
+        }
+    }
+}
+
+/// "+0.25 s", in the user's own way of writing numbers.
+enum LyricsShiftText {
+    static func string(_ seconds: TimeInterval, locale: Locale = .current) -> String {
+        let number = seconds.formatted(.number.precision(.fractionLength(0...2)).sign(strategy: .always(includingZero: false)).locale(locale))
+        return "\(number)\u{00A0}s"
     }
 }
 

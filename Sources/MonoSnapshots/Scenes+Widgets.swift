@@ -36,7 +36,10 @@ extension SnapshotScenes {
                 position: PlaybackPosition(seconds: 84, measuredAt: .now),
                 artwork: WidgetSamples.artwork(for: WidgetSamples.song), controlAccess: .granted
             )
-            let widget = NowPlayingWidget(source: FixedNowPlayingSource(state: state, words: lyrics), openAutomationSettings: {})
+            let widget = NowPlayingWidget(
+                source: FixedNowPlayingSource(state: state, words: lyrics), openAutomationSettings: {},
+                files: LyricsImport(library: LyricsLibrary(folder: URL(fileURLWithPath: "/nowhere")), choose: { nil })
+            )
             widget.start()
             widget.toggleLyrics()
             return widget
@@ -57,6 +60,14 @@ extension SnapshotScenes {
             return widget
         }
         return [
+            SnapshotScene("widget-lyrics", schemes: [.dark], backdrop: .black) {
+                VStack(spacing: 0) {
+                    WidgetTilePreview(widget: player(words), width: 394)
+                    WidgetTilePreview(widget: player(words), width: 394).environment(\.lyricsShiftIsOpen, true)
+                    WidgetTilePreview(widget: player("Paper lanterns cross the bay\nHold the light a little longer\nMorning will not run away"), width: 394)
+                    WidgetTilePreview(widget: player(nil), width: 394)
+                }
+            },
             SnapshotScene("widget-lively", schemes: [.dark], backdrop: .black) {
                 VStack(spacing: 0) {
                     WidgetTilePreview(widget: player(words), width: 394)
@@ -530,7 +541,7 @@ enum WidgetSamples {
 
 /// A source frozen in one state. It observes nothing and sends nothing.
 @MainActor
-private final class FixedNowPlayingSource: NowPlayingSource {
+final class FixedNowPlayingSource: NowPlayingSource {
     let state: NowPlayingState
     let words: String?
     init(state: NowPlayingState, words: String? = nil) {

@@ -175,8 +175,8 @@ struct CreativeScanLight: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { ScanView() }
     func updateNSView(_ view: NSView, context: Context) {}
 
-    private final class ScanView: NSView {
-        private let light = CAGradientLayer()
+    final class ScanView: NSView {
+        let light = CAGradientLayer()
 
         init() {
             super.init(frame: .zero)
@@ -217,6 +217,7 @@ struct CreativeScanLight: NSViewRepresentable {
             pass.duration = 1.4
             pass.repeatCount = .infinity
             pass.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            pass.monoFrameRate(.glide)
             light.add(pass, forKey: "pass")
         }
     }

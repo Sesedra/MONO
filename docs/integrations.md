@@ -212,6 +212,8 @@ The widget stays `.available` in all four: metadata is not behind a permission, 
 
 **Activity.** When a notification puts a different track on screen and it is playing, and `showsTrackChanges` is on, the widget submits `ActivityRequest(kind: .media, priority: .normal, coalescingKey: "media.track")` with the title and artist. Resuming the same track, changing track while paused, reading the state at launch and falling back to another player are not track changes.
 
+**The position, since lyrics follow it (2026-12-25).** Re-read every two seconds while on screen. A reading is dated from the middle of the wait for the answer, and one that took a second or more is not believed. An answer asked for before a seek, a pause or a new song is thrown away and asked again. After a seek made in MONO, readings are not believed for 1.5 s: a player still getting there answers where it was. A gap of 0.3 to 0.75 s is corrected when two readings in a row agree on it, a larger one at once. Without consent, a move made inside Spotify is only noticed at its next notification. All of it was tested with a simulated player; with Spotify itself, **nothing was**: it is not on the build Mac.
+
 **Not built:** a detail view; volume, shuffle, repeat, like; Spotify artwork (network); any player other than Music and Spotify.
 
 ### Calendar widget (`IslandWidgetID.calendar`)

@@ -113,6 +113,7 @@ final class ProbeWidget: IslandWidget {
     var compactPresence: IslandCompactPresence
     var idleMark: IslandIdleMark? { IslandIdleMark(symbolName: "circle", hue: .media, label: id.rawValue) }
     var height: CGFloat?
+    var unfoldedHeight: CGFloat = 0
     var hasDetail = false
     var unlockAction: IslandWidgetAction?
 
@@ -132,7 +133,7 @@ final class ProbeWidget: IslandWidget {
     }
 
     func expandedHeight(for density: IslandDensity) -> CGFloat {
-        if let height { return height }
+        if let height { return height + unfoldedHeight }
         switch density {
         case .compact: return 44
         case .regular: return 54
@@ -140,7 +141,12 @@ final class ProbeWidget: IslandWidget {
         }
     }
 
-    func makeExpandedView(context: IslandWidgetContext) -> AnyView { AnyView(EmptyView()) }
+    /// Times its tile was drawn.
+    @ObservationIgnored var expandedViews = 0
+    func makeExpandedView(context: IslandWidgetContext) -> AnyView {
+        expandedViews += 1
+        return AnyView(EmptyView())
+    }
     func makeDetailView(context: IslandWidgetContext) -> AnyView? { hasDetail ? AnyView(EmptyView()) : nil }
 
     func start() {

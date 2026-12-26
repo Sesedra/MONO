@@ -372,6 +372,8 @@ struct ShelfMotionTests {
         window.isReleasedWhenClosed = false
         window.contentView = view
         #expect(view.light.animationKeys() == [ShelfBreathingLight.Light.key])
+        // Without end, so at a modest rate.
+        #expect(view.light.animation(forKey: ShelfBreathingLight.Light.key)?.preferredFrameRateRange == MonoFrameRate.loop.range)
         view.breathes = false
         #expect((view.light.animationKeys() ?? []).isEmpty)
         view.breathes = true

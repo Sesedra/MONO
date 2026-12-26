@@ -4,6 +4,7 @@
 // Prints what the kernel accounts to one process, on one line:
 //
 //   procstat <pid>   →   <cpu nanoseconds> <physical footprint bytes> <resident bytes>
+//                        <threads> <open files> <wake-ups>
 //
 // CPU time is user + system since the process started: the difference
 // between two readings, divided by the time between them, is the average
@@ -40,4 +41,10 @@ let units = usage.ri_user_time + usage.ri_system_time
 let nanoseconds = units / UInt64(timebase.denom) * UInt64(timebase.numer)
     + (units % UInt64(timebase.denom)) * UInt64(timebase.numer) / UInt64(timebase.denom)
 
-print("\(nanoseconds) \(usage.ri_phys_footprint) \(usage.ri_resident_size)")
+// Threads and open files: what an orphan task or a forgotten observer leaves.
+var task = proc_taskinfo()
+let size = Int32(MemoryLayout<proc_taskinfo>.size)
+let threads = proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &task, size) == size ? Int(task.pti_threadnum) : -1
+let files = Int(proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)) / MemoryLayout<proc_fdinfo>.size
+
+print("\(nanoseconds) \(usage.ri_phys_footprint) \(usage.ri_resident_size) \(threads) \(files) \(usage.ri_pkg_idle_wkups + usage.ri_interrupt_wkups)")

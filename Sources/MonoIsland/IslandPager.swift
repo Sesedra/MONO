@@ -19,8 +19,25 @@ public final class IslandPager {
     /// Points the strip is displaced by a swipe in progress.
     public internal(set) var drag: CGFloat = 0
     @ObservationIgnored var onSelect: (@MainActor (Int) -> Void)?
+    /// The strip on screen. Told directly, so that following a swipe is not
+    /// the business of any SwiftUI view.
+    @ObservationIgnored weak var strip: IslandPageStripView?
 
     public init() {}
+
+    /// The strip follows the fingers.
+    func pull(by distance: CGFloat) {
+        guard drag != distance else { return }
+        drag = distance
+        strip?.place(animated: false)
+    }
+
+    /// Comes to rest on a page.
+    func settle(on page: Int) {
+        if self.page != page { self.page = page }
+        if drag != 0 { drag = 0 }
+        strip?.place(animated: true)
+    }
 }
 
 /// Reads two-finger swipes and wheel notches. No views, no clock: testable.
@@ -147,17 +164,6 @@ extension IslandPageScroll.Input {
 
 // MARK: - Views
 
-/// Moves the strip of pages. The only view that follows a swipe event by
-/// event: the tiles themselves are neither laid out nor evaluated again.
-struct IslandPageSlide: ViewModifier {
-    let pager: IslandPager
-    let stride: CGFloat
-
-    func body(content: Content) -> some View {
-        content.offset(x: -CGFloat(pager.page) * stride + pager.drag)
-    }
-}
-
 /// A page that is not on screen is still: no looping drawing, no clicks,
 /// nothing for VoiceOver to land on.
 struct IslandPagePresence: ViewModifier {
@@ -184,11 +190,11 @@ struct IslandPageDots: View {
             ForEach(0..<pager.count, id: \.self) { index in
                 let isCurrent = index == pager.page
                 Button { pager.onSelect?(index) } label: {
-                    Capsule()
-                        .fill(isCurrent ? theme.textPrimary : theme.textTertiary)
-                        .frame(width: isCurrent ? 16 : 6, height: 6)
+                    IslandPageDot(index: index, page: pager.page, color: isCurrent ? theme.textPrimary : theme.textTertiary)
+                        .frame(
+                            width: IslandPageDotGeometry.width(of: index, on: pager.page), height: IslandLayout.pageDotsHeight
+                        )
                         .padding(.horizontal, MonoSpacing.xs)
-                        .frame(height: IslandLayout.pageDotsHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

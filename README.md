@@ -6,7 +6,7 @@ MONO is a menu bar application for the Mac. It gathers small tools that people u
 
 It is written in Swift with SwiftUI and AppKit. No web view, no account, no telemetry, no advertising, no subscription.
 
-> **Status: public beta (0.5.0-beta.1).** It is not a stable version. It has been tried by hand on one Mac and is tested automatically; several things have not been checked by enough people on enough machines: see [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+> **Status: public beta (0.5.0-beta.2).** It is not a stable version. It has been tried by hand on one Mac and is tested automatically; several things have not been checked by enough people on enough machines: see [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 <!-- IMAGE-SLOT: the Island open on a real Mac. A real capture only. Leave this comment until one exists. -->
 

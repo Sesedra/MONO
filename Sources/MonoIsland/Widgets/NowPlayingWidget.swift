@@ -37,8 +37,11 @@ public final class NowPlayingWidget: IslandWidget {
     public private(set) var showsLyrics = false
     /// Of the track on screen only; dropped with it.
     public private(set) var lyrics = LyricsState.none
-    /// Who gave the words, when it was not the player.
-    private var lyricsCredit: String?
+    private var lyricsOrigin = LyricsOrigin.player
+    /// How much later than written the words of this song are sung, in seconds.
+    private(set) var lyricsShift: TimeInterval = 0
+    /// Why the last file was not taken, until the next try or the next song.
+    private(set) var importProblem: LyricsLibrary.Problem?
     @ObservationIgnored private var lyricsTask: Task<Void, Never>?
     @ObservationIgnored private var lyricsTrack: String?
 
@@ -49,6 +52,8 @@ public final class NowPlayingWidget: IslandWidget {
     @ObservationIgnored private let arbiter: ActivityArbiter?
     @ObservationIgnored private let openAutomationSettings: @MainActor () -> Void
     @ObservationIgnored private let online: OnlineLyrics?
+    @ObservationIgnored private let files: LyricsImport?
+    @ObservationIgnored private let openApplication: @MainActor (String) -> Void
     @ObservationIgnored private var isStarted = false
 
     /// System Settings ▸ Privacy & Security ▸ Automation.
@@ -64,12 +69,19 @@ public final class NowPlayingWidget: IslandWidget {
         arbiter: ActivityArbiter? = nil,
         showsTrackChanges: Bool = true,
         openAutomationSettings: (@MainActor () -> Void)? = nil,
-        online: OnlineLyrics? = nil
+        online: OnlineLyrics? = nil,
+        files: LyricsImport? = nil,
+        openApplication: (@MainActor (String) -> Void)? = nil
     ) {
         self.source = source ?? SystemNowPlayingSource()
         self.arbiter = arbiter
         self.showsTrackChanges = showsTrackChanges
         self.online = online
+        self.files = files
+        self.openApplication = openApplication ?? { identifier in
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) else { return }
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        }
         self.openAutomationSettings = openAutomationSettings ?? {
             NSWorkspace.shared.open(NowPlayingWidget.automationSettingsURL)
         }
@@ -91,8 +103,10 @@ public final class NowPlayingWidget: IslandWidget {
 
     public var hue: MonoHue? { .media }
 
+    public var unfoldedHeight: CGFloat { isShowingLyrics ? LyricsView.height(for: shownLyrics.state) : 0 }
+
     public func expandedHeight(for density: IslandDensity) -> CGFloat {
-        let words = isShowingLyrics ? LyricsView.height : 0
+        let words = unfoldedHeight
         return switch (density, hasTrack) {
         case (.compact, true): 76 + words
         case (.regular, true): 88 + words
@@ -174,7 +188,11 @@ public final class NowPlayingWidget: IslandWidget {
         if state != newState { state = newState }
         if hasTrack != newState.hasTrack { hasTrack = newState.hasTrack }
         if isPlaying != newState.isPlaying { isPlaying = newState.isPlaying }
-        if mayAskPlayer != newState.canControl { mayAskPlayer = newState.canControl }
+        if mayAskPlayer != newState.canControl {
+            mayAskPlayer = newState.canControl
+            // The player may be asked at last, or no longer.
+            if lyricsOrigin == .player { lyricsTrack = nil }
+        }
         syncLyrics()
     }
 
@@ -184,13 +202,75 @@ public final class NowPlayingWidget: IslandWidget {
 
     /// Lyrics are asked for by the user. The player's need the same consent as
     /// its controls; those found online need their own.
-    var canShowLyrics: Bool { mayAskPlayer || looksOnline }
+    /// A file needs none: it is the user's.
+    var canShowLyrics: Bool { mayAskPlayer || looksOnline || files != nil }
+
+    var canImportLyrics: Bool { files != nil && state.track?.title != nil }
 
     var looksOnline: Bool { online?.isAllowed() ?? false }
 
-    /// Words found online leave the screen when the agreement is withdrawn.
-    var shownLyrics: (state: LyricsState, credit: String?) {
-        lyricsCredit != nil && !looksOnline ? (.none, nil) : (lyrics, lyricsCredit)
+    /// Words leave the screen with the agreement they came under.
+    var shownLyrics: (state: LyricsState, origin: LyricsOrigin) {
+        let isAllowed = switch lyricsOrigin {
+        case .player: mayAskPlayer || lyrics == .loading
+        case .file: true
+        case .online: looksOnline
+        }
+        return isAllowed ? (lyrics, lyricsOrigin) : (.none, .player)
+    }
+
+    /// The panel takes a while, and the song may change meanwhile: the file is
+    /// for the one that was on screen.
+    func importLyrics() {
+        guard let files, let track = state.track else { return }
+        importProblem = nil
+        Task { [weak self] in
+            guard let url = await files.choose() else { return }
+            var problem: LyricsLibrary.Problem?
+            do throws(LyricsLibrary.Problem) { try files.library.keep(contentsOf: url, for: track) } catch { problem = error }
+            guard let self, self.state.track?.identity == track.identity else { return }
+            self.importProblem = problem
+            if problem == nil { self.reloadLyrics() }
+        }
+    }
+
+    func removeImportedLyrics() {
+        guard let files, let track = state.track else { return }
+        files.library.forget(track)
+        reloadLyrics()
+    }
+
+    static let lyricsShiftStep: TimeInterval = 0.25
+
+    /// Words with times, that this Mac can remember a shift for.
+    var canShiftLyrics: Bool {
+        guard canImportLyrics, case .ready(let document) = shownLyrics.state else { return false }
+        return document.isTimed && state.elapsed(at: .now) != nil
+    }
+
+    /// The words of this song come later (or earlier, below zero) by this much more.
+    func shiftLyrics(by seconds: TimeInterval) {
+        setLyricsShift(lyricsShift + seconds)
+    }
+
+    func resetLyricsShift() { setLyricsShift(0) }
+
+    private func setLyricsShift(_ seconds: TimeInterval) {
+        guard let files, let track = state.track, canShiftLyrics else { return }
+        let limit = LyricsLibrary.largestShift
+        let shift = min(max((seconds / Self.lyricsShiftStep).rounded() * Self.lyricsShiftStep, -limit), limit)
+        guard shift != lyricsShift else { return }
+        lyricsShift = shift
+        files.library.setShift(shift, for: track)
+    }
+
+    func openPlayer() {
+        if let player = state.player { openApplication(player.bundleIdentifier) }
+    }
+
+    private func reloadLyrics() {
+        lyricsTrack = nil
+        syncLyrics()
     }
 
     public func toggleLyrics() {
@@ -199,17 +279,25 @@ public final class NowPlayingWidget: IslandWidget {
         syncLyrics()
     }
 
-    /// Asks the player once per track, then the online source if the player
-    /// has none, and only while the lyrics are open.
+    /// The user's file, else the player's words, asked once per track, else
+    /// the online source; and only while the lyrics are open.
     private func syncLyrics() {
         let wanted = showsLyrics && canShowLyrics ? state.track?.identity : nil
         guard wanted != lyricsTrack else { return }
         lyricsTrack = wanted
         lyricsTask?.cancel()
         lyricsTask = nil
-        if lyricsCredit != nil { lyricsCredit = nil }
+        if lyricsOrigin != .player { lyricsOrigin = .player }
+        if importProblem != nil { importProblem = nil }
+        let shift = wanted == nil ? 0 : state.track.flatMap { files?.library.shift(for: $0) } ?? 0
+        if lyricsShift != shift { lyricsShift = shift }
         guard let wanted, let track = state.track else {
             if lyrics != .none { lyrics = .none }
+            return
+        }
+        if let document = files?.library.words(for: track).flatMap(LyricsDocument.init) {
+            lyricsOrigin = .file
+            lyrics = .ready(document)
             return
         }
         lyrics = .loading
@@ -220,7 +308,7 @@ public final class NowPlayingWidget: IslandWidget {
             if found == nil, let online = self.online, online.isAllowed() {
                 found = await online.find(track).flatMap(LyricsDocument.init)
                 guard !Task.isCancelled, self.lyricsTrack == wanted else { return }
-                if found != nil { self.lyricsCredit = online.credit }
+                if found != nil { self.lyricsOrigin = .online(online.credit) }
             }
             self.lyrics = found.map(LyricsState.ready) ?? .none
             self.lyricsTask = nil

@@ -168,6 +168,15 @@ public final class SystemNowPlayingSource: NowPlayingSource {
     private var accessChecks: Set<MediaPlayerID> = []
     private var snapshotReads: Set<MediaPlayerID> = []
     private var isReadingPosition = false
+    /// Asked for while an answer was awaited.
+    private var wantsPosition = false
+    /// Grows each time the position changes for another reason than a
+    /// reading: an answer asked for before is then out of date.
+    private var positionMoves = 0
+    /// When the user last moved the song from here.
+    private var soughtAt: Date?
+    /// How far the last reading was, when it was not believed yet.
+    private var lastGap: TimeInterval?
     private var artworkRequest: String?
     private var isPrompting = false
 
@@ -220,6 +229,8 @@ public final class SystemNowPlayingSource: NowPlayingSource {
         accessChecks.removeAll()
         snapshotReads.removeAll()
         isReadingPosition = false
+        wantsPosition = false
+        lastGap = nil
         artworkRequest = nil
         isPrompting = false
         merger.removeAll()
@@ -253,6 +264,8 @@ public final class SystemNowPlayingSource: NowPlayingSource {
             command = .seek(to: clamped)
             // Show the new position at once; the next reading confirms it.
             merger.setPosition(clamped, for: player, at: scheduler.now)
+            positionMoves += 1
+            soughtAt = scheduler.now
             publish()
         }
         launch { source, isCurrent in
@@ -292,6 +305,9 @@ public final class SystemNowPlayingSource: NowPlayingSource {
         guard isStarted else { return }
         let shownBefore = state
         merger.apply(update, at: scheduler.now)
+        positionMoves += 1
+        lastGap = nil
+        soughtAt = nil
         // A track "starts" when this player's notification puts a different
         // track on screen and it is playing. Falling back to another player
         // because this one paused is not a start.
@@ -389,25 +405,52 @@ public final class SystemNowPlayingSource: NowPlayingSource {
     }
 
     private func refreshPosition() {
-        guard isStarted, isVisible, !isReadingPosition, state.canControl,
+        guard isStarted, isVisible, state.canControl,
               let player = state.player, let identity = state.track?.identity,
               let target = target(for: player)
         else { return }
+        // One question at a time; the answer to come may already be out of date.
+        guard !isReadingPosition else { return wantsPosition = true }
         isReadingPosition = true
+        wantsPosition = false
+        let moves = positionMoves, asked = scheduler.now
         launch { source, isCurrent in
             let seconds = await source.automation.position(of: target)
             guard isCurrent() else { return }
             source.isReadingPosition = false
-            guard let seconds, let entry = source.merger.entries[player], entry.track.identity == identity else { return }
-            let now = source.scheduler.now
-            // A reading that agrees with what is already shown changes nothing.
-            if let known = entry.position {
-                let expected = known.seconds(at: now, isPlaying: entry.status == .playing, duration: entry.track.duration)
-                if abs(expected - seconds) < 0.75 { return }
+            // Moved, paused or another song since the question: ask again.
+            if source.positionMoves == moves, let seconds {
+                source.positionWasRead(seconds, from: asked, of: player, identity: identity)
             }
-            source.merger.setPosition(seconds, for: player, at: now)
-            source.publish()
+            if source.wantsPosition || source.positionMoves != moves { source.refreshPosition() }
         }
+    }
+
+    /// Lyrics follow this position: a third of a second is seen.
+    private func positionWasRead(_ seconds: TimeInterval, from asked: Date, of player: MediaPlayerID, identity: String) {
+        guard let entry = merger.entries[player], entry.track.identity == identity else { return }
+        let now = scheduler.now
+        // The player looked at its clock somewhere between the question and
+        // the answer: the middle is the best guess, unless the wait was long.
+        let wait = max(0, now.timeIntervalSince(asked))
+        let measuredAt = now.addingTimeInterval(-wait / 2)
+        if let known = entry.position {
+            guard wait < 1 else { return }
+            let expected = known.seconds(at: measuredAt, isPlaying: entry.status == .playing, duration: entry.track.duration)
+            let gap = seconds - expected
+            // A reading that agrees with what is already shown changes nothing.
+            guard abs(gap) >= 0.3 else { return lastGap = nil }
+            // A player that is still getting there answers where it was. The
+            // next reading, two seconds later, has the last word.
+            if let soughtAt, now.timeIntervalSince(soughtAt) < 1.5, entry.status == .playing { return }
+            // Under a second, one odd answer moves nothing: two alike do.
+            if abs(gap) < 0.75, entry.status == .playing {
+                guard let lastGap, abs(lastGap - gap) < 0.2 else { return lastGap = gap }
+            }
+        }
+        lastGap = nil
+        merger.setPosition(seconds, for: player, at: measuredAt)
+        publish()
     }
 
     private func refreshArtwork() {

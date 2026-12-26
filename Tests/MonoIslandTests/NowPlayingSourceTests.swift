@@ -400,6 +400,105 @@ struct NowPlayingSourceTests {
         #expect(harness.automation.count(.send(.seek(to: 240), .music)) == 1)
     }
 
+    // MARK: The lyrics follow this position
+
+    @Test("an answer read before a seek does not bring the song back to where it was", arguments: MediaPlayerID.allCases)
+    func seekDuringAReading(_ player: MediaPlayerID) async {
+        let harness = SourceHarness(access: .granted)
+        let song = player == .music ? Tracks.song : Tracks.spotifySong
+        harness.automation.positions[player] = 10
+        await harness.start()
+        await harness.post(Tracks.playing(song, on: player, position: 10))
+        await harness.setVisible(true)
+
+        harness.scheduler.now += 2
+        harness.automation.positions[player] = 12
+        harness.automation.whileReading = {
+            // The user lets go of the bar while the player answers "12".
+            harness.source.send(.seek(to: 90))
+            harness.automation.positions[player] = 90
+        }
+        var shown: [TimeInterval] = []
+        let before = harness.log.changes.count
+        harness.scheduler.tick()
+        await harness.source.waitUntilIdle()
+        shown = harness.log.changes[before...].compactMap { $0.state.elapsed(at: harness.scheduler.now) }
+        #expect(shown.allSatisfy { $0 == 90 }, "\(shown)")
+        #expect(harness.source.state.elapsed(at: harness.scheduler.now) == 90)
+    }
+
+    @Test("a player slow to move does not throw the song back; if it never moved, the next reading says so", arguments: MediaPlayerID.allCases)
+    func slowToMove(_ player: MediaPlayerID) async {
+        let harness = SourceHarness(access: .granted)
+        let song = player == .music ? Tracks.song : Tracks.spotifySong
+        harness.automation.positions[player] = 10
+        await harness.start()
+        await harness.post(Tracks.playing(song, on: player, position: 10))
+        await harness.setVisible(true)
+        harness.source.send(.seek(to: 90))
+        await harness.source.waitUntilIdle()
+        #expect(harness.source.state.elapsed(at: harness.scheduler.now) == 90, "it still answers 10")
+        harness.scheduler.now += 2
+        harness.automation.positions[player] = 12
+        harness.scheduler.tick()
+        await harness.source.waitUntilIdle()
+        #expect(harness.source.state.elapsed(at: harness.scheduler.now) == 12)
+    }
+
+    @Test("a song that begins while the old one was being read is read at once, not two seconds later")
+    func trackChangesDuringAReading() async {
+        let harness = SourceHarness(access: .granted)
+        harness.automation.positions[.music] = 200
+        await harness.start()
+        await harness.post(Tracks.playing())
+        harness.automation.whileReading = {
+            harness.automation.positions[.music] = 0.4
+            harness.events.post(Tracks.playing(Tracks.other))
+        }
+        await harness.setVisible(true)
+        #expect(harness.source.state.track == Tracks.other)
+        #expect(harness.source.state.elapsed(at: harness.scheduler.now) == 0.4)
+    }
+
+    @Test("a slow answer is dated from the middle of the wait; one too slow to be dated is not believed")
+    func slowAnswers() async throws {
+        let harness = SourceHarness(access: .granted)
+        harness.automation.positions[.music] = 30
+        await harness.start()
+        await harness.post(Tracks.playing())
+        harness.automation.whileReading = { harness.scheduler.now += 0.8 }
+        await harness.setVisible(true)
+        #expect(abs(try #require(harness.source.state.elapsed(at: harness.scheduler.now)) - 30.4) < 0.001)
+
+        harness.automation.whileReading = { harness.scheduler.now += 1.8 }
+        harness.automation.positions[.music] = 32.4
+        harness.scheduler.now += 2
+        harness.scheduler.tick()
+        await harness.source.waitUntilIdle()
+        #expect(abs(try #require(harness.source.state.elapsed(at: harness.scheduler.now)) - 34.2) < 0.001)
+    }
+
+    @Test("a small gap is corrected when a second reading says the same; one odd reading moves nothing")
+    func smallGaps() async throws {
+        let harness = SourceHarness(access: .granted)
+        harness.automation.positions[.music] = 10
+        await harness.start()
+        await harness.post(Tracks.playing())
+        await harness.setVisible(true)
+        func read(_ gap: TimeInterval) async throws -> TimeInterval {
+            harness.scheduler.now += 2
+            let expected = try #require(harness.source.state.elapsed(at: harness.scheduler.now))
+            harness.automation.positions[.music] = expected + gap
+            harness.scheduler.tick()
+            await harness.source.waitUntilIdle()
+            return try #require(harness.source.state.elapsed(at: harness.scheduler.now)) - expected
+        }
+        #expect(try await read(-0.5) == 0)
+        #expect(try await read(0.5) == 0)
+        #expect(abs(try await read(0.5) - 0.5) < 0.001)
+        #expect(try await read(0.1) == 0)
+    }
+
     @Test("consent withdrawn in System Settings: the next command fails, and the controls lock again")
     func consentWithdrawn() async {
         let harness = SourceHarness(access: .granted)

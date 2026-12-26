@@ -423,8 +423,32 @@ final class MonoLayerFillView: NSView {
     }
 }
 
-/// The fade of what else changes under the pointer (the colour of a glyph).
-/// None on the Island: see `MonoLayerFill`.
+/// Colours a glyph (or words) and fades from one colour to the next.
+///
+/// On the Island the colour is a layer seen through the glyph: the glyph is
+/// drawn once, by SwiftUI, and Core Animation fades what is behind it.
+struct MonoGlyphTint: ViewModifier {
+    @Environment(\.monoSurfaceContext) private var surface
+    @Environment(\.monoReduceMotion) private var reduceMotion
+    let color: Color
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if surface == .island {
+            content
+                .hidden()
+                .overlay {
+                    MonoLayerFill(color: color, shape: Rectangle(), duration: reduceMotion ? 0.08 : 0.15)
+                        .mask { content.foregroundStyle(.black) }
+                }
+        } else {
+            content.foregroundStyle(color)
+        }
+    }
+}
+
+/// The fade of what else changes under the pointer, in a window. None on the
+/// Island, where layers fade: see `MonoLayerFill` and `MonoGlyphTint`.
 private struct MonoHoverFade: ViewModifier {
     @Environment(\.monoSurfaceContext) private var surface
     let isHovered: Bool

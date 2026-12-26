@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The MONO contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import CoreGraphics
+import AppKit
 import MonoCore
 import MonoDesignSystem
 import Testing
@@ -77,5 +77,17 @@ struct CreativeMotionTests {
         _ = await rig.handle.run(.captureDisplay)
         #expect(rig.selector.shutters.count == 1)
         await rig.module.stop()
+    }
+
+    @Test("the light that passes over an image being read asks for 60 frames a second, not for the display's rate")
+    func scanLight() {
+        let view = CreativeScanLight.ScanView()
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 60, height: 60), styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = view
+        view.layoutSubtreeIfNeeded()
+        #expect(view.light.animation(forKey: "pass")?.preferredFrameRateRange == MonoFrameRate.glide.range)
+        window.contentView = nil
+        #expect((view.light.animationKeys() ?? []).isEmpty)
     }
 }

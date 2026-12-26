@@ -91,6 +91,24 @@ enum MeasurementCommands {
             + journal.map { "\($0.host) \($0.isSizeKnown ? String($0.bytes) : "-") \($0.outcome.rawValue)" }.joined(separator: ", ") + "]"
     }
 
+    private static var isExercising = false
+
+    /// One round of use, then what is left at rest. `sleeps` also puts every
+    /// module through what a sleep and a wake do, without any.
+    static func exercise(_ services: AppServices, sleeps: Bool) async -> String {
+        guard !isExercising else { return "exercise: one is under way" }
+        isExercising = true
+        defer { isExercising = false }
+        if sleeps {
+            services.metrics.suspend()
+            await services.modules.suspendAll()
+            services.metrics.resume()
+            await services.modules.resumeAll()
+        }
+        guard let census = await services.island.exercise(sleeps: sleeps) else { return "exercise: the Island is off" }
+        return "exercise: done, \(census), windows \(NSApp.windows.count), shown \(NSApp.windows.count(where: \.isVisible))"
+    }
+
     static let reportArgument = "mono.automation.report"
 
     /// The same line in a file, for a script that cannot afford to lose one:

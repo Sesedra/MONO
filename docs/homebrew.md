@@ -31,7 +31,7 @@ If MONO was first installed from the disk image, quit it, move `MONO.app` to the
 
 `auto_updates true` tells Homebrew that the application replaces itself. In this version it no longer means "skipped by `brew upgrade`": Homebrew compares the version inside the installed application with the cask, upgrades when the application is older, does nothing otherwise. `--greedy` is not needed.
 
-The version of the cask is `0.5.0-beta.1,500`, the version and the build number, so that both are compared.
+The version of the cask is `0.5.0-beta.2,501`, the version and the build number, so that both are compared.
 
 **The one way to have two installers at once**, and how it is closed. When Sparkle has prepared an update, its `Autoupdate` program waits for MONO to quit and then replaces it, even if the user never pressed the button. Homebrew also starts by quitting MONO. The two would write to the same place. So the cask stops `Autoupdate` for this application *before* quitting it (`uninstall_preflight_steps`, which Homebrew runs first). The prepared update is dropped, Homebrew installs its own; if that one is older than the dropped one, MONO offers it again.
 

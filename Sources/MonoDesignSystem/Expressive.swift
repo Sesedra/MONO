@@ -163,9 +163,12 @@ private struct ExpressivePressStyle: ButtonStyle {
 
 /// A charge as an arc: the lit part is what is there. It springs up from
 /// empty when it appears, and to each new value.
+///
+/// Drawn by layers, moved by the render server. Made by SwiftUI, each frame
+/// blurred the light of the arc again and updated the whole window: opening
+/// the Island cost twice as much with the battery as without.
 public struct MonoArcMeter: View {
     @Environment(\.monoReduceMotion) private var reduceMotion
-    @ViewState private var shown: Double = 0
     private let value: Double?
     private let hue: MonoHue
     private let lineWidth: CGFloat
@@ -177,43 +180,9 @@ public struct MonoArcMeter: View {
     }
 
     public var body: some View {
-        let arc = Arc(inset: lineWidth)
-        let style = StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-        ZStack {
-            arc.stroke(hue.track, style: style)
-            if value != nil {
-                arc.trim(from: 0, to: max(shown, 0.001)).stroke(hue.accent, style: style)
-                    .shadow(color: hue.accent.opacity(0.55), radius: 10)
-                ArcDot(progress: shown, arc: arc, diameter: lineWidth + 4).fill(.white)
-            }
-        }
-        .onAppear { settle(to: value ?? 0, with: .event) }
-        .onChange(of: value) { _, new in settle(to: new ?? 0, with: .gauge) }
-        .accessibilityHidden(true)
-    }
-
-    private func settle(to target: Double, with motion: MonoMotion) {
-        guard !reduceMotion else { shown = target; return }
-        withAnimation(motion.animation(reduceMotion: false)) { shown = target }
-    }
-
-    /// Follows the end of the lit part, on the curve rather than across it.
-    private struct ArcDot: Shape {
-        var progress: Double
-        let arc: Arc
-        let diameter: CGFloat
-
-        var animatableData: Double {
-            get { progress }
-            set { progress = newValue }
-        }
-
-        func path(in rect: CGRect) -> Path {
-            let centre = arc.point(at: min(max(progress, 0), 1), in: rect.size)
-            return Path(ellipseIn: CGRect(
-                x: centre.x - diameter / 2, y: centre.y - diameter / 2, width: diameter, height: diameter
-            ))
-        }
+        ArcMeterRepresentable(value: value, hue: hue, lineWidth: lineWidth, reduceMotion: reduceMotion)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     struct Arc: Shape {
@@ -233,9 +202,169 @@ public struct MonoArcMeter: View {
             return Path { $0.move(to: start); $0.addQuadCurve(to: end, control: control) }
         }
 
+        /// The same curve in short steps of equal length. A layer measures
+        /// `strokeEnd` along a curve by its parameter, `trim` by its length:
+        /// up to nine points apart on Monitor's arc. On equal steps the two
+        /// are the same thing.
+        func evenPath(in size: CGSize, steps: Int = 128) -> CGPath {
+            let (start, control, end) = points(size)
+            func point(_ t: CGFloat) -> CGPoint {
+                let u = 1 - t
+                return CGPoint(
+                    x: u * u * start.x + 2 * u * t * control.x + t * t * end.x,
+                    y: u * u * start.y + 2 * u * t * control.y + t * t * end.y
+                )
+            }
+            let samples = (0...steps * 8).map { point(CGFloat($0) / CGFloat(steps * 8)) }
+            var lengths: [CGFloat] = [0]
+            for (from, to) in zip(samples, samples.dropFirst()) {
+                lengths.append(lengths[lengths.count - 1] + hypot(to.x - from.x, to.y - from.y))
+            }
+            let total = lengths[lengths.count - 1]
+            let path = CGMutablePath()
+            path.move(to: start)
+            var place = 0
+            for step in 1..<steps {
+                let wanted = total * CGFloat(step) / CGFloat(steps)
+                while place < samples.count - 2, lengths[place + 1] < wanted { place += 1 }
+                let part = (wanted - lengths[place]) / max(lengths[place + 1] - lengths[place], .leastNonzeroMagnitude)
+                let (from, to) = (samples[place], samples[place + 1])
+                path.addLine(to: CGPoint(x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part))
+            }
+            path.addLine(to: end)
+            return path
+        }
+
         func point(at t: Double, in size: CGSize) -> CGPoint {
             path(in: CGRect(origin: .zero, size: size)).trimmedPath(from: 0, to: max(t, 0.001)).currentPoint ?? .zero
         }
+    }
+}
+
+private struct ArcMeterRepresentable: NSViewRepresentable {
+    let value: Double?
+    let hue: MonoHue
+    let lineWidth: CGFloat
+    let reduceMotion: Bool
+
+    func makeNSView(context: Context) -> ArcMeterView { ArcMeterView() }
+
+    func updateNSView(_ view: ArcMeterView, context: Context) {
+        view.configure(
+            value: value, accent: NSColor(hue.accent).cgColor, track: NSColor(hue.track).cgColor, lineWidth: lineWidth,
+            reduceMotion: reduceMotion
+        )
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ArcMeterView, context: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions()
+    }
+}
+
+final class ArcMeterView: NSView {
+    let track = CAShapeLayer()
+    let lit = CAShapeLayer()
+    /// The end of the lit part: a line without length, whose round ends make
+    /// a disc. Moved along the same curve by the same spring, it stays on it.
+    let dot = CAShapeLayer()
+    private var value: Double?
+    private var reduceMotion = false
+    private var drawn = CGSize.zero
+    private var hasAppeared = false
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.masksToBounds = false
+        for shape in [track, lit, dot] {
+            shape.fillColor = nil
+            shape.lineCap = .round
+            layer?.addSublayer(shape)
+        }
+        lit.shadowOpacity = 0.55
+        lit.shadowRadius = 10
+        lit.shadowOffset = .zero
+        lit.strokeEnd = 0
+        dot.strokeColor = .white
+        setAccessibilityElement(false)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    /// The curve is written for y downwards, like SwiftUI's.
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func configure(value: Double?, accent: CGColor, track trackColor: CGColor, lineWidth: CGFloat, reduceMotion: Bool) {
+        self.reduceMotion = reduceMotion
+        still {
+            track.strokeColor = trackColor
+            lit.strokeColor = accent
+            lit.shadowColor = accent
+            if lit.lineWidth != lineWidth {
+                track.lineWidth = lineWidth
+                lit.lineWidth = lineWidth
+                dot.lineWidth = lineWidth + 4
+                drawn = .zero
+                needsLayout = true
+            }
+            lit.isHidden = value == nil
+            dot.isHidden = value == nil
+        }
+        guard value != self.value else { return }
+        self.value = value
+        if hasAppeared { settle(with: .gauge) }
+    }
+
+    override func layout() {
+        super.layout()
+        guard bounds.size != drawn, bounds.width > 0, bounds.height > 0 else { return }
+        drawn = bounds.size
+        let path = MonoArcMeter.Arc(inset: lit.lineWidth).evenPath(in: bounds.size)
+        still {
+            for shape in [track, lit, dot] {
+                shape.frame = bounds
+                shape.path = path
+            }
+        }
+        appear()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        appear()
+    }
+
+    private func appear() {
+        guard !hasAppeared, window != nil, drawn != .zero else { return }
+        hasAppeared = true
+        settle(with: .event)
+    }
+
+    private func settle(with motion: MonoMotion) {
+        let end = CGFloat(max(value ?? 0, 0.001))
+        let old = (lit.animation(forKey: "mono.arc") == nil ? nil : lit.presentation())?.strokeEnd ?? lit.strokeEnd
+        still {
+            lit.strokeEnd = end
+            dot.strokeEnd = end
+            dot.strokeStart = end - 0.0005
+        }
+        guard !reduceMotion, old != end, window != nil else {
+            for shape in [lit, dot] { shape.removeAllAnimations() }
+            return
+        }
+        let spring = MonoLayerMotion(motion, reduceMotion: false)
+        lit.add(spring.animation(keyPath: "strokeEnd", from: old, to: end), forKey: "mono.arc")
+        dot.add(spring.animation(keyPath: "strokeEnd", from: old, to: end), forKey: "mono.arc")
+        dot.add(spring.animation(keyPath: "strokeStart", from: old - 0.0005, to: end - 0.0005), forKey: "mono.arc.start")
+    }
+
+    private func still(_ change: () -> Void) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        change()
+        CATransaction.commit()
     }
 }
 

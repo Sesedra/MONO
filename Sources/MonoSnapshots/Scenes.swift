@@ -37,5 +37,5 @@ struct SnapshotScene {
 /// people working in parallel never edit the same one.
 @MainActor
 enum SnapshotScenes {
-    static var all: [SnapshotScene] { design + island + widgets + clipboard + command + windows + app + monitor + shelf + creative + beta }
+    static var all: [SnapshotScene] { design + island + widgets + clipboard + command + windows + app + monitor + shelf + creative + beta + motion }
 }

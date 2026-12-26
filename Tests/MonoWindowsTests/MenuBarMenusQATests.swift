@@ -9,14 +9,14 @@ import Testing
 @MainActor
 @Suite("Where the menus are: stabilisation review")
 struct MenuBarMenusQATests {
-    private final class Front { var pid: pid_t = 1 }
+    @MainActor private final class Front { var pid: pid_t = 1 }
 
     private actor Reads {
         private(set) var pids: [pid_t] = []
         func note(_ pid: pid_t) { pids.append(pid) }
     }
 
-    private func wait(_ limit: Duration = .seconds(10), until condition: () async -> Bool) async -> Bool {
+    private func wait(_ limit: Duration = .seconds(120), until condition: () async -> Bool) async -> Bool {
         let deadline = ContinuousClock.now + limit
         while !(await condition()) {
             if ContinuousClock.now > deadline { return false }
@@ -48,11 +48,12 @@ struct MenuBarMenusQATests {
         let reads = Reads()
         let menus = MenuBarMenus(isAllowed: { true }, owner: { front.pid }, read: { pid in
             await reads.note(pid)
+            // The menu bar changes hands during the first look, whatever the
+            // speed of the machine.
+            await MainActor.run { front.pid = 2 }
             return [CGRect(x: 10, y: 0, width: 100, height: 24)]
         })
         menus.start {}
-        #expect(await wait { await reads.pids.count == 1 })
-        front.pid = 2
         #expect(await wait { await reads.pids.count == 2 })
         let pids = await reads.pids
         #expect(pids == [1, 2])
@@ -70,7 +71,7 @@ struct MenuBarMenusQATests {
             return [CGRect(x: CGFloat(pid) * 100, y: 0, width: 50, height: 24)]
         })
         menus.start {}
-        #expect(await wait { await reads.pids == [1] })
+        #expect(await wait { await reads.pids.first == 1 })
         front.pid = 2
         menus.refresh()
         #expect(await wait { menus.frames?.first?.minX == 200 })

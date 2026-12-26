@@ -161,9 +161,9 @@ public final class IslandController {
     private let arbiter: ActivityArbiter
     private let focus: KeyboardFocusArbiter
     private let latency: IslandLatencyRecorder
-    private var machine: IslandStateMachine
+    private(set) var machine: IslandStateMachine
 
-    private var panel: IslandPanel?
+    private(set) var panel: IslandPanel?
     private var timers: [IslandTimer: Task<Void, Never>] = [:]
     /// Gives back the window's extra room, or orders it out, once an animation settled.
     private var settleTask: Task<Void, Never>?
@@ -172,14 +172,18 @@ public final class IslandController {
     private var observations: [ObservationToken] = []
     private var powerListener: UInt64?
     private var holdsPower = false
-    private var startedWidgets: [any IslandWidget] = []
+    private(set) var startedWidgets: [any IslandWidget] = []
     /// The widgets told that they are on screen.
-    private var visibleWidgets: Set<IslandWidgetID> = []
+    private(set) var visibleWidgets: Set<IslandWidgetID> = []
     private var pageScroll = IslandPageScroll()
     private var isMenuBarContentVisible = false
     private var isPresenterAttached = false
     private var isEscapeMonitorActive = false
     private var isAsleep = false
+    /// Another user's session is on the displays.
+    private var isSessionAway = false
+    /// Nobody can see the Island: nothing is read, nothing is announced.
+    private var isAway: Bool { isAsleep || isSessionAway }
     private var pendingEvents: [IslandEvent] = []
     private var isDispatching = false
     /// The next presentation happens on another display: jump, do not grow.
@@ -235,6 +239,7 @@ public final class IslandController {
         guard !isRunning else { return }
         isRunning = true
         isAsleep = false
+        isSessionAway = false
         // Settings may have changed since this controller was created.
         machine = IslandStateMachine(configuration: settings.configuration)
 
@@ -285,6 +290,7 @@ public final class IslandController {
                     _ = widget.idleMark
                     _ = widget.availability
                     _ = widget.expandedHeight(for: settings.density)
+                    _ = widget.unfoldedHeight
                 }
             } onChange: { [weak self] in
                 self?.compositionDidChange()
@@ -550,9 +556,12 @@ public final class IslandController {
         let idleForm: IslandIdleForm = placement?.hasRoomBeside == true && model.idleMark != nil ? .beside : .edge
         let inPages = settings.splitsIntoPages
         let pageCount = IslandLayout.pages(items: items, density: density, inPages: inPages).count
+        // Every opening starts on the first page, like a detail belongs to
+        // one opening; a page that is gone gives way to the last one.
+        let page = state.showsOpenSurface ? min(model.pager.page, pageCount - 1) : 0
         let body = model.overlay.map { IslandLayout.expandedHeaderSpacing + $0.height + IslandLayout.expandedBottomPadding }
             ?? IslandLayout.expandedBodyHeight(
-                boardHeight: IslandLayout.boardHeight(items: items, density: density, showsDetail: detail != nil, inPages: inPages),
+                boardHeight: IslandLayout.boardHeight(items: items, density: density, showsDetail: detail != nil, inPages: inPages, page: page),
                 placement: placement
             )
         let size = placement.map {
@@ -567,10 +576,9 @@ public final class IslandController {
             // A swipe belongs to the pages it began on.
             if model.pager.count != pageCount || detail != nil || model.overlay != nil || !state.isOpen { endSwipe() }
             if model.pager.count != pageCount { model.pager.count = pageCount }
-            // Every opening starts on the first page, like a detail belongs
-            // to one opening; a page that is gone gives way to the last one.
+            // Asked again: the page may have been turned since.
             let page = state.showsOpenSurface ? min(model.pager.page, pageCount - 1) : 0
-            if model.pager.page != page { model.pager.page = page }
+            if model.pager.page != page { model.pager.settle(on: page) }
             if model.detailWidgetID != detail { model.detailWidgetID = detail }
             if model.surfaceSize != size { model.surfaceSize = size }
             if model.isHiddenByUser != machine.isUserDismissed { model.isHiddenByUser = machine.isUserDismissed }
@@ -649,7 +657,7 @@ public final class IslandController {
 
     private var composedItems: [IslandComposer.Item] {
         startedWidgets.map {
-            IslandComposer.Item(id: $0.id, span: $0.span, height: $0.expandedHeight(for: settings.density))
+            IslandComposer.Item(id: $0.id, span: $0.span, height: $0.expandedHeight(for: settings.density), unfolded: $0.unfoldedHeight)
         }
     }
 
@@ -659,19 +667,16 @@ public final class IslandController {
         guard isRunning, machine.state.isOpen else { return }
         let target = min(max(page, 0), model.pager.count - 1)
         guard target != model.pager.page || model.pager.drag != 0 else { return }
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-            || environment.motionPreference() == .reduced
-        withMonoAnimation(.layout, reduceMotion: reduceMotion) {
-            model.pager.page = target
-            model.pager.drag = 0
-        }
+        model.pager.settle(on: target)
         // The widgets that left stop reading; those that arrive start.
         syncWidgetVisibility()
+        // A page where something is unfolded is taller than the others.
+        if composedItems.contains(where: { $0.unfolded > 0 }) { syncPresentation(detail: model.detailWidgetID) }
     }
 
     private func endSwipe() {
         pageScroll.reset()
-        if model.pager.drag != 0 { model.pager.drag = 0 }
+        if model.pager.drag != 0 { model.pager.settle(on: model.pager.page) }
     }
 
     /// A swipe or a wheel over the open Island. True when it was for the pages.
@@ -683,7 +688,7 @@ public final class IslandController {
             return false
         case .dragged(let offset):
             let isNewDirection = (offset < 0) != (pager.drag < 0) || pager.drag == 0
-            pager.drag = offset
+            pager.pull(by: offset)
             // The page being uncovered wakes as it arrives, not after.
             if isNewDirection { syncWidgetVisibility() }
         case .settled(let page):
@@ -847,7 +852,9 @@ public final class IslandController {
         }
         startedWidgets = resolved
         syncWidgetVisibility()
-        model.widgets = resolved
+        // An equal list would still wake the board and every tile, and this
+        // runs whenever a setting or a mark at rest changes.
+        if !model.widgets.elementsEqual(resolved, by: { $0 === $1 }) { model.widgets = resolved }
     }
 
     /// Widgets do periodic work only while something shows them: the open
@@ -858,7 +865,7 @@ public final class IslandController {
         // Not while asleep, whoever shows them: a menu bar popover left open
         // across sleep must not keep a widget sampling (QA-I5).
         var visible: Set<IslandWidgetID> = []
-        if isRunning, !isAsleep {
+        if isRunning, !isAway {
             if isMenuBarContentVisible {
                 visible = Set(startedWidgets.map(\.id))
             } else if machine.state.showsOpenSurface {
@@ -894,7 +901,7 @@ public final class IslandController {
     /// The Island presents activities exactly while it has somewhere to show
     /// them: running, awake, and with a placement (never in menu-bar-only mode).
     private func syncPresenter() {
-        let shouldAttach = isRunning && !isAsleep && model.placement != nil
+        let shouldAttach = isRunning && !isAway && model.placement != nil
         guard shouldAttach != isPresenterAttached else { return }
         isPresenterAttached = shouldAttach
         if shouldAttach {
@@ -1043,6 +1050,8 @@ public final class IslandController {
         observe(workspace, NSWorkspace.screensDidSleepNotification) { $0.systemWillSleep() }
         observe(workspace, NSWorkspace.didWakeNotification) { $0.systemDidWake() }
         observe(workspace, NSWorkspace.screensDidWakeNotification) { $0.systemDidWake() }
+        observe(workspace, NSWorkspace.sessionDidResignActiveNotification) { $0.sessionDidResign() }
+        observe(workspace, NSWorkspace.sessionDidBecomeActiveNotification) { $0.sessionDidReturn() }
         observe(workspace, NSWorkspace.activeSpaceDidChangeNotification) { $0.activeSpaceDidChange() }
         // Another application in front: its menus can push status items
         // aside, and the display the user works on may have changed.
@@ -1057,6 +1066,24 @@ public final class IslandController {
     func systemWillSleep() {
         guard isRunning, !isAsleep else { return }
         isAsleep = true
+        rest()
+    }
+
+    /// Fast user switching: MONO goes on running behind another user's
+    /// session, where an Island left open would go on reading for nobody.
+    func sessionDidResign() {
+        guard isRunning, !isSessionAway else { return }
+        isSessionAway = true
+        rest()
+    }
+
+    func sessionDidReturn() {
+        guard isRunning, isSessionAway else { return }
+        isSessionAway = false
+        systemDidWake()
+    }
+
+    private func rest() {
         syncPresenter()
         send(.systemWillSleep)
         // The state may not have changed (menu-bar-only mode has none).

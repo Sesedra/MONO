@@ -13,6 +13,8 @@
 //                               `-mono.nowPlaying.notificationSuffix .bench`
 //                               listens to: nobody else hears it
 //
+//   playerinfo playing .bench spotify 12   the same in Spotify's format, 12 s in
+//
 // Without a suffix the notification carries Music's own name: every listener
 // on this Mac hears it, including the owner's own MONO if it runs. Use the
 // suffix. The track is named so that nobody mistakes it for music. Always
@@ -26,6 +28,9 @@ guard let argument = CommandLine.arguments.dropFirst().first, let state = states
 }
 
 let suffix = CommandLine.arguments.dropFirst(2).first ?? ""
+// `spotify <seconds>`: in Spotify's format, which gives the position.
+let isSpotify = CommandLine.arguments.dropFirst(3).first == "spotify"
+let position = CommandLine.arguments.dropFirst(4).first.flatMap(Double.init) ?? 0
 
 var info: [String: Any] = ["Player State": state]
 if state != "Stopped" {
@@ -35,8 +40,16 @@ if state != "Stopped" {
     info["Total Time"] = 240_000        // milliseconds, as Music reports it
     info["PersistentID"] = 4_242_424_242
 }
+if isSpotify, state != "Stopped" {
+    info["Total Time"] = nil
+    info["PersistentID"] = nil
+    info["Duration"] = 240_000          // milliseconds
+    info["Playback Position"] = position
+    info["Track ID"] = "spotify:track:mono-measurement"
+}
 DistributedNotificationCenter.default().postNotificationName(
-    Notification.Name("com.apple.Music.playerInfo" + suffix), object: "com.apple.Music.player",
+    Notification.Name((isSpotify ? "com.spotify.client.PlaybackStateChanged" : "com.apple.Music.playerInfo") + suffix),
+    object: isSpotify ? "com.spotify.client" : "com.apple.Music.player",
     userInfo: info, deliverImmediately: true
 )
 // Give the notification server the time to take it before the process ends.

@@ -231,7 +231,7 @@ The IOKit source runs only while someone needs it: the battery widget, or the ch
 Past three rows of drawn tiles (`IslandLayout.pageHeightLimit`) the open Island is split into pages that slide sideways, like Control Centre on an iPhone. `IslandComposer.pages` makes as few pages as possible, then as even as possible, in the user's order. All have the height of the tallest, so turning one never resizes the Island. Every opening starts on the first.
 
 - **Turning a page:** two fingers sideways on a trackpad, one wheel notch, a click on a dot, or VoiceOver's adjust action on the dots. The events come to the Island's own window; nothing is observed elsewhere. The keyboard has no part in it.
-- **Cost:** only the widgets of the page on screen are `setVisible(true)`, plus those of the page a swipe is uncovering. A page off screen gets `islandIsLive == false`, so its looping drawings stop. A swipe moves one offset (`IslandPageSlide`): no tile is evaluated again.
+- **Cost:** only the widgets of the page on screen are `setVisible(true)`, plus those of the page a swipe is uncovering. A page off screen gets `islandIsLive == false`, so its looping drawings stop. The strip is a view of its own (`IslandPageStrip`) that a swipe moves directly and a page turn sends off with one Core Animation spring: no SwiftUI view is evaluated on the way.
 - **Setting:** MONO Control ▸ Island ▸ Split into pages, on by default. Off gives one column.
 - The menu bar panel keeps its single column.
 - **Checked:** composition, swipe logic and widget lifetimes by tests; layout by off-screen renders; the running measurement copy stays under 1 % CPU on average, open with every widget of `bench.sh` on. **Not checked without a human:** the feel of a real swipe.

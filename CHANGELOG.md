@@ -4,15 +4,16 @@ Notable changes to MONO. The format follows [Keep a Changelog](https://keepachan
 
 Versions 0.1.0 to 0.4.0 were never published: they are listed so that the history of the software is known. Their detailed history is in a private archive.
 
-## [0.5.0-beta.1] - Unreleased
+## [0.5.0-beta.2] - Unreleased
 
-The first version meant for the public.
+The first public version. (0.5.0-beta.1 was used on one Mac and never published.)
 
 ### Added
 
 - Weather of a town you choose, on the Island, from Open-Meteo. Off until you turn it on. MONO does not ask for your location.
 - Updates from inside the application: a check once a day at most, then download and installation when you decide. Every update must carry MONO's signature. Off until you turn it on.
 - Island: with many widgets, pages that you swipe sideways with two fingers, instead of one long column. A switch in MONO Control ▸ Island goes back to the column.
+- Lyrics: import an LRC or TXT file for the song that is playing. It stays on your Mac. With an LRC file the words follow the music, and a click on a line goes there. A file that is early or late can be shifted, for that song alone.
 - MONO Control ▸ About ▸ Report a Problem: opens the public form in your browser, with the versions and the kind of processor filled in.
 - MONO Control ▸ Connections: for each connected feature, what is sent, to whom, and a switch; "Turn Everything Off"; the last exchanges.
 
@@ -24,7 +25,10 @@ The first version meant for the public.
 
 ### Fixed
 
-- Moving the pointer over the open Island costs at least five times less processor time for each control.
+- Moving the pointer over the open Island costs at least five times less processor time for each control, and turning a page four times less.
+- Closing a widget's detail no longer holds the Island for an instant.
+- Opening the lyrics keeps the player on its page. It used to move to another one and leave a hole.
+- Without lyrics, MONO says that Music does not pass them on, instead of saying that there are none. Music gives other applications the text stored with a song, not the words Apple Music streams.
 - The menu bar panel could open with its top above the display. It now opens whole, and scrolls on a display too short for it.
 
 ## [0.4.0] - 2026-12-23

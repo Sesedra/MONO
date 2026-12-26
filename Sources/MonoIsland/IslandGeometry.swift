@@ -569,16 +569,18 @@ public enum IslandLayout {
     /// Height of the widget area: the composed rows, the detail of one
     /// widget, or the line that says no widget is enabled.
     ///
-    /// With several pages, that of the tallest: turning a page never resizes
-    /// the Island.
+    /// With several pages, that of the tallest: turning a page does not resize
+    /// the Island. What a widget unfolds counts only while its page (`page`)
+    /// is on screen: the others would have a hole at their foot.
     public static func boardHeight(
-        items: [IslandComposer.Item], density: IslandDensity, showsDetail: Bool, inPages: Bool = false
+        items: [IslandComposer.Item], density: IslandDensity, showsDetail: Bool, inPages: Bool = false, page: Int = 0
     ) -> CGFloat {
         if showsDetail { return detailBarHeight + detailBarSpacing + detailHeight(for: density) }
         guard !items.isEmpty else { return emptyBoardHeight }
         let spacing = rowSpacing(for: density)
         let pages = pages(items: items, density: density, inPages: inPages)
-        let tallest = pages.map { IslandComposer.height(of: $0, spacing: spacing) }.max() ?? 0
+        var tallest = pages.map { IslandComposer.height(of: folded($0), spacing: spacing) }.max() ?? 0
+        if pages.indices.contains(page) { tallest = max(tallest, IslandComposer.height(of: pages[page], spacing: spacing)) }
         return tallest + (pages.count > 1 ? pageDotsSpacing + pageDotsHeight : 0)
     }
 
@@ -591,10 +593,21 @@ public enum IslandLayout {
     public static func pages(
         items: [IslandComposer.Item], density: IslandDensity, inPages: Bool
     ) -> [[[IslandComposer.Item]]] {
-        IslandComposer.pages(
-            of: IslandComposer.rows(for: items), spacing: rowSpacing(for: density),
-            limit: inPages ? pageHeightLimit(for: density) : .infinity
-        )
+        // Shared out as if nothing were unfolded: what the user opens must
+        // not leave from under the pointer for another page.
+        let rows = IslandComposer.rows(for: items)
+        let counts = IslandComposer.pages(
+            of: folded(rows), spacing: rowSpacing(for: density), limit: inPages ? pageHeightLimit(for: density) : .infinity
+        ).map(\.count)
+        var first = 0
+        return counts.map { count in
+            defer { first += count }
+            return Array(rows[first..<first + count])
+        }
+    }
+
+    private static func folded(_ rows: [[IslandComposer.Item]]) -> [[IslandComposer.Item]] {
+        rows.map { $0.map(\.folded) }
     }
 
     /// The time and the controls stand on either side of the housing when it

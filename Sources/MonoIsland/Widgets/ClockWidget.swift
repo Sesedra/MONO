@@ -119,7 +119,9 @@ private struct ClockTileView: View {
         let text = isAsleep ? PlayfulPalette.paper : PlayfulPalette.ink
         PlayfulTile(isAsleep ? PlayfulPalette.nightSky : PlayfulPalette.daySky, radius: IslandExpressiveTile.radius) {
             HStack(spacing: MonoSpacing.snug) {
-                ClockFace(reading: widget.reading)
+                // In a tree of its own: a minute that passes and a blink do
+                // not update the Island.
+                MonoLeaf { ClockFace(reading: widget.reading) }
                     .aspectRatio(1, contentMode: .fit)
                     // The dial comes closer to the edge than words do.
                     .padding(.vertical, -MonoSpacing.xs)

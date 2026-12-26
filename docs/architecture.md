@@ -164,6 +164,54 @@ IslandModule ── start/stop ──▶ IslandController ──▶ IslandPanel 
 
 Music and Calendar: [integrations.md](integrations.md) (what public APIs allow, which players are supported, which permission each capability needs, and what could not be verified on the development Mac).
 
+### What updates what (0.5.x)
+
+The open Island is one SwiftUI tree in one window. **An animation made by SwiftUI anywhere in it updates that tree at each frame**: 1.3 to 2 ms of the main thread per frame with every widget on, optimised build, machine B. The rules that follow from it:
+
+- **The state changes at once in SwiftUI; a layer makes the journey.** Pages, their dots, the battery's arc, the meters, the fades under the pointer. Additive animations, so that a new journey joins the one under way.
+- **The pages are a tree of their own** (`IslandPageStrip`, hosted by `IslandSubtreeHost`). A swipe talks to the view, not to SwiftUI: no body is evaluated. The host takes the pointer exactly as the Island's own view does (`IslandPointerHostingView`: tracking in a panel that is never key, first click, 30 moves a second).
+- **Written only when different.** `IslandModel.widgets`, like every other property of the model. Tiles are `Equatable` by what they draw, so mounting the rows one per frame evaluates each tile once.
+- A layer measures `strokeEnd` along a curve by its parameter, SwiftUI's `trim` by its length. Give a layer a path of equal steps (`MonoArcMeter.Arc.evenPath`).
+
+| Event | Evaluated |
+| --- | --- |
+| A reading of the processor | One reading, its meter |
+| A setting or a mark at rest that changes no widget | Nothing (before: the board and every tile) |
+| A swipe event | Nothing (before: one update of the whole window) |
+| A page turn | The two pages' presence and the dots, once (before: about 90 frames of the whole window) |
+| Pin, detail | Header, board; the surface animates by SwiftUI |
+| Opening, closing | Everything once, then the shape, the staged arrival and the playful drawings by SwiftUI, frame by frame |
+
+### What runs, and who stops it
+
+Read in the code on 2026-12-25; "tested" where a test holds it.
+
+| What | Runs while | Started and stopped by |
+| --- | --- | --- |
+| System sampling, 2 s · Monitor's readings on the Island, 3 s (lease) · player position | The widget's page is on screen | `syncWidgetVisibility`: page, close, sleep, displays asleep, another user's session (tested) |
+| Monitor's panel readings (lease) | The panel is visible: covered or on another Space, it reads nothing | `MonitorService.updateLeases`, window occlusion |
+| Monitor's menu bar figures (lease) | The user asked for them | Displays asleep, sleep, another user's session |
+| Clipboard change count, 0.5 s, then 3 s after a minute without input | Clipboard is on and not paused. macOS notifies nothing here | `ClipboardMonitor`; sleep, another user's session |
+| Clock hand (one task to the next minute), weather (half an hour) | The widget is visible | `setVisible` |
+| Focus timer, Look Away, calendar transition | One task until one date, whatever is on screen: they announce something | The widget's `stop` |
+| Ticking countdowns, player clock, lyrics, pixel cat, rain and snow, level mark | The page is on screen (`\.islandIsLive`) | The view |
+| Liquid level (`MonoLevelFill`) | The open Island exists, **also on the page that is not on screen**: render server only, not in MONO's own account | The view |
+| Sweep of a capture, light of the Shelf's drop zone | Their view is in a window | The view |
+| Row mounting (one per frame), settling of the window, second look at a Space or at the menus | Once, under a second | The controller, or the view's task |
+| Notifications: displays, sleep, session, Space, application in front, day, power, thermal state, player, mounted disks | Module or widget running; panels only while open | `stop()` of each |
+
+Low Power Mode is shown on the battery and changes nothing else: at rest there is nothing to slow down, and the open Island costs 0.2 % of a core.
+
+**Not covered:** the screen locked with the displays still lit. macOS has no public notification for it; an Island left open goes on reading until the displays sleep.
+
+### Opening and closing: what is left, and the design for it
+
+About 230 to 255 ms of processor per opening and 110 to 130 ms per closing (snapshot tool, eleven widgets, optimised, machine B). With reduced motion an opening took 133 ms: that much is building the content, the rest is frames. The surface alone, with no widget, takes 80 ms to open and as much to close.
+
+Two shortcuts were measured and rejected: a spring that ends when nothing visible is left (a third fewer frames, 8 % less time: the last frames are cheap), and the tiles' staged arrival by layers (10 %, within the spread: the drawings inside go on making frames).
+
+What would remove the frames: an AppKit container that owns the surface. One shape layer for the black form, its `shadowPath`, and a mask on the content, all three animated with the panel's spring between two `IslandShape` paths (same elements, so they interpolate); the content hosted once at its final size inside; its departure a layer opacity. SwiftUI would then update once per state. It replaces `IslandSurfaceView`'s frame, clip, shadow and transitions, and touches hit testing, VoiceOver's frames and the interruption of an opening by a closing. To be decided with a person watching it, on a display with and without a housing.
+
 ## MonoClipboard
 
 Full description: [clipboard.md](clipboard.md).

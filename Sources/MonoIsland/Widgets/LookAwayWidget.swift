@@ -149,16 +149,17 @@ public final class LookAwayWidget: IslandWidget {
     }
 }
 
-/// Kept current by the system's text, not by MONO.
+/// Kept current by the system's text, not by MONO, and only where it is seen.
 private struct LookAwayCountdown: View {
     let end: Date
+    @Environment(\.islandIsLive) private var isLive
 
     var body: some View {
         Group {
-            if end > .now {
+            if end > .now, isLive {
                 Text(timerInterval: Date.now...end, countsDown: true, showsHours: false)
             } else {
-                Text(verbatim: "0:00")
+                Text(verbatim: NowPlayingFormat.time(max(0, end.timeIntervalSinceNow).rounded(.up)))
             }
         }
         .monospacedDigit()

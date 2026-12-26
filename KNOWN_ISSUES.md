@@ -1,6 +1,6 @@
 # Known issues
 
-**MONO is a beta. It is not a stable version.** It is not notarised by Apple. Version 0.5.0-beta.1 has been tried by hand by one person on one Mac: a MacBook Pro M1 Pro with a notch, on macOS 26.7. Everywhere else, expect surprises, and keep what matters to you in another place too.
+**MONO is a beta. It is not a stable version.** It is not notarised by Apple. Version 0.5.0-beta.2 has been tried by hand by one person on one Mac: a MacBook Pro M1 Pro with a notch, on macOS 26.7. Everywhere else, expect surprises, and keep what matters to you in another place too.
 
 This page lists what we know. For each: what happens, who it concerns, what to do meanwhile. If yours is not here, use MONO Control ▸ About ▸ **Report a Problem**, or [the form](https://github.com/Sesedra/MONO/issues/new/choose).
 

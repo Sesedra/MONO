@@ -140,7 +140,7 @@ public struct MonoLinearMeter: View {
 /// Animation. The spring is the token's own (same response, same damping),
 /// cut where the remaining travel is far below a pixel; with reduced motion
 /// it is the same short ease the token becomes in SwiftUI.
-struct MonoLayerMotion: Equatable {
+public struct MonoLayerMotion: Equatable {
     enum Curve: Equatable {
         case spring(response: Double, dampingFraction: Double)
         case easeOut
@@ -149,7 +149,7 @@ struct MonoLayerMotion: Equatable {
     let curve: Curve
     let duration: TimeInterval
 
-    init(_ motion: MonoMotion, reduceMotion: Bool) {
+    public init(_ motion: MonoMotion, reduceMotion: Bool) {
         if reduceMotion {
             curve = .easeOut
             duration = motion.reducedDuration
@@ -162,7 +162,7 @@ struct MonoLayerMotion: Equatable {
         }
     }
 
-    func animation(keyPath: String, from: Any?, to: Any?) -> CABasicAnimation {
+    public func animation(keyPath: String, from: Any?, to: Any?) -> CABasicAnimation {
         let animation: CABasicAnimation
         switch curve {
         case .spring(let response, let dampingFraction):
@@ -352,6 +352,8 @@ final class MonoRingView: NSView {
     }
 
     private func add(_ animation: CABasicAnimation, key: String) {
+        // A reading moves by itself, not under the hand.
+        animation.monoFrameRate(.glide)
         animationCount += 1
         arcLayer.add(animation, forKey: key)
     }
@@ -498,6 +500,8 @@ final class MonoMeterBarView: NSView {
     }
 
     private func add(_ animation: CABasicAnimation, key: String) {
+        // A reading moves by itself, not under the hand.
+        animation.monoFrameRate(.glide)
         animationCount += 1
         fillLayer.add(animation, forKey: key)
     }

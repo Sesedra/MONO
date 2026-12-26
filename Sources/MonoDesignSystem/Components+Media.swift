@@ -17,29 +17,33 @@ import SwiftUI
 /// `step`. `onEditingChanged` brackets a drag, so playback can seek once at
 /// the end rather than at every point on the way.
 ///
-/// The bar never animates its own value when it is scrubbable: the owner
-/// knows the cadence of its updates and animates them if it wants to.
+/// A value that follows the time (a track that plays) is given as a `clock`:
+/// a layer then moves to the end by itself, and nobody has to say where it is.
+/// The bar never animates a change of `value`.
 public struct MonoProgressBar: View {
     private let value: Double
     private let binding: Binding<Double>?
     private let step: Double
     private let tone: MonoTone
+    private let clock: MonoProgressClock?
     private let onEditingChanged: (Bool) -> Void
 
     @Environment(\.monoTheme) private var theme
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.monoInteractionOverride) private var override
     @Environment(\.monoReduceMotion) private var reduceMotion
-    @ViewState private var isHovered = false
     @ViewState private var isDragging = false
     @FocusState private var isFocused: Bool
 
     /// A display-only bar. `value` is 0…1.
-    public init(value: Double, tone: MonoTone = .neutral) {
+    /// - Parameter clock: draws the position of the moment instead of `value`,
+    ///   which VoiceOver still reads.
+    public init(value: Double, tone: MonoTone = .neutral, clock: MonoProgressClock? = nil) {
         self.value = value
         binding = nil
         step = 0
         self.tone = tone
+        self.clock = clock
         onEditingChanged = { _ in }
     }
 
@@ -48,12 +52,14 @@ public struct MonoProgressBar: View {
         value: Binding<Double>,
         step: Double = 0.05,
         tone: MonoTone = .neutral,
+        clock: MonoProgressClock? = nil,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.value = value.wrappedValue
         binding = value
         self.step = step
         self.tone = tone
+        self.clock = clock
         self.onEditingChanged = onEditingChanged
     }
 
@@ -62,38 +68,28 @@ public struct MonoProgressBar: View {
     public var body: some View {
         let fraction = value.isFinite ? min(max(value, 0), 1) : 0
         let isRinged = isScrubbable && (isFocused || override.contains(.focused))
-        let isActive = isScrubbable
-            && (isHovered || isDragging || isRinged || !override.isDisjoint(with: [.hovered, .pressed]))
-        let thickness: CGFloat = isActive ? 6 : 4
-        let knob: CGFloat = isDragging || override.contains(.pressed) ? 14 : 12
-        let color = theme.color(tone)
+        let isPressed = isDragging || override.contains(.pressed)
 
         GeometryReader { proxy in
             let width = proxy.size.width
-            ZStack(alignment: .leading) {
-                Capsule().fill(theme.surfaceSunken).frame(height: thickness)
-                Capsule()
-                    .fill(color)
-                    .frame(width: fraction > 0 ? max(thickness, width * fraction) : 0, height: thickness)
-                if binding != nil {
-                    Circle()
-                        .fill(color)
-                        .frame(width: knob, height: knob)
-                        .offset(x: (width - knob) * fraction)
-                        .opacity(isActive ? 1 : 0)
-                        // With Reduce Motion the knob fades in at its size (QA3-20).
-                        .scaleEffect(isActive || reduceMotion ? 1 : 0.5)
-                }
-            }
+            // Layers: the hover, the knob and the way to the end of a track
+            // cost nothing per frame, and the pointer updates no view.
+            MonoScrubberBar(
+                setting: MonoScrubberView.Setting(
+                    fraction: fraction, clock: clock, hasKnob: binding != nil,
+                    isHeld: isScrubbable && (isDragging || isRinged || !override.isDisjoint(with: [.hovered, .pressed])),
+                    isPressed: isPressed, followsPointer: isScrubbable, reduceMotion: reduceMotion
+                ),
+                // Part by part: the track shows through the part that is done.
+                fill: theme.color(tone).opacity(isEnabled ? 1 : MonoOpacity.disabled),
+                track: theme.surfaceSunken.opacity(isEnabled ? 1 : MonoOpacity.disabled)
+            )
+            .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .gesture(scrub(width: width), including: isScrubbable ? .all : .subviews)
         }
         .frame(height: binding == nil ? 4 : 16)
-        .opacity(isEnabled ? 1 : MonoOpacity.disabled)
-        .onHover { isHovered = $0 }
-        .monoAnimation(.hover, value: isActive)
-        .monoAnimation(.feedback, value: knob)
         // Like a native slider: reachable with Tab only when the user has
         // turned on keyboard navigation, and never the default focus of a
         // panel that opens.
@@ -131,6 +127,223 @@ public struct MonoProgressBar: View {
         binding.wrappedValue = min(max(binding.wrappedValue + delta, 0), 1)
         onEditingChanged(false)
         return .handled
+    }
+}
+
+/// Where something that lasts is, at any time: a track that plays.
+public struct MonoProgressClock: Equatable, Sendable {
+    /// When it was (or would have been) at its very beginning.
+    public let start: Date
+    public let duration: TimeInterval
+
+    public init(start: Date, duration: TimeInterval) {
+        self.start = start
+        self.duration = max(duration, 0.1)
+    }
+
+    /// 0…1.
+    public func fraction(at date: Date) -> Double {
+        min(max(date.timeIntervalSince(start) / duration, 0), 1)
+    }
+}
+
+private struct MonoScrubberBar: NSViewRepresentable {
+    let setting: MonoScrubberView.Setting
+    let fill: Color
+    let track: Color
+
+    func makeNSView(context: Context) -> MonoScrubberView { MonoScrubberView() }
+
+    func updateNSView(_ view: MonoScrubberView, context: Context) {
+        view.isLive = context.environment.monoIsLive
+        view.configure(setting, fill: NSColor(fill), track: NSColor(track))
+    }
+}
+
+/// The track, the part that is done and the knob, as layers.
+final class MonoScrubberView: MonoLoopingView {
+    struct Setting: Equatable {
+        var fraction = 0.0
+        var clock: MonoProgressClock?
+        var hasKnob = false
+        /// Drawn as under the pointer: dragged, or holding the keyboard.
+        var isHeld = false
+        var isPressed = false
+        var followsPointer = false
+        var reduceMotion = false
+    }
+
+    static let clockKey = "mono.clock"
+    let track = CALayer()
+    let done = CALayer()
+    let knob = CALayer()
+    private var setting = Setting()
+    private var fillColor = NSColor.white
+    private var trackColor = NSColor.gray
+    private var isUnderPointer = false
+    /// The number of times the way to the end was handed over, for tests.
+    private(set) var clockRuns = 0
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        clipsToBounds = false
+        done.anchorPoint = CGPoint(x: 0, y: 0.5)
+        knob.opacity = 0
+        for part in [track, done, knob] {
+            part.cornerCurve = .continuous
+            layer?.addSublayer(part)
+        }
+        knob.cornerCurve = .circular
+        addTrackingArea(NSTrackingArea(
+            rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self
+        ))
+        setAccessibilityElement(false)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    /// The gestures are SwiftUI's, around it.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    var isActive: Bool { setting.isHeld || (setting.followsPointer && isUnderPointer) }
+    var isClockRunning: Bool { done.animation(forKey: Self.clockKey) != nil }
+
+    func configure(_ setting: Setting, fill: NSColor, track: NSColor) {
+        if fill != fillColor || track != trackColor {
+            fillColor = fill
+            trackColor = track
+            applyColors()
+        }
+        guard setting != self.setting else { return }
+        // While a clock runs, the value is only what VoiceOver reads.
+        var unspoken = setting
+        if setting.clock != nil { unspoken.fraction = self.setting.fraction }
+        let changes = unspoken != self.setting
+        self.setting = setting
+        if changes { place(animated: true) }
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isUnderPointer = true
+        if setting.followsPointer { place(animated: true) }
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isUnderPointer = false
+        if setting.followsPointer { place(animated: true) }
+    }
+
+    override func layout() {
+        super.layout()
+        applyColors()
+        place(animated: false)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyColors()
+    }
+
+    override func visibilityDidChange() {
+        if window == nil { isUnderPointer = false }
+        place(animated: false)
+    }
+
+    override func clockDidJump() { place(animated: false) }
+
+    private func applyColors() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            track.backgroundColor = trackColor.cgColor
+            done.backgroundColor = fillColor.cgColor
+            knob.backgroundColor = fillColor.cgColor
+        }
+        CATransaction.commit()
+    }
+
+    /// Never shorter than it is thick, once there is something to show.
+    static func doneWidth(_ fraction: Double, in width: CGFloat, thickness: CGFloat) -> CGFloat {
+        fraction > 0 ? max(thickness, width * fraction) : 0
+    }
+
+    private func place(animated: Bool) {
+        let size = bounds.size
+        guard size.width > 0, size.height > 0 else { return }
+        let isActive = isActive
+        let thickness: CGFloat = isActive ? 6 : 4
+        let side: CGFloat = setting.isPressed ? 14 : 12
+        let canMove = animated && isSeen
+        let hover = canMove ? MonoLayerMotion(.hover, reduceMotion: setting.reduceMotion) : nil
+        let feedback = canMove ? MonoLayerMotion(.feedback, reduceMotion: setting.reduceMotion) : nil
+        let now = Date()
+        let shown = setting.clock?.fraction(at: now) ?? setting.fraction
+        let isRunning = setting.clock != nil && isSeen && shown < 1
+        let resting = isRunning ? 1 : shown
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        track.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        track.bounds.size.width = size.width
+        done.position = CGPoint(x: 0, y: size.height / 2)
+        done.bounds.size.width = monoSnapped(Self.doneWidth(resting, in: size.width, thickness: thickness))
+        for bar in [track, done] {
+            set(bar, "bounds.size.height", thickness, hover)
+            set(bar, "cornerRadius", thickness / 2, hover)
+        }
+        knob.isHidden = !setting.hasKnob
+        knob.position = CGPoint(x: monoSnapped((size.width - side) * resting) + side / 2, y: size.height / 2)
+        set(knob, "bounds.size.width", side, feedback)
+        set(knob, "bounds.size.height", side, feedback)
+        set(knob, "cornerRadius", side / 2, feedback)
+        set(knob, "opacity", isActive ? 1 : 0, hover)
+        // With Reduce Motion the knob fades in at its size (QA3-20).
+        set(knob, "transform.scale", isActive || setting.reduceMotion ? 1 : 0.5, hover)
+        CATransaction.commit()
+
+        done.removeAnimation(forKey: Self.clockKey)
+        knob.removeAnimation(forKey: Self.clockKey)
+        guard isRunning, let clock = setting.clock else { return }
+        run(clock, from: shown, left: clock.duration * (1 - shown), width: size.width, thickness: thickness, side: side)
+    }
+
+    /// One animation to the end of the track. Exact by construction: it is
+    /// made again from the time of day at each event, when the Mac wakes and
+    /// when the view comes back.
+    private func run(
+        _ clock: MonoProgressClock, from shown: Double, left: TimeInterval, width: CGFloat, thickness: CGFloat, side: CGFloat
+    ) {
+        clockRuns += 1
+        let grow = CAKeyframeAnimation(keyPath: "bounds.size.width")
+        // It stands as a dot until the position passes the dot's own width.
+        let dot = min(max(Double(thickness / width), shown), 1)
+        grow.values = [shown, dot, 1].map { max(thickness, width * $0) }
+        grow.keyTimes = [0, NSNumber(value: (dot - shown) / (1 - shown)), 1]
+        let slide = CABasicAnimation(keyPath: "position.x")
+        slide.fromValue = (width - side) * shown + side / 2
+        slide.toValue = width - side / 2
+        for (part, animation) in [(done, grow as CAAnimation), (knob, slide)] {
+            animation.duration = left
+            // A few pixels a second: no display has to run fast for it.
+            animation.monoFrameRate(.countdown(points: width * (1 - shown), over: left))
+            part.add(animation, forKey: Self.clockKey)
+        }
+    }
+
+    /// Sets a value, from where it is on screen when it may move.
+    private func set(_ layer: CALayer, _ path: String, _ value: CGFloat, _ motion: MonoLayerMotion?) {
+        let shown = layer.animation(forKey: path) != nil ? layer.presentation() ?? layer : layer
+        let old = (shown.value(forKeyPath: path) as? NSNumber)?.doubleValue ?? Double(value)
+        let target = (layer.value(forKeyPath: path) as? NSNumber)?.doubleValue
+        guard target != Double(value) else { return }
+        layer.setValue(value, forKeyPath: path)
+        if let motion {
+            layer.add(motion.animation(keyPath: path, from: old, to: value), forKey: path)
+        } else {
+            layer.removeAnimation(forKey: path)
+        }
     }
 }
 
@@ -453,6 +666,7 @@ private struct LevelBarsRepresentable: NSViewRepresentable {
     func makeNSView(context: Context) -> LevelBarsView { LevelBarsView() }
 
     func updateNSView(_ view: LevelBarsView, context: Context) {
+        view.isLive = context.environment.monoIsLive
         view.configure(
             frames: frames, stepInterval: stepInterval,
             barWidth: barWidth, spacing: spacing, height: height, color: color
@@ -463,13 +677,17 @@ private struct LevelBarsRepresentable: NSViewRepresentable {
 /// A row of capsule layers whose vertical scale follows a keyframe loop.
 /// Each bar is a plain layer with a `transform.scale.y` animation: no
 /// layout, no drawing and no timer in the app while it runs. The animation
-/// exists only while the view is in a window.
-final class LevelBarsView: NSView {
+/// exists only while the view can be seen, and goes on where it stopped.
+final class LevelBarsView: MonoLoopingView {
     private static let animationKey = "mono.level"
-    private var bars: [CALayer] = []
+    private var loops: [MonoLoop] = []
+    private var bars: [CALayer] { loops.map(\.layer) }
     private var frames: [[CGFloat]] = []
     private var stepInterval: TimeInterval = 0.32
     private var color = NSColor.white
+    private var barWidth: CGFloat = 2
+    private var spacing: CGFloat = 1.5
+    private var height: CGFloat = 12
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -487,40 +705,54 @@ final class LevelBarsView: NSView {
         barWidth: CGFloat, spacing: CGFloat, height: CGFloat, color: NSColor
     ) {
         let count = frames.first?.count ?? 0
-        let changed = frames != self.frames || stepInterval != self.stepInterval || bars.count != count
+        let changed = frames != self.frames || stepInterval != self.stepInterval || loops.count != count
         self.frames = frames
         self.stepInterval = stepInterval
         self.color = color
+        self.barWidth = barWidth
+        self.spacing = spacing
+        self.height = height
 
-        if bars.count != count {
+        if loops.count != count {
             bars.forEach { $0.removeFromSuperlayer() }
-            bars = (0..<count).map { _ in
+            loops = (0..<count).map { _ in
                 let bar = CALayer()
                 layer?.addSublayer(bar)
-                return bar
+                return MonoLoop(bar, key: Self.animationKey)
             }
         }
+        placeBars()
+        if changed { loops.forEach { $0.rewind() } }
+        play()
+    }
+
+    /// Each bar starts on a whole pixel: with a gap of a point and a half,
+    /// every other bar was blurred over three pixels of a 1x display.
+    private func placeBars() {
+        let scale = window?.backingScaleFactor ?? 2
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for (index, bar) in bars.enumerated() {
             // Full height, centred; the animation scales it down from there.
             bar.bounds = CGRect(x: 0, y: 0, width: barWidth, height: height)
-            bar.position = CGPoint(x: CGFloat(index) * (barWidth + spacing) + barWidth / 2, y: height / 2)
+            let x = (CGFloat(index) * (barWidth + spacing) * scale).rounded(.down) / scale
+            bar.position = CGPoint(x: x + barWidth / 2, y: height / 2)
             bar.cornerRadius = barWidth / 2
         }
         applyColor()
         CATransaction.commit()
-        if changed { restartAnimations() } else { startAnimationsIfNeeded() }
     }
 
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        // Layers lose their animations when they leave a window.
-        if window == nil {
-            bars.forEach { $0.removeAnimation(forKey: Self.animationKey) }
-        } else {
-            startAnimationsIfNeeded()
-        }
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        placeBars()
+    }
+
+    var isMoving: Bool { !loops.isEmpty && loops.allSatisfy(\.isRunning) }
+
+    override func visibilityDidChange() {
+        placeBars()
+        play()
     }
 
     override func viewDidChangeEffectiveAppearance() {
@@ -535,23 +767,17 @@ final class LevelBarsView: NSView {
         }
     }
 
-    private func restartAnimations() {
-        bars.forEach { $0.removeAnimation(forKey: Self.animationKey) }
-        startAnimationsIfNeeded()
-    }
-
-    private func startAnimationsIfNeeded() {
-        guard window != nil, !frames.isEmpty else { return }
-        for (index, bar) in bars.enumerated() where bar.animation(forKey: Self.animationKey) == nil {
+    private func play() {
+        guard isSeen, !frames.isEmpty else { return loops.forEach { $0.stop() } }
+        for (index, loop) in loops.enumerated() where !loop.isRunning {
             let levels = frames.map { $0[index] }
             let animation = CAKeyframeAnimation(keyPath: "transform.scale.y")
             // Close the loop on its first value so the repeat is seamless.
             animation.values = levels + [levels[0]]
             animation.duration = stepInterval * Double(levels.count)
             animation.calculationMode = .cubic
-            animation.repeatCount = .infinity
-            animation.isRemovedOnCompletion = false
-            bar.add(animation, forKey: Self.animationKey)
+            animation.monoFrameRate(.loop)
+            loop.run(animation)
         }
     }
 }

@@ -389,11 +389,12 @@ public struct MonoCountdownRing: NSViewRepresentable {
     public func updateNSView(_ view: CountdownRingView, context: Context) {
         // Reduce Motion: the ring stays full, the words count.
         let end = context.environment.monoReduceMotion ? nil : end
+        view.isLive = context.environment.monoIsLive
         view.configure(end: end, total: total, lineWidth: lineWidth, color: NSColor(color.color))
     }
 }
 
-public final class CountdownRingView: NSView {
+public final class CountdownRingView: MonoLoopingView {
     private let ring = CAShapeLayer()
     private var end: Date?
     private var total: TimeInterval = 1
@@ -438,24 +439,25 @@ public final class CountdownRingView: NSView {
         run()
     }
 
-    /// Animations are removed from a layer that leaves its window.
-    public override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        run()
-    }
+    public override func visibilityDidChange() { run() }
+    public override func clockDidJump() { run() }
+    var shownShare: CGFloat { ring.strokeEnd }
 
     private func run() {
         ring.removeAnimation(forKey: "mono.ring")
         let left = end.map { max(0, $0.timeIntervalSinceNow) }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        ring.strokeEnd = left == nil ? 1 : 0
+        // Unseen, it stands where it is.
+        ring.strokeEnd = left.map { isSeen ? 0 : min(1, $0 / total) } ?? 1
         CATransaction.commit()
-        guard let left, left > 0, window != nil else { return }
+        guard let left, left > 0, isSeen else { return }
         let countdown = CABasicAnimation(keyPath: "strokeEnd")
         countdown.fromValue = min(1, left / total)
         countdown.toValue = 0
         countdown.duration = left
+        let circumference = .pi * max(0, min(bounds.width, bounds.height) - ring.lineWidth)
+        countdown.monoFrameRate(.countdown(points: circumference * min(1, left / total), over: left))
         ring.add(countdown, forKey: "mono.ring")
     }
 }

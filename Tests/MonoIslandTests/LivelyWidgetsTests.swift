@@ -89,6 +89,9 @@ private final class LyricalSource: NowPlayingSource {
         #expect(widget.expandedHeight(for: .regular) > closed)
         #expect(await eventually { if case .ready = widget.lyrics { true } else { false } })
         #expect(source.questions == 1)
+        // Room for the words once there are some, not for the line that says there are none.
+        let words = widget.unfoldedHeight
+        #expect(widget.expandedHeight(for: .regular) == closed + words)
 
         // Position updates of the same song ask nothing.
         source.play("a")
@@ -98,6 +101,7 @@ private final class LyricalSource: NowPlayingSource {
         #expect(widget.lyrics == .loading)
         #expect(await eventually { widget.lyrics == .none })
         #expect(source.questions == 2)
+        #expect(widget.unfoldedHeight > 0 && widget.unfoldedHeight < words)
 
         widget.stop()
         #expect(!widget.showsLyrics && widget.lyrics == .none)
@@ -386,7 +390,7 @@ private final class Agreement { var isGiven = true }
         source.play("a")
         widget.toggleLyrics()
         #expect(await eventually { if case .ready = widget.lyrics { true } else { false } })
-        #expect(asked() == 0 && widget.shownLyrics.credit == nil)
+        #expect(asked() == 0 && widget.shownLyrics.origin == .player)
         widget.stop()
     }
 
@@ -395,10 +399,10 @@ private final class Agreement { var isGiven = true }
         source.play("a", access: .notDetermined)
         #expect(asked() == 0, "closed: nothing leaves")
         widget.toggleLyrics()
-        #expect(await eventually { widget.shownLyrics.credit == "Elsewhere" })
+        #expect(await eventually { widget.shownLyrics.origin == .online("Elsewhere") })
         #expect(asked() == 1)
         agreement.isGiven = false
-        #expect(widget.shownLyrics.state == .none && widget.shownLyrics.credit == nil && !widget.isShowingLyrics)
+        #expect(widget.shownLyrics.state == .none && widget.shownLyrics.origin == .player && !widget.isShowingLyrics)
         widget.stop()
     }
 

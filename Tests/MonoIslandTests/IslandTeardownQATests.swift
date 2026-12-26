@@ -93,6 +93,75 @@ struct IslandTeardownQATests {
         #expect(probe.log.last == "stop")
     }
 
+    /// The same each time for a seed: a failure can be played again.
+    private struct Dice: RandomNumberGenerator {
+        var state: UInt64
+        mutating func next() -> UInt64 {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return state ^ (state >> 29)
+        }
+    }
+
+    @Test("sleep, wake, displays and another user's session in the middle of anything: nothing reads for nobody, nothing is left", arguments: 1...12)
+    func anythingDuringAnything(seed: UInt64) async {
+        var dice = Dice(state: seed)
+        let rig = IslandRig(screens: [Screens.notched])
+        let probes = (0..<7).map { index -> ProbeWidget in
+            let probe = ProbeWidget("p\(index)", priority: 50 - index, span: .full)
+            probe.height = 98
+            probe.hasDetail = index.isMultiple(of: 2)
+            rig.registry.register(probe)
+            return probe
+        }
+        rig.controller.start()
+        var isAsleep = false, isAway = false, story: [String] = []
+        for _ in 0..<150 {
+            let step = Int.random(in: 0..<15, using: &dice)
+            story.append(String(step))
+            switch step {
+            case 0: isAsleep = true; rig.controller.systemWillSleep()
+            case 1: isAsleep = false; rig.controller.systemDidWake()
+            case 2: isAway = true; rig.controller.sessionDidResign()
+            // The controller takes the session's return for a wake too.
+            case 3: if isAway { isAway = false; isAsleep = false }; rig.controller.sessionDidReturn()
+            case 4:
+                rig.display.screens = [[Screens.notched], [Screens.notchless], [], [Screens.external(primary: true)]].randomElement(using: &dice)!
+                rig.controller.displaysDidChange()
+            // Nobody is at the keyboard meanwhile. (The key that wakes the
+            // display may come before the news of it: it is not refused.)
+            case 5, 6: rig.controller.toggleExpanded(engagingKeyboard: step == 6 && !isAsleep && !isAway)
+            case 7: rig.controller.close()
+            case 8: rig.controller.showPage(Int.random(in: 0..<4, using: &dice))
+            case 9: rig.controller.model.onSelectDetail?(probes.randomElement(using: &dice)!.id)
+            case 10: rig.controller.model.onSelectDetail?(nil)
+            case 11: probes[Int.random(in: 0..<7, using: &dice)].unfoldedHeight = CGFloat([0, 84, 148].randomElement(using: &dice)!)
+            case 12: rig.controller.submit(activity("a\(story.count)", duration: .milliseconds(20)))
+            case 13: rig.controller.dismiss()
+            default: rig.controller.restore()
+            }
+            if story.count.isMultiple(of: 10) { await settle(.milliseconds(5)) }
+            if isAsleep || isAway {
+                #expect(probes.allSatisfy { !$0.isVisible }, "asleep or away, a widget reads: \(story.joined(separator: " "))")
+                #expect(!rig.escape.isActive, "\(story.joined(separator: " "))")
+            }
+            let model = rig.controller.model
+            #expect((0..<max(model.pager.count, 1)).contains(model.pager.page), "\(story.joined(separator: " "))")
+        }
+        // Back to a normal Mac: it works.
+        rig.display.screens = [Screens.notched]
+        rig.controller.sessionDidReturn()
+        rig.controller.systemDidWake()
+        rig.controller.displaysDidChange()
+        rig.controller.restore()
+        rig.controller.open()
+        #expect(rig.controller.state.isOpen, "\(story.joined(separator: " "))")
+        #expect(probes.contains { $0.isVisible } || rig.controller.model.pager.count > 1, "\(story.joined(separator: " "))")
+        rig.controller.stop()
+        await settle(.milliseconds(60))
+        expectQuiet(rig, stopped: true, "seed \(seed)")
+        #expect(probes.allSatisfy { !$0.isStarted && !$0.isVisible })
+    }
+
     @Test("Escape is given back on every way out of an open Island", arguments: [
         "escape", "toggle", "hide", "sleep", "display removed", "menu bar only", "notch mode without a notch", "stop",
         "pointer left", "clicked elsewhere", "another surface took the keyboard", "unpinned and left",

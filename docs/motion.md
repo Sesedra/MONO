@@ -235,6 +235,39 @@ Three kinds of indicator in MONO are Core Animation layers moved by the render s
 2. A layer's host view writes a new target only when it differs by something that can be seen (the meters skip a move under half a pixel); an equal value must not start an animation.
 3. A view that hosts such an indicator reads only the observable value it draws. A parent that reads the sample re-renders with it, and the saving is lost.
 
+## Inside the Island, SwiftUI changes and layers move
+
+**The rule.** On the Island (and in any window that is one large tree), a small movement is never a SwiftUI animation. The state changes at once; Core Animation makes the movement. SwiftUI updates the whole tree of the window at each frame of an animation, whatever its size: a button that swelled by 5 % cost as much as the whole Island drawing itself some thirty times. What it costs, before and after: `MonoSnapshots --motion-cost` (one line per element) and [performance.md](performance.md).
+
+The exceptions are the movements of the surface itself (opening, paging, making room): there the whole tree does change.
+
+### Which tool
+
+| What moves | Tool | How it stays the same to the eye |
+| --- | --- | --- |
+| The fill of a control | `MonoLayerFill` | A shape layer whose colour is faded |
+| A glyph (or words) that changes colour | `MonoGlyphTint` | The colour is a layer **seen through** the glyph, which SwiftUI draws once: same symbol, weight and scale, at any display scale |
+| A control that swells under the pointer | `monoSpringy` (`MonoSpringView`) | The token's own spring on `sublayerTransform`, from where it is and at the speed it has. The content is redrawn once at the size it is going to and the layer makes up the difference, so text is sharp when the spring settles, both ways |
+| A position that follows the time | `MonoProgressBar(clock:)` | One linear animation to the end of the track |
+| A drawing that plays once (the coin) | Keyframes sampled from its spring when it leaves (`CoinView`) | The same function of time as before, sampled 120 times a second; the display chooses its own rate |
+| Anything else that changes often: a tile that gives under a press, a line of text that ticks | `MonoLeaf` | SwiftUI as before, in a tree of its own |
+
+### What to watch
+
+1. **`MonoLeaf` and `monoSpringy` host the content in a tree of its own.** The environment is handed down. Preferences are not handed up, and accessibility traits set outside do not reach the content: set them before.
+2. **A hosted view never gives its own size.** It is told the size of its place, laid out by the tree around it (for `monoSpringy`, by an invisible copy of the control). A hosting view with an intrinsic size adds constraints to the window: 15 to 40 ms more at each opening of the Island, for one button.
+3. **A hosted view is cut to whole pixels.** `MonoLeaf` lays its content out in the exact size it was offered; a drawing hosted by itself goes in an overlay on the place it takes, so that its neighbours do not move.
+4. **A view that listens to the pointer does not pass the news on.** No `super.mouseExited`: up the responder chain, the Island takes it for the pointer leaving the Island, and closes (`SwellTests.newsStayInside`).
+5. **Hover is heard by the view that moves**, with its own tracking area. No SwiftUI state changes when the pointer passes. `monoInteractionOverride` still holds it for galleries.
+
+### The position of a track
+
+`MonoProgressClock` says when the track began and how long it lasts; the bar computes where it is from the time of day and hands one animation to the render server. Nothing runs between two events. It is made again, from the time of day, at a seek, a pause, another track, when the pointer changes the thickness of the bar, when the view comes back, when the Mac wakes and when its clock is set: the clock of the layers stops while the Mac sleeps, the time of day does not. It asks the display for the few images a second it is worth (`MonoFrameRate.countdown`), as every loop asks for its own ([compatibility.md](compatibility.md)). The words beside it, and the value VoiceOver reads, still change once a second, in a leaf, and only while the Island is open on that page and its window can be seen (`MonoSeenReader`).
+
+### What loops, only while seen
+
+Every looping or counting layer of the design system is a `MonoLoopingView`: the liquid, the falling rain and snow, the pixel sprites, the level bars, the countdown bars and ring, the position of a track. It holds an animation only while its window can be seen (`occlusionState`) **and** `\.monoIsLive` is true (false on a page that is not shown, and in an Island on its way out). A loop (`MonoLoop`) stops on the picture it had and goes on from there; a countdown and a position are computed again from the time of day.
+
 ## Reduce Motion
 
 `\.monoReduceMotion` is true when the system setting is on **or** the user chose reduced motion in MONO. Then:
@@ -246,6 +279,8 @@ Three kinds of indicator in MONO are Core Animation layers moved by the render s
 | The four transitions | Opacity only: no scale, no offset |
 | Stagger | The group fades in together: no offset, no cascade |
 | Level indicator | A still image (uneven bars when playing, dots when paused) |
+| `monoSpringy`, the coin | It does not swell; the answer is there at once |
+| The position of a track | Still follows the time: it is a reading, not an effect |
 | Play/pause cross-fade, rolling digits | Replaced at once / cross-faded |
 
 State is never lost: everything that motion says is also said by the final frame.
@@ -268,7 +303,7 @@ Nothing in MONO animates forever. There is no shimmer, no pulsing dot, no breath
 
 **The one bounded exception** is `MonoLevelIndicator`, the "now playing" mark. It moves only when all three hold: `isPlaying` is true, the view is on screen (between `onAppear` and `onDisappear`), and motion is not reduced. In every other case it is a still image (uneven bars when playing, dots when paused) and schedules nothing. While it moves, each bar is a Core Animation layer with one repeating `CAKeyframeAnimation` on its vertical scale: a fixed loop of frames, 320 ms a step, interpolated by the render server. The app computes no frame and holds no timer; there is no `TimelineView` and no spring. The first version stepped SwiftUI frames from a timeline and kept about 11 % of a core busy while music played with the Island open, which is why it was replaced. It does not sample audio.
 
-A host that hides the indicator without removing it (an Island collapsed but kept alive, a panel ordered out) must stop it explicitly: pass `isPlaying && isVisible`. `onDisappear` does not fire for a view that merely is no longer shown by its window.
+A window that is ordered out or covered stops it (`MonoLoopingView`). A host that hides it inside a window that stays (another page, an Island on its way out) says so with `\.monoIsLive`: `onDisappear` does not fire for a view that is merely not shown.
 
 ## What only a human can check
 
@@ -276,6 +311,9 @@ A host that hides the indicator without removing it (an Island collapsed but kep
 - Whether `panel` and `activity` carry the right amount of spring on the Island, especially on a notched display.
 - The Island's whole choreography (the table above), in this order: rest; hover and leave; hover until it opens, watching the staged arrival; pin and unpin; open a detail and come back; leave and let it close, watching that the content goes before the shape; leave and come back within the 160 ms; an activity of each kind; an activity while open (nothing may move).
 - That text stays sharp and still while the shape moves around it, and that memory does not grow from one opening to the next.
+- The swell of the Lyrics button, of the round buttons and of the coin, entered and left quickly: that it turns back without a jump, that nothing flashes when it starts, and that the words are sharp once it has settled. The same on a display at 1x.
+- The position of a track: a drag, a seek, a pause, another track, and after the Mac has slept while music played elsewhere.
+- With full keyboard access: that Tab still reaches Lyrics, the position and the coin, each now in a tree of its own, and in the same order; and what VoiceOver says of them.
 - Interruption: reversing a hover-open midway, pressing during a transition.
 - Smoothness and frame rate, at 60 Hz and on ProMotion.
 - That the level indicator stops when the Island collapses, and what it costs while it runs.

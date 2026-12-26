@@ -141,9 +141,16 @@ struct IslandWidgetBoard: View {
     /// Rows laid out so far, and those of them already shown. One more per
     /// frame: laying out every tile at once took 20 ms of the first frame,
     /// just when the Island starts to move. Their places are kept meanwhile.
-    @ViewState private var mountedRows = 1
+    /// None in the first frame, which has the surface to build: with a row in
+    /// it, it was half as heavy again.
+    @ViewState private var mountedRows = 0
     @ViewState private var shownRows = 0
+    /// The row laid out first: the first one, or the first of the page one
+    /// comes back to.
+    @ViewState private var leadingRow = 0
     static let framePause: Duration = .milliseconds(9)
+    /// After this a board replaced by a detail has left the screen.
+    static let departure: Duration = .milliseconds(600)
 
     private var tilePadding: CGFloat { MonoMetrics(density.mono).tilePadding }
 
@@ -158,7 +165,7 @@ struct IslandWidgetBoard: View {
         widgets.map {
             IslandComposer.Item(
                 id: $0.id, span: width < singleColumnWidth ? .full : $0.span,
-                height: $0.expandedHeight(for: density)
+                height: $0.expandedHeight(for: density), unfolded: $0.unfoldedHeight
             )
         }
     }
@@ -167,6 +174,14 @@ struct IslandWidgetBoard: View {
         let _ = MonoProbe.hit("body.IslandWidgetBoard")
         let items = Self.items(for: widgets, density: density, width: width)
         let detailed = detailedWidget
+        let pages = IslandLayout.pages(items: items, density: density, inPages: pager != nil)
+        let rowCount = pages.reduce(0) { $0 + $1.count }
+        // Read only when the pages differ in height: turning a page then
+        // evaluates the board, and otherwise nothing.
+        let page = items.contains { $0.unfolded > 0 } ? pager?.page ?? 0 : 0
+        let height = IslandLayout.boardHeight(
+            items: items, density: density, showsDetail: detailed != nil, inPages: pager != nil, page: page
+        )
         ZStack(alignment: .top) {
             if let detailed {
                 IslandWidgetDetailView(
@@ -184,24 +199,27 @@ struct IslandWidgetBoard: View {
                 .monoStagger(index: 1, isVisible: isRevealed, from: .top, distance: IslandStaging.distance)
                 .transition(.monoContentSwap)
             } else {
-                let pages = IslandLayout.pages(items: items, density: density, inPages: pager != nil)
                 Group {
                     if let pager, pages.count > 1 {
-                        paged(pages, pager: pager)
+                        paged(pages, of: rowCount, height: height, pager: pager)
                     } else {
-                        rows(pages.first ?? [])
+                        rows(pages.first ?? [], of: rowCount)
                     }
                 }
-                .task(id: pages.reduce(0) { $0 + $1.count }) { await mount(pages.reduce(0) { $0 + $1.count }) }
                 .transition(.monoContentSwap)
             }
         }
         .frame(
             width: width,
-            height: IslandLayout.boardHeight(items: items, density: density, showsDetail: detailed != nil, inPages: pager != nil),
+            height: height,
             alignment: .top
         )
         .monoAnimation(.content, value: detailed?.widget.id)
+        // Around both: a board that is on its way out and called back is the
+        // same one, and must still get its rows.
+        .task(id: detailed == nil ? rowCount : 0) {
+            if detailed == nil { await mount(rowCount) } else { await unmount(pages.map(\.count)) }
+        }
         .monoDensity(density.mono)
     }
 
@@ -218,34 +236,54 @@ struct IslandWidgetBoard: View {
     /// Island's own shape hides the ones that are not on screen. They are
     /// laid out like the rest, a row per frame, the first page first: a swipe
     /// has nothing left to build.
-    private func paged(_ pages: [[[IslandComposer.Item]]], pager: IslandPager) -> some View {
+    private func paged(_ pages: [[[IslandComposer.Item]]], of rowCount: Int, height boardHeight: CGFloat, pager: IslandPager) -> some View {
         let gap = 2 * IslandLayout.expandedHorizontalPadding
         let firstRows = pages.indices.map { page in pages[..<page].reduce(0) { $0 + $1.count } }
+        let spacing = IslandLayout.rowSpacing(for: density)
+        let height = pages.map { IslandComposer.height(of: $0, spacing: spacing) }.max() ?? 0
         return VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: gap) {
-                ForEach(pages.indices, id: \.self) { page in
-                    rows(pages[page], startingAt: firstRows[page])
-                        .modifier(IslandPagePresence(pager: pager, index: page))
+            IslandPageStrip(pager: pager, stride: width + gap) {
+                HStack(alignment: .top, spacing: gap) {
+                    ForEach(pages.indices, id: \.self) { page in
+                        rows(pages[page], startingAt: firstRows[page], of: rowCount)
+                            .modifier(IslandPagePresence(pager: pager, index: page))
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .modifier(IslandPageSlide(pager: pager, stride: width + gap))
-            .frame(width: width, alignment: .leading)
+            .frame(width: width, height: height)
+            // A taller page goes on below while it leaves; the dots stay in place.
+            .frame(height: boardHeight - IslandLayout.pageDotsSpacing - IslandLayout.pageDotsHeight, alignment: .top)
             Spacer(minLength: IslandLayout.pageDotsSpacing)
             IslandPageDots(pager: pager)
                 .monoStagger(index: 1, isVisible: isRevealed, from: .top, distance: IslandStaging.distance)
         }
     }
 
+    /// The board comes back from a detail as it opens, a row per frame: every
+    /// row at once was the longest block of the Island, some 60 ms. The rows
+    /// fade in with the board, so they are not staged a second time.
+    private func unmount(_ pages: [Int]) async {
+        do { try await Task.sleep(for: Self.departure) } catch { return }
+        leadingRow = pages.prefix(pager?.page ?? 0).reduce(0, +)
+        mountedRows = 0
+    }
+
+    private func isMounted(_ row: Int, of total: Int) -> Bool {
+        // Those before the leading row come last.
+        row >= leadingRow ? row < leadingRow + mountedRows : row < leadingRow + mountedRows - total
+    }
+
     private func mount(_ count: Int) async {
         while mountedRows < count || shownRows < count {
-            shownRows = mountedRows
+            shownRows = max(shownRows, mountedRows)
             mountedRows = min(mountedRows + 1, count)
             do { try await Task.sleep(for: Self.framePause) } catch { return }
         }
     }
 
     /// `first` is the place of the first of these rows among all the pages'.
-    private func rows(_ rows: [[IslandComposer.Item]], startingAt first: Int = 0) -> some View {
+    private func rows(_ rows: [[IslandComposer.Item]], startingAt first: Int = 0, of total: Int) -> some View {
         let spacing = IslandLayout.rowSpacing(for: density)
         // Position in reading order, for the staged arrival.
         let order = Dictionary(
@@ -256,7 +294,7 @@ struct IslandWidgetBoard: View {
                 let rowIndex = first + indexOnPage
                 let height = row.map(\.height).max() ?? 0
                 HStack(spacing: spacing) {
-                    ForEach(rowIndex < mountedRows ? row : [], id: \.id) { item in
+                    ForEach(isMounted(rowIndex, of: total) ? row : [], id: \.id) { item in
                         if let widget = widgets.first(where: { $0.id == item.id }) {
                             // A half left alone takes the row.
                             let tileWidth = row.count == 1 ? width : (width - spacing) / 2
@@ -266,6 +304,7 @@ struct IslandWidgetBoard: View {
                                 height: height,
                                 onShowDetail: { detail = widget.id }
                             )
+                            .equatable()
                             .frame(width: tileWidth)
                             .monoStagger(
                                 index: 1 + (order[item.id] ?? 0), isVisible: isRevealed && rowIndex < shownRows,
@@ -291,7 +330,15 @@ struct IslandWidgetBoard: View {
 /// interaction state and a chevron that says so. (Such a tile should not
 /// carry controls of its own: a widget offers either a detail or inline
 /// controls. Extra commands belong in `actions`, shown in the detail's bar.)
-struct IslandWidgetTile: View {
+///
+/// Compared by what it draws, not by its action (always "show the detail of
+/// this widget"): laying the rows out one per frame evaluated every tile
+/// already there again, up to seven times in one opening.
+struct IslandWidgetTile: View, @MainActor Equatable {
+    static func == (old: IslandWidgetTile, new: IslandWidgetTile) -> Bool {
+        old.widget === new.widget && old.context == new.context && old.height == new.height
+    }
+
     /// Room the disclosure chevron takes from the widget's content.
     static let disclosureWidth: CGFloat = MonoIconScale.micro.box + MonoSpacing.tight
 

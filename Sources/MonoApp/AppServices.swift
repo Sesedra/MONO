@@ -418,7 +418,11 @@ public final class AppServices {
                     NSWorkspace.shared.open(url)
                 }
             },
-            online: online
+            online: online,
+            files: LyricsImport(
+                library: LyricsLibrary(folder: locations.applicationSupport.appendingPathComponent("Lyrics", isDirectory: true)),
+                choose: { await LyricsFileChooser.choose() }
+            )
         ))
         island.widgets.register(WeatherWidget(
             settings: weatherSettings, consent: connectedConsent, service: network,

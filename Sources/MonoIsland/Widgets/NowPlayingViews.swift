@@ -24,8 +24,7 @@ struct NowPlayingExpandedView: View {
         VStack(spacing: 0) {
             player(state)
             if widget.isShowingLyrics {
-                let shown = widget.shownLyrics
-                LyricsView(lyrics: shown.state, state: state, credit: shown.credit, looksOnline: widget.looksOnline)
+                LyricsView(widget: widget)
                     .transition(.opacity)
             }
         }
@@ -66,8 +65,8 @@ struct NowPlayingExpandedView: View {
                         .background(widget.showsLyrics ? MonoHue.media.accent : MonoHue.media.track, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    .monoSpringy(hover: 1.05)
                     .accessibilityAddTraits(widget.showsLyrics ? .isSelected : [])
+                    .monoSpringy(hover: 1.05)
                 }
             }
         }
@@ -141,20 +140,51 @@ struct NowPlayingExpandedView: View {
 struct NowPlayingProgressRow: View {
     let state: NowPlayingState
     let onSeek: (TimeInterval) -> Void
-    @Environment(\.islandIsLive) private var isLive
 
     var body: some View {
         if state.progress(at: Date()) != nil, let duration = state.track?.duration {
-            if state.isPlaying && isLive {
-                // Ticks once a second, and only while this view is on screen
-                // and the Island is open.
+            // In a tree of its own: a second that passes, a drag and the
+            // pointer update this line, not the Island.
+            MonoLeaf { NowPlayingProgressTicker(state: state, duration: duration, onSeek: onSeek) }
+                .frame(height: 16)
+        }
+    }
+}
+
+/// Ticks once a second, and only while its window can be seen and the Island
+/// is open: the words. The bar is moved by a layer.
+private struct NowPlayingProgressTicker: View {
+    let state: NowPlayingState
+    let duration: TimeInterval
+    let onSeek: (TimeInterval) -> Void
+    @Environment(\.islandIsLive) private var isLive
+    /// Here and not above: seen from the Island's tree, this answer laid the
+    /// whole Island out a second time at each opening.
+    @ViewState private var isSeen = false
+
+    var body: some View {
+        Group {
+            if state.isPlaying && isLive && isSeen {
                 TimelineView(.periodic(from: .now, by: 1)) { timeline in
-                    NowPlayingProgressLine(state: state, date: timeline.date, duration: duration, onSeek: onSeek)
+                    line(at: timeline.date, clock: state.progressClock)
                 }
             } else {
-                NowPlayingProgressLine(state: state, date: Date(), duration: duration, onSeek: onSeek)
+                line(at: Date(), clock: nil)
             }
         }
+        .background { MonoSeenReader($isSeen) }
+    }
+
+    private func line(at date: Date, clock: MonoProgressClock?) -> some View {
+        NowPlayingProgressLine(state: state, date: date, clock: clock, duration: duration, onSeek: onSeek)
+    }
+}
+
+extension NowPlayingState {
+    /// The way to the end of the track, while it plays.
+    var progressClock: MonoProgressClock? {
+        guard isPlaying, let position, let duration = track?.duration, duration > 0 else { return nil }
+        return MonoProgressClock(start: position.measuredAt.addingTimeInterval(-position.seconds), duration: duration)
     }
 }
 
@@ -163,6 +193,7 @@ struct NowPlayingProgressRow: View {
 private struct NowPlayingProgressLine: View {
     let state: NowPlayingState
     let date: Date
+    let clock: MonoProgressClock?
     let duration: TimeInterval
     let onSeek: (TimeInterval) -> Void
     /// Where the pointer has dragged the position to, while it is dragging.
@@ -178,14 +209,16 @@ private struct NowPlayingProgressLine: View {
                     MonoProgressBar(
                         value: Binding(get: { progress }, set: { scrubbed = $0 }),
                         step: duration > 0 ? min(0.25, 10 / duration) : 0.05,
-                        tone: .custom(MonoHue.media.accent)
+                        tone: .custom(MonoHue.media.accent),
+                        // Dragged, it is where the hand is.
+                        clock: scrubbed == nil ? clock : nil
                     ) { isEditing in
                         guard !isEditing, let target = scrubbed else { return }
                         onSeek(target * duration)
                         scrubbed = nil
                     }
                 } else {
-                    MonoProgressBar(value: progress, tone: .custom(MonoHue.media.accent))
+                    MonoProgressBar(value: progress, tone: .custom(MonoHue.media.accent), clock: clock)
                 }
             }
             .accessibilityLabel("Playback position")

@@ -110,7 +110,11 @@ private struct FlipCalendarTileView: View {
     let widget: FlipCalendarWidget
     let density: IslandDensity
 
-    var body: some View {
+    // In a tree of its own: a leaf that falls does not update the Island.
+    var body: some View { MonoLeaf { tile } }
+
+    @ViewBuilder
+    private var tile: some View {
         let leaf = widget.leaf
         Button { widget.flip() } label: {
             PlayfulTile(PlayfulPalette.sun, radius: IslandExpressiveTile.radius) {

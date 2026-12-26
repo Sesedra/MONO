@@ -142,13 +142,15 @@ public final class FocusTimerWidget: IslandWidget {
     }
 }
 
-/// Kept current by the system's text, not by MONO.
+/// Kept current by the system's text, not by MONO. Only where it is seen:
+/// on the page that is not on screen it would be drawn again every second.
 private struct FocusTimerFigure: View {
     let widget: FocusTimerWidget
+    @Environment(\.islandIsLive) private var isLive
 
     var body: some View {
         Group {
-            if case .running(let end) = widget.phase, end > .now {
+            if case .running(let end) = widget.phase, end > .now, isLive {
                 Text(timerInterval: Date.now...end, countsDown: true, showsHours: false)
             } else {
                 Text(verbatim: NowPlayingFormat.time(widget.remaining.rounded(.up)))

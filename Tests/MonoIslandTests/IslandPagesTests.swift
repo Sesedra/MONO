@@ -171,6 +171,31 @@ struct IslandPagesTests {
         rig.controller.stop()
     }
 
+    @Test("a widget that unfolds stays on its page, under the pointer; only that page is taller")
+    func unfolding() async {
+        let (rig, probes) = rig()
+        rig.controller.toggleExpanded()
+        let model = rig.controller.model
+        let folded = model.surfaceSize.height
+        probes[1].unfoldedHeight = 148
+        #expect(await eventually { model.surfaceSize.height == folded + 148 })
+        // Less of it (no words after all): the Island follows.
+        probes[1].unfoldedHeight = 40
+        #expect(await eventually { model.surfaceSize.height == folded + 40 })
+        probes[1].unfoldedHeight = 148
+        #expect(await eventually { model.surfaceSize.height == folded + 148 })
+        #expect(model.pager.count == 2 && model.pager.page == 0)
+        #expect(probes.map(\.isVisible) == [true, true, true, false, false])
+        // The other page has no hole at its foot.
+        rig.controller.showPage(1)
+        #expect(model.surfaceSize.height == folded)
+        rig.controller.showPage(0)
+        #expect(model.surfaceSize.height == folded + 148)
+        probes[1].unfoldedHeight = 0
+        #expect(await eventually { model.surfaceSize.height == folded })
+        rig.controller.stop()
+    }
+
     @Test("switching widgets off until one page is left brings the user back to it")
     func fewerWidgets() async {
         let (rig, probes) = rig()

@@ -149,29 +149,43 @@ public final class AppController: NSObject, NSApplicationDelegate {
 
     private var sleepObservers: [any NSObjectProtocol] = []
 
-    /// Modules pause their periodic work before the Mac sleeps and pick it up
-    /// on wake. The orchestrator does it for all of them in one place.
+    private var quiet = QuietPeriod()
+
+    /// Modules pause their periodic work before the Mac sleeps, and while
+    /// another user's session is on the displays, and pick it up after. The
+    /// orchestrator does it for all of them in one place.
     private func observeSystemSleep() {
         let center = NSWorkspace.shared.notificationCenter
-        sleepObservers.append(center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let services = self?.services else { return }
-                services.metrics.suspend()
-                Task { await services.modules.suspendAll() }
-            }
-        })
-        sleepObservers.append(center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let services = self?.services else { return }
-                services.metrics.resume()
-                Task {
-                    await services.modules.resumeAll()
-                    // Once the connection had time to come back.
-                    try? await Task.sleep(for: .seconds(20))
-                    services.updates.checkIfDue()
+        func observe(_ name: Notification.Name, _ handler: @escaping @MainActor (AppController) -> Void) {
+            sleepObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                // Delivered on the main queue, as asked.
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    handler(self)
                 }
-            }
-        })
+            })
+        }
+        observe(NSWorkspace.willSleepNotification) { $0.fallQuiet(.systemSleep) }
+        observe(NSWorkspace.didWakeNotification) { $0.pickUp(.systemSleep) }
+        observe(NSWorkspace.sessionDidResignActiveNotification) { $0.fallQuiet(.anotherSession) }
+        observe(NSWorkspace.sessionDidBecomeActiveNotification) { $0.pickUp(.anotherSession) }
+    }
+
+    private func fallQuiet(_ reason: QuietPeriod.Reason) {
+        guard let services, quiet.begin(reason) else { return }
+        services.metrics.suspend()
+        Task { await services.modules.suspendAll() }
+    }
+
+    private func pickUp(_ reason: QuietPeriod.Reason) {
+        guard let services, quiet.end(reason) else { return }
+        services.metrics.resume()
+        Task {
+            await services.modules.resumeAll()
+            // Once the connection had time to come back.
+            try? await Task.sleep(for: .seconds(20))
+            services.updates.checkIfDue()
+        }
     }
 
     // MARK: Lifecycle
@@ -318,6 +332,17 @@ public final class AppController: NSObject, NSApplicationDelegate {
             let line = MeasurementCommands.update(services, step)
             MeasurementCommands.report(line)
             MonoLog.app.notice("\(line, privacy: .public)")
+        case .exercise(let sleeps):
+            Task {
+                let line = await MeasurementCommands.exercise(services, sleeps: sleeps)
+                MeasurementCommands.report(line)
+            }
+        case .handDiagnostics(let seconds):
+            Task {
+                let line = await HandTrial.record(seconds: seconds)?.line ?? "hand trial: one is under way"
+                MeasurementCommands.report(line)
+                MonoLog.app.notice("\(line, privacy: .public)")
+            }
         case .module(let id, let enabled):
             let modules = services.modules
             Task {
@@ -372,6 +397,8 @@ extension ModuleState {
 ///     mono://diagnostics/latency
 ///     mono://diagnostics/command          (measurement copies only)
 ///     mono://diagnostics/windows?count=N  (measurement copies only; N from 0 to 200, 20 by default; 0 reports the permission and places nothing)
+///     mono://diagnostics/hand?seconds=N   (measurement copies only; N from 5 to 300, 60 by default; scripts/dev/hand.sh)
+///     mono://diagnostics/exercise?sleep=1 (measurement copies only; one round of use, scripts/dev/endurance.sh)
 ///     mono://diagnostics/update?do=STEP   (measurement copies only; STEP is a case of `UpdateStep`, state by default)
 ///     mono://onboarding
 enum MonoURLCommand: Equatable {
@@ -388,6 +415,10 @@ enum MonoURLCommand: Equatable {
     case windowsDiagnostics(count: Int)
     /// Presses one button of the update pane and logs where updates stand.
     case updateDiagnostics(UpdateStep)
+    /// Records what a person's use of the Island costs, in figures.
+    case handDiagnostics(seconds: Int)
+    /// One round of use, for an endurance run.
+    case exercise(sleeps: Bool)
     case module(ModuleID, enabled: Bool)
     #if DEBUG
     case debugSnapshots(URL)
@@ -452,6 +483,15 @@ enum MonoURLCommand: Equatable {
             let asked = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "do" }?.value
             guard let asked else { return .updateDiagnostics(.state) }
             return UpdateStep(rawValue: asked).map { .updateDiagnostics($0) }
+        case ("diagnostics", 1) where parts[0] == "exercise":
+            return .exercise(sleeps: URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.contains { $0.name == "sleep" && $0.value == "1" } ?? false)
+        case ("diagnostics", 1) where parts[0] == "hand":
+            // A number, clamped, like the count of windows above.
+            let asked = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first { $0.name == "seconds" }?.value.flatMap { Int($0) }
+            let range = HandTrialFigures.secondsRange
+            return .handDiagnostics(seconds: asked.map { min(max($0, range.lowerBound), range.upperBound) } ?? HandTrialFigures.defaultSeconds)
         case ("module", 2):
             guard ["on", "off"].contains(parts[1]),
                   ModuleCatalog.all.contains(where: { $0.id.rawValue == parts[0] })
@@ -516,7 +556,7 @@ enum MonoURLCommand: Equatable {
     /// for the user to consent to.
     var isMeasurement: Bool {
         switch self {
-        case .commandDiagnostics, .windowsDiagnostics, .updateDiagnostics: true
+        case .commandDiagnostics, .windowsDiagnostics, .updateDiagnostics, .handDiagnostics, .exercise: true
         default: false
         }
     }
@@ -553,6 +593,8 @@ enum MonoURLCommand: Equatable {
         case .commandDiagnostics: "diagnostics/command"
         case .windowsDiagnostics(let count): "diagnostics/windows (\(count))"
         case .updateDiagnostics(let step): "diagnostics/update (\(step.rawValue))"
+        case .exercise(let sleeps): "diagnostics/exercise (\(sleeps ? "sleep" : "plain"))"
+        case .handDiagnostics(let seconds): "diagnostics/hand (\(seconds))"
         case .module(let id, let enabled): "module/\(id.rawValue)/\(enabled ? "on" : "off")"
         #if DEBUG
         case .debugSnapshots: "debug/snapshots"

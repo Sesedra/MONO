@@ -66,31 +66,24 @@ final class IslandPanel: MonoFloatingPanel {
     }
 }
 
-/// Hosts the SwiftUI surface and reports pointer crossings and movement.
+/// Gives SwiftUI the pointer in a panel that is never key.
 ///
 /// Tracking is done in AppKit with `.activeAlways`, so hover works although
-/// the panel is never key and MONO is never the active app. Movement is
-/// reported only inside the Island's own window: nothing is observed
-/// elsewhere on screen.
-final class IslandHostingView: NSHostingView<IslandRootView> {
-    var onPointerChange: (@MainActor (Bool) -> Void)?
-    /// Position in screen coordinates and the event's timestamp.
-    var onPointerMove: (@MainActor (CGPoint, TimeInterval) -> Void)?
-    /// A swipe or a wheel over the Island. True when it was used.
-    var onScroll: (@MainActor (NSEvent) -> Bool)?
+/// the panel is never key and MONO is never the active app.
+class IslandPointerHostingView<Content: View>: NSHostingView<Content> {
     private var trackingArea: NSTrackingArea?
     /// SwiftUI walks its whole tree at each move it is told about, about a
     /// millisecond with every widget shown, up to 120 times a second. A hover
     /// needs far less: it hears one move in every `moveInterval`, and always
     /// the last one.
-    static let moveInterval: TimeInterval = 1.0 / 30
+    static var moveInterval: TimeInterval { 1.0 / 30 }
     private var lastMove: TimeInterval = 0
     private var pendingMove: Task<Void, Never>?
     private(set) var forwardedMoves = 0
 
-    required init(rootView: IslandRootView) {
+    required init(rootView: Content) {
         super.init(rootView: rootView)
-        // The controller owns the window frame; the hosting view must not resize it.
+        // The size comes from outside; the hosting view must not ask for one.
         sizingOptions = []
     }
 
@@ -111,32 +104,36 @@ final class IslandHostingView: NSHostingView<IslandRootView> {
         trackingArea = area
     }
 
-    override func mouseEntered(with event: NSEvent) {
-        super.mouseEntered(with: event)
-        onPointerChange?(true)
+    /// A tree inside another: its pointer news is for it alone. A hosting view
+    /// also passes them up, and the Island would take the pointer leaving a
+    /// part of it for the pointer leaving the Island, and close. The Island
+    /// has a tracking area of its own. Clicks and swipes still go up.
+    class var keepsPointerNews: Bool { false }
+
+    private func telling(_ handle: () -> Void) {
+        guard Self.keepsPointerNews else { return handle() }
+        let next = nextResponder
+        nextResponder = nil
+        handle()
+        nextResponder = next
     }
+
+    override func mouseEntered(with event: NSEvent) { telling { super.mouseEntered(with: event) } }
 
     override func mouseExited(with event: NSEvent) {
         pendingMove?.cancel()
         pendingMove = nil
-        super.mouseExited(with: event)
-        onPointerChange?(false)
+        telling { super.mouseExited(with: event) }
     }
 
     override func mouseMoved(with event: NSEvent) {
-        forward(event)
-        guard let onPointerMove, let window else { return }
-        onPointerMove(window.convertPoint(toScreen: event.locationInWindow), event.timestamp)
-    }
-
-    private func forward(_ event: NSEvent) {
         pendingMove?.cancel()
         pendingMove = nil
         let wait = lastMove + Self.moveInterval - event.timestamp
         guard wait > 0, wait <= Self.moveInterval else {
             lastMove = event.timestamp
             forwardedMoves += 1
-            super.mouseMoved(with: event)
+            superMouseMoved(event)
             return
         }
         // Events are delivered on the main thread and handled there again.
@@ -151,12 +148,39 @@ final class IslandHostingView: NSHostingView<IslandRootView> {
         }
     }
 
-    override func scrollWheel(with event: NSEvent) {
-        if onScroll?(event) != true { super.scrollWheel(with: event) }
-    }
-
-    private func superMouseMoved(_ event: NSEvent) { super.mouseMoved(with: event) }
+    private func superMouseMoved(_ event: NSEvent) { telling { super.mouseMoved(with: event) } }
 
     // A click must reach the Island even though its window is not key.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+/// Hosts the SwiftUI surface and reports pointer crossings and movement.
+/// Movement is reported only inside the Island's own window: nothing is
+/// observed elsewhere on screen.
+final class IslandHostingView: IslandPointerHostingView<IslandRootView> {
+    var onPointerChange: (@MainActor (Bool) -> Void)?
+    /// Position in screen coordinates and the event's timestamp.
+    var onPointerMove: (@MainActor (CGPoint, TimeInterval) -> Void)?
+    /// A swipe or a wheel over the Island. True when it was used.
+    var onScroll: (@MainActor (NSEvent) -> Bool)?
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        onPointerChange?(true)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        onPointerChange?(false)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        guard let onPointerMove, let window else { return }
+        onPointerMove(window.convertPoint(toScreen: event.locationInWindow), event.timestamp)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        if onScroll?(event) != true { super.scrollWheel(with: event) }
+    }
 }

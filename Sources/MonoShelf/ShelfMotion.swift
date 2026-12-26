@@ -182,6 +182,7 @@ struct ShelfBreathingLight: NSViewRepresentable {
             breath.autoreverses = true
             breath.repeatCount = .infinity
             breath.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            breath.monoFrameRate(.loop)
             light.add(breath, forKey: Self.key)
         }
     }

@@ -2,7 +2,7 @@
 
 MONO collects nothing about you. It has no account, no telemetry, no advertising, no crash report, and no server of its own that receives your data. Its author never sees what you do with it.
 
-This page describes version 0.5.0-beta.1. The details are in [docs/security.md](docs/security.md) and [docs/network.md](docs/network.md), and the source is public.
+This page describes version 0.5.0-beta.2. The details are in [docs/security.md](docs/security.md) and [docs/network.md](docs/network.md), and the source is public.
 
 ## What leaves your Mac
 
@@ -15,7 +15,7 @@ MONO sends nothing until you turn on a connected feature in MONO Control ▸ Con
 
 As with any connection, the service sees your IP address. Open-Meteo says it erases its logs after 90 days. The site is hosted by [Vercel](https://vercel.com/legal/privacy-policy), which keeps technical logs like any host. GitHub follows its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-MONO names itself and its version ("MONO/0.5.0-beta.1") in what it asks. It sends no identifier of you or of your Mac.
+MONO names itself and its version ("MONO/0.5.0-beta.2") in what it asks. It sends no identifier of you or of your Mac.
 
 If you follow a link from MONO, your browser opens it and the site's own rules apply. One link carries something: **Report a Problem**, in MONO Control ▸ About, opens a form on GitHub whose address holds the version and build of MONO, the version of macOS, and "Apple Silicon" or "Intel". GitHub receives these when the page opens; they become public only if you submit the form. MONO adds nothing else and sends nothing itself.
 
@@ -27,6 +27,7 @@ If you follow a link from MONO, your browser opens it and the site's own rules a
 | --- | --- | --- |
 | Settings, shortcuts, favourites and recently used commands, layouts of windows, saved colours, the town of the weather | MONO's preferences | You erase them |
 | Clipboard history, only if you turn Clipboard on: what you copy, the application it came from, the time | `~/Library/Application Support/MONO/Clipboard` | The limits you choose, or until you clear it. Favourites stay |
+| Lyrics files you import: their text, under a name that does not say the song | `~/Library/Application Support/MONO/Lyrics` | You remove them from the player's tile |
 | Shelf: references to your files, and files MONO had to write itself | `~/Library/Application Support/MONO` | You remove them |
 | The last answers about the weather | `~/Library/Caches`, in MONO's folder | You turn the weather off, or newer ones replace them |
 

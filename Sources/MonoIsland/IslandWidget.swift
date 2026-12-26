@@ -159,6 +159,9 @@ public protocol IslandWidget: AnyObject {
 
     /// Height of the expanded tile for a density, in points.
     func expandedHeight(for density: IslandDensity) -> CGFloat
+    /// The part of that height the user opened in place (lyrics). It makes
+    /// the page on screen taller, and moves no widget to another page.
+    var unfoldedHeight: CGFloat { get }
 
     /// The tile shown in the expanded Island. Called only when `availability`
     /// is `.available`; the Island draws the other states.
@@ -187,6 +190,7 @@ public extension IslandWidget {
     var unlockAction: IslandWidgetAction? { nil }
     func makeDetailView(context: IslandWidgetContext) -> AnyView? { nil }
     func setVisible(_ visible: Bool) {}
+    var unfoldedHeight: CGFloat { 0 }
 
     func expandedHeight(for density: IslandDensity) -> CGFloat {
         switch density {
@@ -272,12 +276,18 @@ public enum IslandComposer {
         public let id: IslandWidgetID
         public let span: IslandWidgetSpan
         public let height: CGFloat
+        /// The part of `height` that is open for now: see `IslandWidget.unfoldedHeight`.
+        public let unfolded: CGFloat
 
-        public init(id: IslandWidgetID, span: IslandWidgetSpan, height: CGFloat) {
+        public init(id: IslandWidgetID, span: IslandWidgetSpan, height: CGFloat, unfolded: CGFloat = 0) {
             self.id = id
             self.span = span
             self.height = height
+            self.unfolded = unfolded
         }
+
+        /// The same, closed.
+        var folded: Item { Item(id: id, span: span, height: height - unfolded) }
     }
 
     public struct CompactCandidate: Equatable, Sendable {

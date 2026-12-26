@@ -181,9 +181,15 @@ final class FakeAutomation: PlayerAutomating {
         return sendResult
     }
 
+    /// What happens while the player is thinking of its answer.
+    var whileReading: (() -> Void)?
     func position(of target: PlayerTarget) async -> TimeInterval? {
         await record(.position(target.player), target)
-        return positions[target.player]
+        let answer = positions[target.player]
+        let meanwhile = whileReading
+        whileReading = nil
+        meanwhile?()
+        return answer
     }
 
     func snapshot(of target: PlayerTarget) async -> PlayerUpdate? {

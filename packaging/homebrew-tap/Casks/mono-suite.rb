@@ -3,7 +3,7 @@
 # Filled in by scripts/release/cask.sh in MONO's repository. While the checksum
 # is all zeros, no version has been released and this cask cannot install.
 cask "mono-suite" do
-  version "0.5.0-beta.1,500"
+  version "0.5.0-beta.2,501"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
   url "https://github.com/Sesedra/MONO/releases/download/v#{version.csv.first}/MONO-#{version.csv.first}.dmg"

@@ -184,7 +184,7 @@ private struct MonoIconButtonStyle: ButtonStyle {
             let shape: MonoShape = variant == .plain ? .rounded(MonoRadius.sm) : .circle
             MonoInteractionReader(isPressed: configuration.isPressed, isSelected: isActive) { state in
                 configuration.label
-                    .foregroundStyle(foreground(state))
+                    .modifier(MonoGlyphTint(color: foreground(state)))
                     .monoPressableFill(theme.fill(role, state), state, in: shape, pressScale: MonoPressScale.icon)
                     .monoInteractiveChrome(state, in: shape)
             }

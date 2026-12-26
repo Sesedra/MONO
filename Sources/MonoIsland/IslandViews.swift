@@ -70,17 +70,14 @@ enum IslandCompactStyle {
     static let glyphHeight: CGFloat = 11
 }
 
-private struct IslandIsLiveKey: EnvironmentKey {
-    static let defaultValue = true
-}
-
 extension EnvironmentValues {
     /// False while the Island is at rest or on its way out: content shows its
     /// still image and schedules nothing. True under the pointer, while open,
-    /// and in the menu bar popover.
+    /// and in the menu bar popover. The design system's looping layers read the
+    /// same value and stop by themselves.
     var islandIsLive: Bool {
-        get { self[IslandIsLiveKey.self] }
-        set { self[IslandIsLiveKey.self] = newValue }
+        get { monoIsLive }
+        set { monoIsLive = newValue }
     }
 }
 

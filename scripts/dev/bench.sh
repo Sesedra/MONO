@@ -23,6 +23,8 @@
 #   symbols            the same code, not stripped: `sample` names MONO's own functions.
 #   debug              not optimised, with the MonoProbe counters (MONO_PROBE=/path).
 # Only one copy runs at a time, whatever its variant.
+# MONO_BENCH_REPORT names an existing file the launched copy writes its
+# measurement lines to (`mono://diagnostics/hand`, `/update`).
 #
 # The copy has the bundle identifier studio.sedra.mono.bench: its own preferences
 # domain and, through a launch argument, its own clipboard folder. The
@@ -132,7 +134,9 @@ case "$command" in
     mkdir -p "$STORE"
     defaults write "$BENCH_ID" mono.app.hasCompletedOnboarding -bool true
     defaults write "$BENCH_ID" mono.module.island.enabled -bool true
-    open -n -g ${@+"$@"} -a "$BENCH_APP" --args -mono.automation.trusted YES -mono.nowPlaying.notificationSuffix .bench -mono.clipboard.storageDirectory "$STORE"
+    # What the owner copies while a measurement runs is not for this copy.
+    defaults write "$BENCH_ID" mono.module.clipboard.enabled -bool false
+    open -n -g ${@+"$@"} -a "$BENCH_APP" --args -mono.automation.trusted YES -mono.nowPlaying.notificationSuffix .bench -mono.clipboard.storageDirectory "$STORE" ${MONO_BENCH_REPORT:+-mono.automation.report "$MONO_BENCH_REPORT"}
     for _ in $(seq 1 100); do bench_pid >/dev/null 2>&1 && break; sleep 0.1; done
     need_pid
     ;;
@@ -179,7 +183,7 @@ case "$command" in
     ;;
   player)
     # Under the name only the bench copy listens to: the owner's MONO does not hear it.
-    "$(tool playerinfo)" "${1:-}" .bench
+    "$(tool playerinfo)" "${1:-}" .bench ${2:+"$2"} ${3:+"$3"}
     ;;
   widgets)
     # The app stores the *disabled* set, as JSON data; it is read at launch.
