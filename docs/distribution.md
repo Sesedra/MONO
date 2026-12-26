@@ -9,7 +9,7 @@
 | Universal application, disk image, update archive | `scripts/release/release.sh --community` | The same checks as a notarised release but Apple's | |
 | Code signature | **MONO's own certificate**, made once by `scripts/release/community-identity.sh`. Without it, ad hoc | macOS takes each update for the same application: permissions last | Apple's trust. Gatekeeper asks the user to agree once |
 | Signed updates | Sparkle and an EdDSA key | Nobody but the holder of the key can update an installed MONO | |
-| Proof of origin | GitHub attestations | Anyone can check from which commit a file was built, and that this repository built it | A review of what the code does |
+| Proof of origin | GitHub attestations, **only for files built by GitHub Actions**. A release built on a Mac has none, 0.5.0-beta.2 among them | Anyone can check from which commit a file was built, and that this repository built it | A review of what the code does |
 | Builds and tests on other Macs | GitHub Actions, free for public repositories | macOS 15 and 26, Apple Silicon **and Intel** | macOS 14: no free machine |
 | Site and list of versions | Vercel, free plan | `mono.sedra.studio` | See `site/README.md` for its limits |
 | Homebrew | A personal tap | Installation by one command | The official repository, which wants notarised applications |
@@ -25,7 +25,7 @@
 - MONO opened from the disk image works but cannot update itself, and says so when asked to. It has to be copied to Applications first.
 - Each copy downloaded by hand asks the question of the first opening again. An update from inside MONO does not.
 - The hardened runtime is on, with one of its protections off: library validation, which takes an Apple team to accept Sparkle. A program that can already write inside `MONO.app` could replace a library there; the signature of the bundle would then be broken, which macOS does not check at every launch. A Developer ID removes this exception.
-- Whoever takes over the GitHub account can replace the files of the page. Installed copies refuse them as updates; a newcomer who downloads them is not protected but by the attestation.
+- Whoever takes over the GitHub account can replace the files of the page. Installed copies refuse them as updates; a newcomer who downloads them is protected only by comparing the certificate (`SECURITY.md`), and by the attestation when there is one.
 
 ### Making a community release
 

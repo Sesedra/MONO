@@ -6,14 +6,15 @@ body:
     attributes:
       value: |
         This page is public. Do not paste clipboard content, passwords, file names or addresses, and look at a screenshot before you attach it.
-        A security problem has its own private form.
-        Have a look at the [known issues](https://github.com/Sesedra/MONO/blob/main/KNOWN_ISSUES.md) first: yours may be there, with what to do meanwhile.
+        A security problem has [its own private form](https://github.com/Sesedra/MONO/security/advisories/new).
+        Have a look at the [known issues](https://github.com/Sesedra/MONO/blob/main/KNOWN_ISSUES.md) first: yours may be there, with what to do meanwhile. A question goes to [Discussions](https://github.com/Sesedra/MONO/discussions).
+        English or French, as you like.
   - type: input
     id: version
     attributes:
       label: MONO version and build
       description: Filled in when you come from MONO Control ▸ About ▸ Report a Problem.
-      placeholder: 0.5.0-beta.2 (build …)
+      placeholder: 0.5.0-beta.2 (501)
     validations: { required: true }
   - type: input
     id: system
@@ -26,7 +27,7 @@ body:
     id: module
     attributes:
       label: Where
-      options: [Island, Clipboard, Command, Windows, Monitor, Shelf, Creative, Weather, Updates, Settings or welcome tour, Installation, Elsewhere]
+      options: [Island, Music and lyrics, Clipboard, Command, Windows, Monitor, Shelf, Creative, Weather, Updates, Settings or welcome tour, Installation, Elsewhere]
     validations: { required: true }
   - type: dropdown
     id: display
@@ -60,7 +61,7 @@ body:
     attributes:
       label: Technical details (optional)
       description: |
-        Useful for a problem of display. In MONO Control ▸ About ▸ Technical details, press Copy, then paste here.
+        Useful when something is in the wrong place on the screen. In MONO Control ▸ About ▸ Technical details, press Copy, then paste here.
         Read it before you submit, this page is public: it holds versions, the sizes and places of your displays, and the places of MONO's own windows.
       render: text
   - type: textarea

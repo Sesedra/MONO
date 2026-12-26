@@ -1,17 +1,25 @@
 name: It works (or not) on my Mac
-description: Help complete the list of Macs and macOS versions where MONO was really tried.
+description: Say what you saw on your Mac. Most models and versions of macOS have not been tried by a person.
 labels: [compatibility]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Two minutes, and one of the most useful things you can do for this beta. "It works" counts as much as "it does not".
+        This page is public. No name, no serial number, no file name is needed. English or French, as you like.
   - type: input
     id: system
     attributes:
       label: Mac and macOS version
+      description: Apple menu ▸ About This Mac.
       placeholder: Mac mini 2018 (Intel), macOS 14.7
     validations: { required: true }
   - type: input
     id: version
     attributes:
-      label: MONO version
+      label: MONO version and build
+      description: MONO Control ▸ About.
+      placeholder: 0.5.0-beta.2 (501)
     validations: { required: true }
   - type: input
     id: displays
@@ -23,15 +31,22 @@ body:
     id: tried
     attributes:
       label: What you tried and saw working
+      description: Leave unticked what you did not try. Say below what failed.
       options:
+        - label: The first opening, with "Open Anyway"
         - label: The Island opens and closes
         - label: The Command palette opens an application
+        - label: Music on the Island follows Music
+        - label: Music on the Island follows Spotify
+        - label: Lyrics from an LRC file follow the song
         - label: A copy appears in the clipboard history
-        - label: A window goes to the left half, and undo puts it back
+        - label: A window goes to the left half, and ⌃⌥⌫ puts it back
         - label: A file dropped on the Shelf comes out again
         - label: A screen capture
-        - label: An update
+        - label: The Island is still right after sleep, or after plugging in a display
+        - label: VoiceOver reads what is on screen
+        - label: An update, and my settings were still there
   - type: textarea
     id: notes
     attributes:
-      label: What did not work
+      label: What did not work, or surprised you

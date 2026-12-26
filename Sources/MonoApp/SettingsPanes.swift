@@ -859,6 +859,9 @@ struct AboutPane: View {
                         Text(verbatim: "Less apps. More possibilities.")
                             .font(MonoFont.body)
                             .foregroundStyle(MonoColor.textSecondary)
+                        Text("An independent, open source project by Sedra Rabe.")
+                            .font(MonoFont.caption)
+                            .foregroundStyle(MonoColor.textSecondary)
                     }
                 }
                 .padding(.vertical, MonoSpacing.sm)

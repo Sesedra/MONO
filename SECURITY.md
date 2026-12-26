@@ -28,6 +28,17 @@ The latest one.
 
 ## Is my copy genuine?
 
-Releases are published only on the Releases page of this repository. Each comes with its SHA-256 and a proof of origin (`gh attestation verify <file> --repo Sesedra/MONO`).
+Releases are published only on the Releases page of this repository. Each comes with its SHA-256, in `SHA256SUMS`: it tells that a file arrived whole, not who made it.
 
-MONO is not notarised by Apple. It is signed with its own certificate, the one in `packaging/community-certificate.pem`; `codesign -dvv /Applications/MONO.app` answers `Authority=MONO Community`. Anybody can make a certificate of that name, so the name alone proves nothing: compare the certificate, or use the proof of origin.
+MONO is not notarised by Apple. It is signed with its own certificate, the one in `packaging/community-certificate.pem`; `codesign -dvv /Applications/MONO.app` answers `Authority=MONO Community`. Anybody can make a certificate of that name, so the name alone proves nothing. To compare the certificate itself, in Terminal, from a copy of this repository:
+
+```sh
+codesign -d --extract-certificates=/tmp/mono-cert /Applications/MONO.app
+openssl x509 -inform DER -in /tmp/mono-cert0 -noout -fingerprint -sha256
+openssl x509 -in packaging/community-certificate.pem -noout -fingerprint -sha256
+codesign --verify --deep --strict /Applications/MONO.app && echo whole
+```
+
+The two fingerprints must be the same, and the last line must say `whole`.
+
+This version was built on a Mac and not by GitHub, so it has no proof of origin from GitHub. An update installed from inside MONO is checked another way: MONO refuses what does not carry its own update key ([docs/secure-updates.md](docs/secure-updates.md)).

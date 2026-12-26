@@ -77,6 +77,20 @@ private func pixels(_ layer: CALayer, size: CGSize, scale: CGFloat) throws -> [U
     return bytes
 }
 
+/// The largest gap between two pictures, in levels of 255.
+private func gap(_ one: [UInt8], _ other: [UInt8]) -> Int {
+    guard one.count == other.count else { return 255 }
+    return zip(one, other).reduce(0) { max($0, abs(Int($1.0) - Int($1.1))) }
+}
+
+/// A layer that draws itself, which `contentsScale` does change.
+private final class DrawnLayer: CALayer {
+    override func draw(in context: CGContext) {
+        context.setFillColor(.white)
+        context.fillEllipse(in: CGRect(x: 10, y: 8, width: 25, height: 25))
+    }
+}
+
 @MainActor
 @Suite("Layers from one display to another")
 struct LayerScaleTests {
@@ -131,20 +145,42 @@ struct LayerScaleTests {
     /// pictures: `contentsScale` changes none of their pixels, so none has to
     /// follow the display. A layer that draws itself (text, `draw(in:)`)
     /// would, and must then answer `viewDidChangeBackingProperties`.
+    ///
+    /// The same to one level of 255: some graphics processors round a gradient
+    /// or the edge of a curve the other way from one drawing to the next
+    /// (GitHub's Intel machines, 2026-12-26: 98 for 99, on 3 to 180 values). A
+    /// layer that does depend on its scale is well beyond that: see below.
     @Test("no layer looks different for its contentsScale, at 1x or 2x", .enabled(if: hasRenderer), arguments: [CGFloat(1), 2])
     func contentsScale(on display: CGFloat) throws {
         for (name, view) in Self.views() {
-            let layer = try #require(view.layer)
-            var drawn: [[UInt8]] = []
-            for scale in [CGFloat(1), 2] {
-                CATransaction.begin()
-                CATransaction.setDisableActions(true)
-                layers(under: layer).forEach { $0.contentsScale = scale }
-                CATransaction.commit()
-                drawn.append(try pixels(layer, size: Self.size, scale: display))
-            }
-            #expect(drawn[0] == drawn[1], "\(name)")
+            let drawn = try drawings(of: try #require(view.layer), on: display)
+            let difference = gap(drawn[0], drawn[1])
+            #expect(difference <= 1, "\(name)")
             #expect(Set(drawn[0]).count > 2, "\(name) drew nothing")
+        }
+    }
+
+    @Test("a layer that does depend on its contentsScale is seen by that comparison", .enabled(if: hasRenderer), arguments: [CGFloat(1), 2])
+    func contentsScaleControl(on display: CGFloat) throws {
+        let layer = DrawnLayer()
+        layer.frame = CGRect(origin: .zero, size: Self.size)
+        let drawn = try drawings(of: layer, on: display)
+        let difference = gap(drawn[0], drawn[1])
+        // Measured on an M1 Pro: 9 at 1x, more than 20 at 2x.
+        #expect(difference > 4)
+    }
+
+    /// The same layers told that they are at 1x, then at 2x.
+    private func drawings(of layer: CALayer, on display: CGFloat) throws -> [[UInt8]] {
+        try [CGFloat(1), 2].map { scale in
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layers(under: layer).forEach {
+                $0.contentsScale = scale
+                if $0 is DrawnLayer { $0.setNeedsDisplay() }
+            }
+            CATransaction.commit()
+            return try pixels(layer, size: Self.size, scale: display)
         }
     }
 

@@ -2,17 +2,27 @@
 
 Thank you for looking. MONO is one light, native menu bar application. Most of the work is in keeping it so.
 
+## Helping without writing code
+
+This is what the beta needs most.
+
+- **Say what you saw on your Mac**, working or not: the form ["It works (or not) on my Mac"](https://github.com/Sesedra/MONO/issues/new?template=compatibility.yml). Intel, macOS 14 and 15, external displays, Spotify and VoiceOver have not been tried by a person.
+- **Report what breaks**, after a look at the [known issues](KNOWN_ISSUES.md): MONO Control ▸ About ▸ Report a Problem.
+- **Correct a text**, in English or in French.
+
+Everything here is public. Leave out clipboard content, file names, addresses, and look at a screenshot before you attach it. A security problem goes through [SECURITY.md](SECURITY.md), which is private.
+
 ## Before writing code
 
 Open an issue first for anything larger than a fix. A feature can be refused because it weighs too much or does not belong, even when it is well made.
 
 ## Build and test
 
-You need macOS 14 or later and the Command Line Tools with Swift 6. Xcode is not required.
+You need macOS 14 or later and the Command Line Tools with Swift 6 (`xcode-select --install`). Xcode is not required.
 
 ```sh
 scripts/bootstrap.sh   # checks what is needed, installs nothing
-scripts/run.sh         # builds and launches
+scripts/run.sh         # builds a debug copy, quits a running MONO, opens the new one
 scripts/test.sh        # the whole suite (use it instead of a bare `swift test`)
 ```
 

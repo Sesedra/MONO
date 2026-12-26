@@ -1,0 +1,17 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public: no password, no clipboard content, no file name. English or French, as you like.
+        If macOS says that it cannot verify MONO, that is expected: [how to open it](https://github.com/Sesedra/MONO#install).
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you want to do, and what you see.
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: Versions, if they matter
+      placeholder: MONO 0.5.0-beta.2 (501), macOS 15.5, MacBook Air M2

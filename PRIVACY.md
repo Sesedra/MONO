@@ -27,7 +27,7 @@ If you follow a link from MONO, your browser opens it and the site's own rules a
 | --- | --- | --- |
 | Settings, shortcuts, favourites and recently used commands, layouts of windows, saved colours, the town of the weather | MONO's preferences | You erase them |
 | Clipboard history, only if you turn Clipboard on: what you copy, the application it came from, the time | `~/Library/Application Support/MONO/Clipboard` | The limits you choose, or until you clear it. Favourites stay |
-| Lyrics files you import: their text, under a name that does not say the song | `~/Library/Application Support/MONO/Lyrics` | You remove them from the player's tile |
+| Lyrics files you import: their text, and the shift you chose, under a name that does not say the song | `~/Library/Application Support/MONO/Lyrics` | You remove them from the player's tile |
 | Shelf: references to your files, and files MONO had to write itself | `~/Library/Application Support/MONO` | You remove them |
 | The last answers about the weather | `~/Library/Caches`, in MONO's folder | You turn the weather off, or newer ones replace them |
 
@@ -54,7 +54,7 @@ macOS asks you, at the moment you use the feature, and MONO works without.
 
 ## Erasing
 
-MONO Control ▸ Privacy ▸ "Erase all local data" removes the settings, the history, the Shelf's own files and the answers kept. Your original files are not touched. It is not a secure erase: copies may remain in backups, in snapshots of the disk and in blocks the system has not reused.
+MONO Control ▸ Privacy ▸ "Erase all local data" removes the settings, the history, the lyrics you imported, the Shelf's own files and the answers kept. Your original files are not touched. It is not a secure erase: copies may remain in backups, in snapshots of the disk and in blocks the system has not reused.
 
 ## Changes
 

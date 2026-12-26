@@ -3,3 +3,9 @@ contact_links:
   - name: Report a security problem
     url: https://github.com/Sesedra/MONO/security/advisories/new
     about: Private. Only the maintainer reads it. Please do not open a public issue.
+  - name: Known issues
+    url: https://github.com/Sesedra/MONO/blob/main/KNOWN_ISSUES.md
+    about: What we know does not work, and what to do meanwhile.
+  - name: Ask a question, or talk
+    url: https://github.com/Sesedra/MONO/discussions
+    about: Installation, settings, "is this normal?", first impressions.
