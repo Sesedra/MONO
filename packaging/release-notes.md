@@ -1,4 +1,4 @@
-**The first public version of MONO Suite, and a beta.** It has been tried by hand by one person, on one Mac (MacBook Pro M1 Pro, macOS 26.7). Everywhere else, expect surprises, keep what matters to you in another place too, and tell us what breaks.
+**The first public version of MONO Suite, and a beta.** It has been tried by hand by one person, on one Mac (MacBook Pro M1 Pro, macOS 26.7). It has not been installed on a second Mac yet. Everywhere else, expect surprises, keep what matters to you in another place too, and tell us what breaks.
 
 MONO Suite is an independent, free and open source project, created by Sedra Rabe in Madagascar: a menu bar application for macOS 14 and later, Apple Silicon and Intel, in English and French. Seven modules, each with its own switch: a panel around the notch or at the top of the screen (Island), a keyboard launcher, a clipboard history, window placement, a system monitor, a shelf for files, and tools for colours and screenshots. No account, no telemetry, and no connection until you turn on a feature that needs one.
 
@@ -14,11 +14,7 @@ This is [Apple's own procedure](https://support.apple.com/guide/mac-help/open-a-
 
 If macOS says that MONO **is damaged**, that is not expected: do not open it. Download it again, compare it as below, and [tell us](https://github.com/Sesedra/MONO/issues/new/choose) if it goes on.
 
-<!-- HOMEBREW: visible only once the tap is public. Remove this line and the one that closes it.
-
 **With Homebrew**: `brew install --cask sesedra/tap/mono-suite`, then steps 2 and 3, which stay the same.
-
-HOMEBREW -->
 
 ## Check your download
 
@@ -36,9 +32,6 @@ These files were built on the maintainer's Mac, not by GitHub: GitHub therefore 
 
 ## Updates
 
-<!-- UPDATE LIST: when the signed list is at https://mono.sedra.studio/appcast.xml, replace this paragraph with:
-MONO can look for new versions if you turn it on in MONO Control ▸ Updates. It is off at first. Nothing is downloaded or installed until you press the button.
--->
 **The list of versions that MONO reads is not published yet.** If you turn on MONO Control ▸ Updates today, it answers "The list of versions could not be read". Your copy is fine, and nothing has been changed. Until the list is there, new versions are on this page. To install one by hand: quit MONO, drag the new copy to Applications and choose Replace. Your settings and your history stay.
 
 ## Known issues

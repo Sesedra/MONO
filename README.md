@@ -35,7 +35,7 @@ The interface is in English and French.
 
 MONO is made without a budget. **It is not notarised by Apple**: that takes a paid membership, so Apple has not checked this application, and macOS says so the first time you open it. Nothing here asks you to turn a protection off.
 
-1. Download `MONO-<version>.dmg` from the [Releases](https://github.com/Sesedra/MONO/releases) page. (No version there yet? The first beta is not out: [build MONO from source](#build-from-source).)
+1. Download `MONO-<version>.dmg` from the [Releases](https://github.com/Sesedra/MONO/releases) page.
 2. Open the disk image, drag MONO into Applications, then eject the image. Open the copy in Applications: one opened from the image cannot update itself.
 3. macOS answers that it cannot verify MONO. That is expected. Click **Done**, not "Move to Trash". (The words change a little with the version of macOS.)
 4. Open System Settings ▸ Privacy & Security, scroll down to Security, and click **Open Anyway** beside MONO, then confirm with your password. The button stays about an hour. ([Apple's own page](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac))
@@ -52,7 +52,11 @@ shasum -a 256 ~/Downloads/MONO-*.dmg
 
 This says that the file arrived whole, the same as on the page. MONO's own signature is another matter: [SECURITY.md](SECURITY.md#is-my-copy-genuine).
 
-**With Homebrew**: once the tap is public, the command is on [mono.sedra.studio](https://mono.sedra.studio/#get). Steps 3 and 4 stay the same.
+**With Homebrew**, instead of steps 1 and 2. Steps 3 and 4 stay the same:
+
+```sh
+brew install --cask sesedra/tap/mono-suite
+```
 
 **If you would rather trust only what you can read**, [build it from source](#build-from-source): a copy built on your Mac opens without any of this.
 

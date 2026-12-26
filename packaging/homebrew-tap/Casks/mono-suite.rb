@@ -12,6 +12,10 @@ cask "mono-suite" do
   desc "Menu bar utility suite with an Island, clipboard history and window layouts"
   homepage "https://github.com/Sesedra/MONO"
 
+  livecheck do
+    skip "Only betas so far; the version is written here at each release"
+  end
+
   # MONO holds an updater (Sparkle), off until the user turns it on. Homebrew
   # then compares the version really installed, and never puts an older one back.
   auto_updates true
